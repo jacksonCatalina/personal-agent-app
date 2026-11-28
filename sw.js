@@ -1,6 +1,6 @@
-﻿// Caches only the app's own files so it opens instantly. Your data (GitHub API) is never cached.
-const CACHE = 'pa-v4';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// Caches only the app's own files so it opens instantly. Your data (GitHub API) is never cached.
+const CACHE = 'pa-v5';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-leather-180.png', 'icon-leather-192.png', 'icon-leather-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
