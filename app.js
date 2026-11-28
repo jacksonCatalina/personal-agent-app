@@ -5,6 +5,7 @@ const $ = (s) => document.querySelector(s);
 const CFG_KEY = 'pa-cfg';
 const AREAS = [
   ['Email', 'email/digest.md'],
+  ['Congregation', 'areas/congregation.md'],
   ['Schedule', 'areas/schedule.md'],
   ['Money', 'areas/money.md'],
   ['Health', 'areas/health.md'],
