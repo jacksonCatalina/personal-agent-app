@@ -11,6 +11,7 @@ const AREAS = [
   ['Health', 'areas/health.md'],
   ['Home', 'areas/home.md'],
   ['Profile', 'profile.md'],
+  ['Theocratic list', 'lists/theocratic-responsibilities.md'],
   ['All tasks', 'tasks.md'],
 ];
 
