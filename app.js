@@ -4,6 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const CFG_KEY = 'pa-cfg';
 const AREAS = [
+  ['Email', 'email/digest.md'],
   ['Schedule', 'areas/schedule.md'],
   ['Money', 'areas/money.md'],
   ['Health', 'areas/health.md'],
@@ -73,6 +74,7 @@ async function updateFile(path, transform, message) {
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inline = (s) => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
   .replace(/(^|[\s(])_([^_]+)_(?=[\s.,)!?]|$)/g, '$1<i>$2</i>')
   .replace(/(^|[\s(])\*([^*]+)\*(?=[\s.,)!?]|$)/g, '$1<i>$2</i>');
@@ -104,6 +106,7 @@ function renderMd(md) {
     if ((m = line.match(/^(#{1,3})\s+(.*)/))) { closeList(); const n = m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; }
     else if ((m = line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)/))) { if (!inList) { html += '<ul>'; inList = true; } html += `<li class="check">${m[1] === ' ' ? '&#x2610;' : '&#x2611;'} ${inline(m[2])}</li>`; }
     else if ((m = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/))) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*>\s?(.*)/))) { closeList(); html += `<blockquote>${inline(m[1])}</blockquote>`; }
     else if (line.trim() === '') { closeList(); }
     else { closeList(); html += `<p>${inline(line)}</p>`; }
   }

@@ -42,6 +42,8 @@ button.ghost { width: 100%; background: none; color: var(--danger); border: 0; p
 .md ul { padding-left: 20px; } .md li.check { list-style: none; margin-left: -20px; }
 .md table { border-collapse: collapse; font-size: 14px; width: 100%; margin: 8px 0; }
 .md th, .md td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.md blockquote { margin: 6px 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 14px; }
+.md a { color: var(--accent); }
 .md code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
 .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card);
   border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
