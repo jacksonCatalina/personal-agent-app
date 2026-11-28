@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agent">
+<title>Personal Agent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Today</h1>
+  <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+</header>
+
+<main>
+  <section id="view-today" class="view">
+    <div id="today-status" class="status"></div>
+    <div id="today-list"></div>
+  </section>
+
+  <section id="view-capture" class="view" hidden>
+    <p class="hint">Jot anything down. It goes to your inbox, and the agent files it next time you chat.</p>
+    <textarea id="capture-text" rows="5" placeholder="e.g. Dentist next Tue 3pm, renew car registration, buy filters"></textarea>
+    <button id="capture-save" class="primary">Add to inbox</button>
+    <div id="capture-status" class="status"></div>
+    <h2>Inbox</h2>
+    <div id="inbox-list" class="md"></div>
+  </section>
+
+  <section id="view-areas" class="view" hidden>
+    <div class="chips" id="area-chips"></div>
+    <div id="area-body" class="md"></div>
+  </section>
+
+  <section id="view-settings" class="view" hidden>
+    <p class="hint">This info stays on this phone. You only need to enter it once.</p>
+    <label>GitHub owner<input id="set-owner" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="jacksonCatalina"></label>
+    <label>Repo<input id="set-repo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="personal-agent"></label>
+    <label>Access token<input id="set-token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <button id="set-save" class="primary">Save &amp; test</button>
+    <button id="set-clear" class="ghost">Forget on this phone</button>
+    <div id="set-status" class="status"></div>
+    <details class="hint">
+      <summary>How to get a token</summary>
+      <ol>
+        <li>On github.com go to Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
+        <li>Repository access: <b>Only select repositories</b> → personal-agent.</li>
+        <li>Permissions → Contents: <b>Read and write</b>. Nothing else.</li>
+        <li>Copy the token and paste it here.</li>
+      </ol>
+    </details>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="today" class="active"><span>&#x2611;</span>Today</button>
+  <button data-view="capture"><span>&#x270E;</span>Capture</button>
+  <button data-view="areas"><span>&#x2630;</span>Areas</button>
+  <button data-view="settings"><span>&#x2699;</span>Settings</button>
+</nav>
+
+<script src="app.js"></script>
