@@ -83,7 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
 
 <nav class="cover" aria-label="Menu">
  <div class="card">
-  <svg class="wear" id="wear" viewBox="0 0 312 844" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <canvas class="wear" id="wear" aria-hidden="true"></canvas>
   <div class="box"><span class="label">This book is property of:</span><div class="owner" role="img" aria-label="J. H."><!-- Jackson's JH, the same strokes as the app icon (traced from his own writing) -->
    <svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)">
     <path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div><div class="dash"></div></div>
@@ -137,8 +137,8 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
       const tx = 2 * u * (c[0] - a[0]) + 2 * t * (b[0] - c[0]), ty = 2 * u * (c[1] - a[1]) + 2 * t * (b[1] - c[1]), tl = Math.hypot(tx, ty) || 1;
       off = off * .7 + (rnd() - .5) * jit; d += (i ? ' L' : 'M') + f1(x - ty / tl * off) + ' ' + f1(y + tx / tl * off); } return d; };
   const crack = (d, k) => `
-    <path d="${d}" stroke="#fff6b0" stroke-width=".9" opacity="${.28 * k}" transform="translate(.7 .8)" vector-effect="non-scaling-stroke"/>
-    <path d="${d}" stroke="#4a3a00" stroke-width=".75" opacity="${.3 * k}" filter="url(#crack)" vector-effect="non-scaling-stroke"/>`;
+    <path d="${d}" stroke="#fff6b0" stroke-width=".9" opacity="${.28 * k}" transform="translate(.7 .8)"/>
+    <path d="${d}" stroke="#4a3a00" stroke-width=".75" opacity="${.3 * k}" filter="url(#crack)"/>`;
   const cracks = [
     crack(wander([118, 140], [200, 104], [300, 150], 2.2), .45),     // long arc across, like the one by "passport stamp"
     crack(wander([96, 700], [140, 684], [196, 702], 3.2), .9),     // squiggle near the bottom
@@ -163,7 +163,7 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
   let specks = '';
   for (let i = 0; i < 40; i++) { const x = rnd() * 312, y = rnd() * 844, r = .2 + rnd() * rnd() * .7;
     specks += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="#4a3a00" opacity="${(.12 + rnd() * .15).toFixed(2)}"/>`; }
-  document.getElementById('wear').innerHTML = `
+  const art = `
    <defs>
     <filter id="crack" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="9" result="n"/>
      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
@@ -191,6 +191,16 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
    <g filter="url(#scuff)" opacity=".2"><rect x="20" y="200" width="270" height="560"/><rect x="200" y="40" width="100" height="160"/></g>
    <g filter="url(#rubEdge)" opacity=".45"><rect x="-8" y="-8" width="328" height="13"/><rect x="-8" y="839" width="328" height="13"/><rect x="-8" y="-8" width="12" height="860"/></g>
    <g fill="none" stroke-linecap="round" stroke-linejoin="round">${crackArt}</g>${nicks}${specks}`;
+  // Paint all of that ONCE into a flat image. Live SVG filters under the turning page made phones redraw them every frame.
+  const cv = document.getElementById('wear');
+  const paint = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
+    if (!r.width) return; const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (cv.width === w && cv.height === h) return;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 312 844" preserveAspectRatio="none">${art}</svg>`;
+    const img = new Image();
+    img.onload = () => { cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
+  paint(); addEventListener('resize', () => setTimeout(paint, 200));
 })();
 
 // ---- menu ----------------------------------------------------------------
