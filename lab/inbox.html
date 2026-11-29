@@ -10,14 +10,16 @@
 /* TEST (2026-11-29, Jackson's idea): new items from the agent wait as a stack of sticky notes inside the cover.
    Tap the stack: the top note comes off and gets big, with a menu of what to do with it. Sample items only. */
 body{opacity:1!important}
-/* the stack, stuck to the inside cover above "Vol. 1" */
-.stack{all:unset;cursor:pointer;position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:118px;height:118px;-webkit-tap-highlight-color:transparent}
+/* the stack, stuck in the open part of the inside cover between the contents and "Vol. 1" */
+.stack{all:unset;cursor:pointer;position:relative;display:block;align-self:center;margin:auto 0;width:min(58vw,210px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
 .stack .n{position:absolute;inset:0;border-radius:2px;box-shadow:0 1px 1.5px rgba(40,30,10,.35),0 6px 10px -6px rgba(40,30,10,.45)}
 .stack .n::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:rgba(120,90,10,.07)}   /* the sticky strip */
-.stack .top{padding:16px 10px 8px;box-sizing:border-box;font-family:var(--list);font-size:15px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
-.stack .count{position:absolute;right:-9px;top:-11px;width:26px;height:26px;border-radius:50%;background:var(--print);color:#fff3e4;font:700 13px/26px var(--printed);text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.stack .top{padding:26px 14px 10px;box-sizing:border-box;font-family:var(--list);font-size:22px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
+/* how many: a number written in red pen with a scribbled circle */
+.stack .count{position:absolute;right:-12px;top:-16px;width:40px;height:36px;color:#c9442d;font:400 26px/38px var(--head);text-align:center;-webkit-text-stroke:.6px #c9442d;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M12 5C22 1 34 4 37 13C40 23 31 33 19 33C8 33 2 25 3 16C4 9 10 5 17 4' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .stack[hidden]{display:none}
-.sorted{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);font-family:var(--list);font-size:17px;color:#6b4e18;opacity:.85}
+.sorted{align-self:center;margin:auto 0;font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
 
 /* the big note. It moves in steps on the ~6-a-second beat (set from the script, never a smooth transition); the
    ink-pen filter only goes on once it has landed (no live filters on anything moving). */
@@ -28,12 +30,12 @@ body{opacity:1!important}
 .big::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:rgba(120,90,10,.07)}
 .big.out{visibility:hidden;pointer-events:none}
 .big.landed .what,.big.landed .pen,.big.landed .guess{filter:url(#listpen)}
-.big .from{font:700 11px/1.2 var(--printed);letter-spacing:1px;text-transform:uppercase;color:#7a5a22;margin-bottom:10px}
+.big .from{font:400 22px/1.1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin-bottom:8px}
 .big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
 .big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
-.row .k{font:700 11px var(--printed);letter-spacing:1px;text-transform:uppercase;color:#7a5a22;width:100%;margin-bottom:-2px}
+.row .k{font:400 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
 /* choices are just words written on the note; the picked one gets a pen circle drawn around it */
 .pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
 .pen[aria-pressed="true"]::after{content:"";position:absolute;inset:-4px -8px -3px -9px;pointer-events:none;
@@ -49,7 +51,7 @@ body{opacity:1!important}
 .u1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4C10 3 20 5.4 30 4.2S50 3 60 4.6' fill='none' stroke='%23c9442d' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .u2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10'%3E%3Cpath d='M0 3C10 2 20 4.4 30 3.2S50 2 60 3.6M0 7.6C12 6.8 22 8.6 34 7.4S52 7 60 8' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .b{-webkit-text-stroke:1.15px var(--ink)}
-.hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font:600 11px var(--printed);letter-spacing:.8px;color:#6b5f4a;text-transform:uppercase;white-space:nowrap}
+.hint{position:fixed;right:8px;bottom:8px;font:400 15px var(--list);color:#6b5f4a;white-space:nowrap}
 </style>
 </head>
 <body class="ready">
@@ -65,16 +67,16 @@ body{opacity:1!important}
    <div class="owner" role="img" aria-label="J. H."><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div>
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
-  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
   <button type="button" class="stack" id="stack" aria-label="Inbox"></button>
   <div class="sorted" id="sorted" hidden>All sorted ✓</div>
+  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
  </div>
  <div class="spine"></div>
  <div class="rest"></div>
 </nav>
 <div class="veil" id="veil"></div>
 <div class="big out" id="big" role="dialog" aria-label="Inbox note"></div>
-<div class="hint">Test · sample items · tap the sticky notes</div>
+<div class="hint">test · sample items</div>
 <script type="module">
 import { JH_PATH } from '../next/js/jh.js';
 import { initMenu } from '../next/js/menu.js';
@@ -109,8 +111,8 @@ function drawBig() { const it = queue[0];
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}>${label}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
     <p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>
-    <div class="row"><span class="k">It's a</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
-    ${it.kind === 'todo' ? `<div class="row"><span class="k">How important</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
+    <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
+    ${it.kind === 'todo' ? `<div class="row"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
     <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
     <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; }
 // ---- motion: a few drawings on the ~6-a-second beat, like everything else in the app ----
