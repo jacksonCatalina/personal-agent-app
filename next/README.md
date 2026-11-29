@@ -42,6 +42,11 @@ Shadows Into Light Two (lists), Jost (printed labels, variable 600-700). Declare
   short, so `.standalone` layers add `env(safe-area-inset-top)` back (class set in `index.html` and `main.js`).
 - `sw.js` always re-checks the app's code with the server, so updates show on the next open.
 
+## The look (Jackson: "always")
+- **Every animation is low frame rate:** ~6 drawings a second on one shared beat (167 ms). No smooth glides or
+  easing, in the scene or the interface (notes, menus, page changes): step it (`steps()` or swapping drawings).
+- **Everything is hand-drawn journal style:** ink lines, paper, the journal fonts. No plain web-style buttons or boxes.
+
 ## Rules that keep it fast
 - **Bake anything static.** Paper, back of the page and cover wear are images made by `../tools/bake-textures.ps1`
   (from `../tools/textures.html`). Never draw noise or filters on the phone at load.
