@@ -22,6 +22,15 @@ body{opacity:1!important}
 .stack[hidden]{display:none}
 .sorted{filter:url(#listpen);font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
 
+/* the pen lying in the inbox box: tap it to write a new item */
+.newpen{all:unset;cursor:pointer;position:absolute;left:-6px;bottom:6px;z-index:2;transform:rotate(-28deg);transform-origin:20% 50%;-webkit-tap-highlight-color:transparent}
+.newpen svg{display:block}
+.newpen.up{transform:rotate(-36deg) translate(4px,-10px)}   /* picked up (one drawing on the beat) */
+/* writing on a blank note: handwriting on faint ruled lines */
+.write{all:unset;display:block;width:100%;box-sizing:border-box;min-height:2.4em;font-family:var(--list);font-size:27px;line-height:1.18;color:var(--ink);-webkit-text-stroke:.35px var(--ink);
+ background:repeating-linear-gradient(transparent 0 calc(1.18em - 1.5px),rgba(90,110,150,.28) calc(1.18em - 1.5px) 1.18em);margin:0 0 10px;white-space:pre-wrap}
+.write::placeholder{color:#9a8a68}
+
 /* the big note. It moves in steps on the ~6-a-second beat (set from the script, never a smooth transition); the
    ink-pen filter only goes on once it has landed (no live filters on anything moving). */
 .veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none}
@@ -77,6 +86,17 @@ body{opacity:1!important}
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
   <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
+  <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><svg viewBox="0 0 164 30" width="150" height="28" aria-hidden="true">
+   <path d="M7 18.2 L25 14 L25.6 24.4Z M47 13 C80 12.4 118 12.6 150 13.6 C156 14 158 17 157.6 19.6 C157 22.4 154 24 150 24 C118 24.6 80 24.6 47 24.2Z" fill="rgba(40,25,10,.22)" transform="translate(2.5 3)"/>
+   <path d="M4.4 15.2 L23.8 10 L24.2 20.6Z" fill="#cbbd98"/><path d="M4.4 15.2 L10 13.7 L10.2 16.9Z" fill="#1d1812"/>
+   <path d="M23.8 9.6 C30 9.2 38 9.2 45.6 9.6 L45.8 21 C38 21.4 30 21.4 24.2 21Z" fill="#2a2622"/>
+   <path d="M45.6 9 C78 8.2 116 8.4 148 9.6 C154.4 10 157.4 13 157.2 15.8 C157 18.6 154 21.4 148 21.6 C116 22.4 78 22.4 45.8 21.6Z" fill="#3e5174"/>
+   <path d="M118 8.8 L124.6 8.9 L124.8 21.9 L118.2 22Z" fill="#c9b98a"/>
+   <path d="M98 7.2 C112 5.4 132 5 146 6.4 C148 6.8 148.4 8.4 146.6 8.8 C132 8 114 8.4 100 9.4Z" fill="#cfcabc"/>
+   <g fill="none" stroke="#1d1812" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.4 15.2 L23.8 10 M4.6 15.4 L24.2 20.6 M23.8 9.6 C30 9.1 38 9.3 45.6 9.6 M24.2 21 C30 21.5 38 21.3 45.8 21 M45.6 9 C78 8.1 116 8.5 148 9.6 C154.4 10.1 157.5 13 157.2 15.8 C156.9 18.7 154 21.4 148 21.6 C116 22.5 78 22.3 45.8 21.6 M45.6 9 L45.8 21.6 M118 8.8 L118.2 22 M124.6 8.9 L124.8 21.9"/>
+    <path d="M98 7.2 C112 5.3 132 5.1 146 6.4 C148.2 6.9 148.3 8.5 146.6 8.9 C132 8 114 8.5 100 9.4" stroke-width="1.2"/>
+    <path d="M50 12.6 C80 12 110 12.2 140 12.8" stroke="#8fa0c2" stroke-width="1.4" opacity=".7"/></g></svg></button>
   <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
   <div class="foot"><span>Vol. 1</span><span>2026</span></div>
  </div>
@@ -101,7 +121,8 @@ const ITEMS = [
   { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', guess: 'by Thu 12-03', kind: 'todo', theo: true, imp: 1 },
 ];
 const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
-const TILT = [-4, 3, -1.5, 5, -6, 2];
+// each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
+const MESS = [[-3, 0, 0], [6, 9, -5], [-7, -10, 3], [9, 6, -11]];
 const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
 let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
 
@@ -109,7 +130,7 @@ function drawStack() {
   if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }
   const n = Math.min(queue.length, 4);
   stack.innerHTML = Array.from({ length: n }, (_, k) => { const i = n - 1 - k, it = queue[i];
-    return `<span class="n${i === 0 ? ' top' : ''}" style="background:${it.color};transform:rotate(${TILT[i]}deg) translate(${i * 2}px,${-i * 3}px)">${i === 0 ? it.what : ''}</span>`; }).join('') +
+    return `<span class="n${i === 0 ? ' top' : ''}" style="background:${it.color};transform:translate(${MESS[i][1]}px,${MESS[i][2]}px) rotate(${MESS[i][0]}deg)">${i === 0 ? it.what : ''}</span>`; }).join('') +
     `<span class="count">${queue.length}</span>`;
 }
 // the marks on the item's words, live while choosing
@@ -121,43 +142,48 @@ const measureRings = () => big.querySelectorAll('.ring path').forEach(p => { con
     if (prev) len += Math.hypot(x - prev[0], y - prev[1]); prev = [x, y]; }
   p.style.setProperty('--len', Math.ceil(len + 4) + 'px'); });
 let justPicked = '';   // the choice just tapped (its circle gets drawn in)
-function drawBig() { const it = queue[0];
+let cur = null;   // the note that's open: the top of the stack, or a blank one from the pen
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function drawBig() { const it = cur;
   big.style.background = it.color;
   const ring = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
-    <p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>
+    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>`}
     <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
     <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
-    <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; measureRings(); }
+    <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; measureRings();
+  big.querySelector('.write')?.addEventListener('input', e => { it.what = e.target.value; }); }
 // ---- motion: a few drawings on the ~6-a-second beat, like everything else in the app ----
 const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
 let moving = false;
 // where the stack is, as an offset from the screen centre, and how big the stack's note is next to the big one
-const fromStack = () => { const s = stack.getBoundingClientRect(), b = big.getBoundingClientRect();
+let origin = stack;   // where the note comes from and goes back to
+const fromStack = () => { const s = origin.getBoundingClientRect(), b = big.getBoundingClientRect();
   return { dx: s.left + s.width / 2 - innerWidth / 2, dy: s.top + s.height / 2 - innerHeight / 2, k: s.width / b.width }; };
 const at = (dx, dy, rot, k) => big.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(${k})`;
 async function steps(frames, veilTo) { for (const [dx, dy, rot, k, v] of frames) { at(dx, dy, rot, k); veil.style.opacity = v; await sleep(TICK); } }
-async function open() { if (!queue.length || moving) return; moving = true; justPicked = ''; drawBig(); big.classList.remove('landed');
+async function open() { if (!queue.length || moving) return; moving = true; origin = stack; cur = queue[0]; justPicked = ''; drawBig(); big.classList.remove('landed');
   at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
   // peels off the stack, comes up, lands big
   await steps([[s.dx, s.dy, -4, s.k, .1], [s.dx * .45, s.dy * .45, 4, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
   big.classList.add('landed'); moving = false; }
-async function close(how) { if (moving) return; moving = true; const it = queue.shift(); big.classList.remove('landed');
+async function close(how) { if (moving) return; if (how === 'file' && cur.isNew && !cur.what.trim()) return big.querySelector('.write')?.focus();
+  moving = true; const it = cur; if (!it.isNew) queue.shift(); big.classList.remove('landed');
   if (how === 'toss')   // crumpled smaller and smaller, then gone
     await steps([[0, 30, 8, .7, .3], [-20, 110, -18, .4, .18], [-40, 190, 30, .16, .06]]);
   else {                 // filed: swept up and off to the side
     const w = innerWidth; await steps([[w * .12, -60, 5, .8, .3], [w * .32, -170, 10, .55, .18], [w * .55, -300, 14, .35, .06]]); }
   big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0;
-  console.log(how === 'toss' ? 'tossed' : 'filed', it); drawStack(); moving = false; }
+  console.log(how === 'toss' ? 'tossed' : 'filed', it); drawStack(); newpen.classList.remove('up'); moving = false; }
 // tap outside: it goes back down on the stack
 async function putBack() { if (moving) return; moving = true; big.classList.remove('landed'); const s = fromStack();
   await steps([[s.dx * .45, s.dy * .45, 3, (s.k + 1) * .52, .2], [s.dx, s.dy, -4, s.k, .05]]);
-  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0; moving = false; }
+  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0; newpen.classList.remove('up'); moving = false; }
 stack.addEventListener('click', open);
 veil.addEventListener('click', putBack);
-big.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || moving) return; const it = queue[0];
+big.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || moving) return; const it = cur;
   justPicked = [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => a.value === '' ? a.name : `${a.name}="${a.value}"`).join(' ');
   // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
   if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
@@ -166,6 +192,13 @@ big.addEventListener('click', async e => { const b = e.target.closest('button');
   else if ('theo' in b.dataset) it.theo = !it.theo; else if ('bold' in b.dataset) it.bold = !it.bold;
   else if (b.dataset.act) return close(b.dataset.act);
   drawBig(); });
+// the pen: picked up (one drawing), then a blank note comes up from it to write on
+const newpen = document.getElementById('newpen');
+newpen.addEventListener('click', async () => { if (moving) return; moving = true; newpen.classList.add('up'); await sleep(TICK);
+  origin = newpen; cur = { from: 'New · from you', what: '', guess: '', kind: 'todo', imp: 0, theo: false, bold: false, isNew: true, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  justPicked = ''; drawBig(); big.classList.remove('landed'); at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
+  await steps([[s.dx, s.dy, 6, s.k, .1], [s.dx * .45, s.dy * .45, -3, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
+  big.classList.add('landed'); moving = false; newpen.classList.remove('up'); big.querySelector('.write')?.focus(); });
 drawStack();
 </script>
 </body>
