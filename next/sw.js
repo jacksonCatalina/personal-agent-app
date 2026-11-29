@@ -2,10 +2,10 @@
 // - The app's code (html, css, js): fetched fresh each time so updates show right away; falls back to the saved copy
 //   if the network is slow (over 2.5 s) or offline.
 // - Images and fonts: served straight from the saved copy (they rarely change; bump VERSION when they do).
-const VERSION = 'fn-11';
+const VERSION = 'fn-12';
 const FILES = ['./', 'index.html', 'css/app.css', 'css/fonts.css', 'js/main.js', 'js/flip.js', 'js/menu.js', 'js/jh.js', 'js/pages.js',
   'fonts/la-belle-aurore.woff2', 'fonts/shadows-into-light-two.woff2', 'fonts/jost.woff2',
-  'assets/paper.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
+  'assets/today-scene.webp', 'assets/paper.jpg','assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

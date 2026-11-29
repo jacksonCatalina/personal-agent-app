@@ -74,4 +74,7 @@ body.open .grab{display:none}
 
 /* ---- page content ---- */
 .where{margin:0;text-align:center;font-weight:400;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}
+/* Today: the taped-in landscape. The image is the full 390-wide frame (shadow and tape included), so it runs edge to
+   edge past the page padding */
+.scene-card{display:block;width:calc(100% + 44px);max-width:none;height:auto;margin:6px -22px 0}
 .tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-family:var(--list);font-size:17px;color:#7a6d55;pointer-events:none;will-change:opacity}

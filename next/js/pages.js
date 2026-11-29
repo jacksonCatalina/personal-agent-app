@@ -3,7 +3,8 @@
 // written on it: a title (the handwritten heading) and a render(el) that fills #page.
 // Nothing is designed yet for the pages themselves; each one gets built one step at a time.
 export const PAGES = {
-  today: { title: 'Today', render: el => { el.innerHTML = ''; } },
+  // Today: the landscape on a torn piece of watercolor paper, taped in (approved option A). Baked into one image.
+  today: { title: 'Today', render: el => { el.innerHTML = '<img class="scene-card" src="assets/today-scene.webp" width="390" height="430" alt="Lake, cabin and mountains, taped into the journal" decoding="async">'; } },
   todo:  { title: 'To-dos', render: el => { el.innerHTML = ''; } },
   sched: { title: 'Schedule', render: el => { el.innerHTML = ''; } },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
