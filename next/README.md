@@ -26,6 +26,8 @@ Shadows Into Light Two (lists), Jost (printed labels, variable 600-700). Declare
   all folds with the page.
 - The corner grab area is the top-left corner (100 x 130) plus a strip down the left edge (64 x 260). It's set in
   `js/flip.js` (`GRAB`) and mirrored by `.grab` in `css/app.css`, which stops a drag there from scrolling the page.
+- Full height on iPhone (confirmed working 2026-11-29): as a home-screen app the window comes up one status bar
+  short, so `.standalone` layers add `env(safe-area-inset-top)` back (class set in `index.html` and `main.js`).
 - `sw.js` always re-checks the app's code with the server, so updates show on the next open.
 
 ## Rules that keep it fast
