@@ -4,6 +4,15 @@ import { initMenu, SECTIONS } from './menu.js';
 import { initFlip } from './flip.js';
 
 const $ = id => document.getElementById(id);
+
+// the true screen height. As a home-screen app (full screen) the iPhone's window height comes up short by about the
+// status bar, so there we use the screen's own height; in Safari the window height is right.
+const setFullHeight = () => {
+  const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  document.documentElement.style.setProperty('--fullh', (standalone ? Math.max(innerHeight, sh) : innerHeight) + 'px');
+};
+setFullHeight(); addEventListener('resize', setFullHeight);
 $('jh').setAttribute('d', JH_PATH);
 
 // the page's heading and the tip fade out as the page turns

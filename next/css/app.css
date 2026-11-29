@@ -10,7 +10,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-u
 /* stay hidden until fonts are in and the screen size has settled, so the first thing you see is the finished page */
 body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
 /* full-screen layers; 100lvh covers the screen from the first frame, before the phone settles its height */
-.cover,.paper,.layer{position:fixed;left:0;top:0;width:100%;height:max(100%,100lvh)}
+/* --fullh is the true screen height, set in main.js: as a home-screen app, iPhone reports the window about one
+   status bar short, which left a strip at the bottom */
+.cover,.paper,.layer{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh))}
+html,body{min-height:var(--fullh,100%)}
 /* every moving or stacked part gets its own layer, so the menu underneath is never redrawn while dragging */
 .cover,.paper,.layer{transform:translateZ(0)}
 

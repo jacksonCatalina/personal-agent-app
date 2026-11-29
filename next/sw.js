@@ -2,7 +2,7 @@
 // - The app's code (html, css, js): fetched fresh each time so updates show right away; falls back to the saved copy
 //   if the network is slow (over 2.5 s) or offline.
 // - Images and fonts: served straight from the saved copy (they rarely change; bump VERSION when they do).
-const VERSION = 'fn-5';
+const VERSION = 'fn-6';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/main.js', 'js/flip.js', 'js/menu.js', 'js/jh.js',
   'assets/paper.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
 
