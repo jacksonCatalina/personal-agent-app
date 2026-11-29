@@ -9,7 +9,7 @@
 <style>
 /* TEST (2026-11-29): the Calendar page. Month view with every item highlighted in its category's color, category
    filters written like the side menu, a week planner rundown, and a handwritten planner page for each day (calendar
-   items first, then to-dos). Pages turn over from the right edge in 4 drawings on the ~6-a-second beat.
+   items first, then to-dos). Pages turn with the same corner fold as the app's page, in 4 drawings on the ~6-a-second beat.
    Sample items only. */
 html,body{margin:0;height:100%;background:#ebdfbf;overflow:hidden}
 body{opacity:1!important}
@@ -51,9 +51,10 @@ h1{margin:0 0 2px;text-align:center;font:400 34px var(--head);-webkit-text-strok
 .hint{margin:10px 4px 0;font:400 15px var(--list);color:#6b5f4a}
 
 /* the turned page (week rundown / day planner) */
-.turn{position:fixed;inset:0;z-index:10;visibility:hidden;transform-origin:100% 50%;box-shadow:-10px 0 18px -10px rgba(30,20,5,.55)}
-.turn.on{visibility:visible}
-.turn .sheet{position:absolute}
+.flayer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:20}
+.flapback{display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;pointer-events:none;z-index:20;
+ background:linear-gradient(var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),linear-gradient(90deg,var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),#e3d5b0 url(../next/assets/back.jpg) 0 0/100% 100% no-repeat}
+#flap~.flayer{z-index:21}
 .dtitle{margin:2px 0 10px;text-align:center;font:400 32px var(--head);-webkit-text-stroke:.48px var(--ink);clip-path:inset(0 100% 0 0)}
 .dtitle.w1{clip-path:inset(0 66% 0 0)} .dtitle.w2{clip-path:inset(0 33% 0 0)} .dtitle.w3{clip-path:inset(0 0 0 0)}
 .sec{font:400 23px var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin:14px 4px 4px}
@@ -80,8 +81,14 @@ h1{margin:0 0 2px;text-align:center;font:400 34px var(--head);-webkit-text-strok
  <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
 </svg>
-<div class="sheet" id="month"></div>
-<div class="turn" id="turn"><div class="sheet" id="turnPage"></div></div>
+<div id="stack"><div class="sheet" id="month"></div></div>
+<svg class="flayer" aria-hidden="true"><g fill="#1d1208"><polygon id="sh1" opacity=".06"/><polygon id="sh2" opacity=".06"/><polygon id="sh3" opacity=".07"/></g></svg>
+<div class="flapback" id="flap"></div>
+<svg class="flayer" aria-hidden="true">
+ <defs><clipPath id="flapClip"><polygon id="flapClipP"/></clipPath></defs>
+ <g clip-path="url(#flapClip)"><path id="hatch" stroke="#5a4526" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/></g>
+ <g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round"><polygon id="edge2" stroke-width=".7" opacity=".35"/><polygon id="edge" stroke-width="1.5"/></g>
+</svg>
 <script>
 // ---- sample items (made up) ----
 const CATS = [['theo', 'Theocratic'], ['appt', 'Appointments'], ['money', 'Bills & money'], ['family', 'Family & friends'], ['other', 'Everything else']];
@@ -140,7 +147,7 @@ function onDay(s) { const vis = ITEMS.filter(i => shown.has(i.cat));
 const marks = i => [i.kind === 'todo' ? ['', 'u1', 'u2'][i.imp || 0] : '', i.bold ? 'b' : ''].join(' ');
 
 // ---- the month page ----
-function drawMonth() { const y = month.getFullYear(), m = month.getMonth(), start = addDays(month, -month.getDay());
+function monthHTML() { const y = month.getFullYear(), m = month.getMonth(), start = addDays(month, -month.getDay());
   let cells = '';
   for (let w = 0; w < 6; w++) { const ws = addDays(start, w * 7); if (w > 3 && ws.getMonth() !== m) break;
     cells += `<button class="wk" data-week="${iso(ws)}" aria-label="Week of ${md(ws)}">&rsaquo;</button>`;
@@ -148,26 +155,57 @@ function drawMonth() { const y = month.getFullYear(), m = month.getMonth(), star
       cells += `<button class="day${d.getMonth() !== m ? ' other' : ''}${s === iso(today) ? ' today' : ''}" data-day="${s}"><span class="n">${d.getDate()}</span>` +
         all.slice(0, 2).map(i => `<span class="e"><span class="hl c-${i.cat}">${i.what}</span></span>`).join('') +
         (all.length > 2 ? `<span class="more">+${all.length - 2}</span>` : '') + `</button>`; } }
-  document.getElementById('month').innerHTML = `<h1 class="ink">Calendar</h1>
+  return `<h1 class="ink">Calendar</h1>
     <div class="mhead"><button class="pg" data-mon="-1">&lsaquo;</button><span class="name ink">${MONTHS[m]} ${y}</span><button class="pg" data-mon="1">&rsaquo;</button></div>
     <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>
     <div class="grid"><span class="wd"></span>${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('')}${cells}</div>
     <p class="hint">Tap a day for its planner page, or › for the week. Tap a category to hide or show it.</p>`; }
 
-// ---- page turns: the new page comes over from the right edge in 4 drawings (back: the reverse) ----
+// ---- page turns, the same fold as the app's page: a corner lifts, the page folds back along a crease showing its back
+// (pen hatching along the fold, wobbly ink edge, a soft shadow), in 4 drawings on the ~6-a-second beat. Forward (open a
+// day/week, next): the top-right corner of this page turns over to the left, uncovering the new page underneath. Back
+// (previous, back to the month): the page comes back over from the left the same way, in reverse. ----
 const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
-const turn = document.getElementById('turn'), tp = document.getElementById('turnPage');
-const FRAMES = [[.1, -9, .55], [.42, -6, .4], [.8, -2.5, .25], [1, 0, .12]];
-let busy = false, view = null;   // view: {type:'day'|'week', date}
-async function turnIn(html, fromLeft = false) { busy = true; tp.innerHTML = html; tp.scrollTop = 0; turn.classList.add('on'); turn.style.transformOrigin = fromLeft ? '0 50%' : '100% 50%';
-  for (const [sx, sk, sh] of FRAMES) { turn.style.transform = `scaleX(${sx}) skewY(${fromLeft ? -sk : sk}deg)`; turn.style.boxShadow = `${fromLeft ? 10 : -10}px 0 18px -10px rgba(30,20,5,${sh + .3})`; await sleep(TICK); }
-  busy = false; }
-async function turnOut() { busy = true; for (const [sx, sk, sh] of [...FRAMES].reverse()) { turn.style.transform = `scaleX(${sx}) skewY(${sk}deg)`; await sleep(TICK); }
-  turn.classList.remove('on'); view = null; busy = false; drawMonth(); }
-// as the day page lands: the date is written across in 3 strokes, then the items come in (2 drawings)
-async function writeIn() { const t = tp.querySelector('.dtitle'), it = tp.querySelector('.items-in');
+const stack = document.getElementById('stack'), flapEl = document.getElementById('flap');
+const $ = id => document.getElementById(id);
+let cur = document.getElementById('month'), busy = false, view = null;   // view: null (month) | {type:'day'|'week', date}
+const clipPoly = (poly, keep) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ka = keep(a), kb = keep(b);
+    if (ka) out.push(a); if (ka !== kb) { const fa = keep.f(a), fb = keep.f(b), t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+const pts = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+const poly = p => 'polygon(' + (p.length ? p : [[0, 0], [0, 0], [0, 0]]).map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
+const nz = (x, y, sd) => Math.sin(x * .11 + y * .07 + sd) * .6 + Math.sin(x * .031 - y * .045 + sd * 1.7) * .9 + Math.sin(x * .27 + y * .19 + sd * 2.3) * .25;
+const wob = (p, sd, amp) => { const out = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / 9)), ux = -dy / L, uy = dx / L;
+    for (let j = 0; j < n; j++) { const t = j / n, x = a[0] + dx * t, y = a[1] + dy * t, o = j ? nz(x, y, sd) * amp : 0; out.push([x + ux * o, y + uy * o]); } } return out; };
+// draw page `el` turned by k (0 flat .. 1 gone off the left edge)
+function fold(el, k) { const W = innerWidth, H = innerHeight, C = [W, 0];
+  if (k <= 0) { el.style.clipPath = ''; flapEl.style.display = 'none'; ['sh1', 'sh2', 'sh3', 'edge', 'edge2', 'flapClipP'].forEach(id => $(id).setAttribute('points', '')); $('hatch').setAttribute('d', ''); return; }
+  const P = [W - k * 2.1 * W, H * .34 * k * (1 - k)];
+  const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy), nx = vx / len, ny = vy / len, M = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2], md = M[0] * nx + M[1] * ny;
+  const f = X => X[0] * nx + X[1] * ny - md, rect = [[0, 0], [W, 0], [W, H], [0, H]];
+  const keepFront = X => f(X) >= 0; keepFront.f = f; const keepFlap = X => f(X) < 0; keepFlap.f = X => -f(X);
+  const fr = clipPoly(rect, keepFront), fl = clipPoly(rect, keepFlap);
+  const a = 1 - 2 * nx * nx, b = -2 * nx * ny, d = 1 - 2 * ny * ny, e = 2 * md * nx, g = 2 * md * ny;
+  const mir = fl.map(([x, y]) => [a * x + b * y + e, b * x + d * y + g]);
+  el.style.clipPath = poly(fr);
+  flapEl.style.display = 'block'; flapEl.style.transform = `matrix(${a},${b},${b},${d},${e},${g})`; flapEl.style.clipPath = poly(fl);
+  [[-2, 3], [-4, 6], [-7, 10]].forEach(([ox, oy], i) => $('sh' + (i + 1)).setAttribute('points', pts(mir.map(([x, y]) => [x + ox, y + oy]))));
+  $('edge').setAttribute('points', pts(wob(mir, 0, 1.3))); $('edge2').setAttribute('points', pts(wob(mir.map(([x, y]) => [x - 1.4, y + 1.1]), 4, 1.6)));
+  $('flapClipP').setAttribute('points', pts(mir));
+  const tx = -ny, ty = nx, reach = Math.hypot(W, H); let h = '', s = 0;
+  for (let q = -reach; q < reach; q += 3.5 + ((s % 7) * .6)) { s = (s * 9301 + 49297) % 233280; const r = s / 233280;
+    const x0 = M[0] + tx * q, y0 = M[1] + ty * q, L = 5 + r * r * 22, lean = (r - .5) * 6 + 3;
+    h += `M${x0.toFixed(1)} ${y0.toFixed(1)} l${(nx * L + tx * lean).toFixed(1)} ${(ny * L + ty * lean).toFixed(1)} `; }
+  $('hatch').setAttribute('d', h); }
+const STEPS = [.2, .45, .72, 1];
+async function turnTo(html, back = false) { busy = true;
+  const el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = html;
+  if (back) { fold(el, 1); stack.appendChild(el); for (const k of [...STEPS].reverse().slice(1)) { fold(el, k); await sleep(TICK); } fold(el, 0); }
+  else { stack.insertBefore(el, cur); for (const k of STEPS) { fold(cur, k); await sleep(TICK); } fold(cur, 0); }
+  cur.remove(); cur = el; busy = false; return el; }
+// as a day page is uncovered: the date is written across in 3 strokes, then the items come in (2 drawings)
+async function writeIn(el) { const t = el.querySelector('.dtitle'), it = el.querySelector('.items-in');
   for (const c of ['w1', 'w2', 'w3']) { t.classList.add(c); await sleep(TICK); } it.classList.add('s1'); await sleep(TICK); it.classList.add('s2'); }
-
+const written = html => html.replace('class="dtitle ink"', 'class="dtitle ink w3"').replace('class="items-in"', 'class="items-in s2"');
 // ---- the day planner page ----
 function dayHTML(s) { const d = asDate(s), o = onDay(s);
   const row = (i, tm) => `<div class="it">${tm}<span><span class="hl c-${i.cat}"><span class="${marks(i)}">${i.what}</span></span></span></div>`;
@@ -176,7 +214,6 @@ function dayHTML(s) { const d = asDate(s), o = onDay(s);
     <div class="sec ink">To-dos</div>${o.todo.length ? o.todo.map(i => row(i, '<span class="cb"></span>')).join('') : '<div class="empty">nothing to do</div>'}
     ${o.due.length ? `<div class="sec ink">Due today</div>${o.due.map(i => row(i, '<span class="cb"></span>')).join('')}` : ''}</div>
     <div class="tfoot"><button class="pg" data-go="-1">&lsaquo; ${DAYS[addDays(d, -1).getDay()].slice(0, 3)}</button><button class="pg small" data-back>back to the month</button><button class="pg" data-go="1">${DAYS[addDays(d, 1).getDay()].slice(0, 3)} &rsaquo;</button></div>`; }
-async function openDay(s, fromLeft) { view = { type: 'day', date: s }; await turnIn(dayHTML(s), fromLeft); await writeIn(); }
 
 // ---- the week planner rundown ----
 function weekHTML(s) { const ws = asDate(s);
@@ -185,23 +222,23 @@ function weekHTML(s) { const ws = asDate(s);
       ...[...o.todo, ...o.due].map(i => `<span>&#9633; <span class="hl c-${i.cat}"><span class="${marks(i)}">${i.what}</span></span>${o.due.includes(i) ? ' <small>(due)</small>' : ''}</span>`)];
     return `<button class="strip${ds === iso(today) ? ' today' : ''}" data-day="${ds}"><span class="dn ink">${DAYS[d.getDay()].slice(0, 3)}<small>${md(d)}</small></span><span class="es">${es.join('') || '<span class="empty">&mdash;</span>'}</span></button>`; }).join('') +
     `<div class="tfoot"><button class="pg" data-wgo="-1">&lsaquo; last week</button><button class="pg small" data-back>back to the month</button><button class="pg" data-wgo="1">next week &rsaquo;</button></div>`; }
-async function openWeek(s, fromLeft) { view = { type: 'week', date: s }; await turnIn(weekHTML(s), fromLeft); }
 
 // ---- taps and swipes ----
-document.getElementById('month').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
-  if (b.dataset.mon) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.mon, 1); drawMonth(); }
-  else if (b.dataset.cat) { const k = b.dataset.cat; shown.has(k) ? shown.delete(k) : shown.add(k); drawMonth(); }
+async function openDay(s, back) { view = { type: 'day', date: s }; const h = dayHTML(s);
+  if (back) await turnTo(written(h), true); else { const el = await turnTo(h); await writeIn(el); } }
+async function openWeek(s, back) { view = { type: 'week', date: s }; await turnTo(weekHTML(s), back); }
+async function toMonth() { view = null; await turnTo(monthHTML(), true); }
+stack.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.mon) { const n = +b.dataset.mon; month = new Date(month.getFullYear(), month.getMonth() + n, 1); turnTo(monthHTML(), n < 0); }
+  else if (b.dataset.cat) { const k = b.dataset.cat; shown.has(k) ? shown.delete(k) : shown.add(k); cur.innerHTML = monthHTML(); }
   else if (b.dataset.week) openWeek(b.dataset.week);
-  else if (b.dataset.day) openDay(b.dataset.day); });
-tp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
-  if ('back' in b.dataset) turnOut();
+  else if ('back' in b.dataset) toMonth();
   else if (b.dataset.go) openDay(iso(addDays(asDate(view.date), +b.dataset.go)), +b.dataset.go < 0);
   else if (b.dataset.wgo) openWeek(iso(addDays(asDate(view.date), 7 * b.dataset.wgo)), +b.dataset.wgo < 0);
   else if (b.dataset.day) openDay(b.dataset.day); });
-let sx0 = null; tp.addEventListener('touchstart', e => sx0 = e.touches[0].clientX, { passive: true });
-tp.addEventListener('touchend', e => { if (sx0 === null || busy || !view) return; const dx = e.changedTouches[0].clientX - sx0; sx0 = null; if (Math.abs(dx) < 60) return;
+let sx0 = null; stack.addEventListener('touchstart', e => sx0 = e.touches[0].clientX, { passive: true });
+stack.addEventListener('touchend', e => { if (sx0 === null || busy || !view) return; const dx = e.changedTouches[0].clientX - sx0; sx0 = null; if (Math.abs(dx) < 60) return;
   const dir = dx < 0 ? 1 : -1; if (view.type === 'day') openDay(iso(addDays(asDate(view.date), dir)), dir < 0); else openWeek(iso(addDays(asDate(view.date), 7 * dir)), dir < 0); });
-drawMonth();
-</script>
+cur.innerHTML = monthHTML();</script>
 </body>
 </html>
