@@ -40,13 +40,15 @@ body{opacity:1!important}
 /* choices are just words written on the note; the picked one gets a pen circle drawn around it */
 .pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
 .pen .ring{position:absolute;left:-9px;top:-4px;width:calc(100% + 17px);height:calc(100% + 7px);overflow:visible;pointer-events:none}
-.pen .ring path{fill:none;stroke:#1d1812;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:110;stroke-dashoffset:0}
+.pen .ring path{fill:none;stroke:#1d1812;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:130;stroke-dashoffset:0}
 /* a new pick: the circle is drawn around it in three strokes of the pen (on the beat, not smooth) */
-.pen .ring.draw path{animation:ring 501ms steps(3,end) both}
-@keyframes ring{from{stroke-dashoffset:110}to{stroke-dashoffset:0}}
+.pen .ring.draw path{animation:ring 668ms steps(4,end) both}
+@keyframes ring{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
 /* switching to To-do: the importance line is written in, top to bottom, in steps */
-.row.in{animation:rowin 334ms steps(2,end) both}
-@keyframes rowin{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.big{perspective:700px}
+.row.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
+.row.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
+@keyframes unfold{0%{transform:rotateX(-90deg);max-height:0;margin-top:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:40px;opacity:.85}100%{transform:rotateX(0);max-height:90px;opacity:1}}
 .acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
 .acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
 /* "File it" with a hand-drawn arrow; "Toss" crossed through */
@@ -116,7 +118,7 @@ const marked = it => `<span class="${it.theo ? 'hl' : ''}"><span class="${[it.ki
 let justPicked = '';   // the choice just tapped (its circle gets drawn in)
 function drawBig() { const it = queue[0];
   big.style.background = it.color;
-  const ring = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="110" vector-effect="non-scaling-stroke" d="M14 6C34 1 74 2 90 9C99 14 98 27 86 33C66 40 28 39 12 33C1 28 0 15 9 9C13 6 19 4 27 3"/></svg>`;
+  const ring = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="130" vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
     <p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>
@@ -150,8 +152,11 @@ async function putBack() { if (moving) return; moving = true; big.classList.remo
   big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0; moving = false; }
 stack.addEventListener('click', open);
 veil.addEventListener('click', putBack);
-big.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || moving) return; const it = queue[0];
+big.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || moving) return; const it = queue[0];
   justPicked = [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => a.value === '' ? a.name : `${a.name}="${a.value}"`).join(' ');
+  // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
+  if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
+    if (row) { moving = true; row.classList.remove('in'); void row.offsetWidth; row.classList.add('out'); await sleep(501); moving = false; } }
   if (b.dataset.kind) it.kind = b.dataset.kind; else if (b.dataset.imp) it.imp = +b.dataset.imp;
   else if ('theo' in b.dataset) it.theo = !it.theo; else if ('bold' in b.dataset) it.bold = !it.bold;
   else if (b.dataset.act) return close(b.dataset.act);
