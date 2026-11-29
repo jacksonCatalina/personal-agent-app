@@ -16,7 +16,11 @@
 <!-- start fetching what the first screen needs right away -->
 <link rel="preload" href="assets/paper.jpg" as="image">
 <link rel="preload" href="assets/cover.jpg" as="image">
-<link rel="preload" href="assets/today-scene.webp" as="image">
+<!-- the Today picture for the current season and time of day starts loading right away -->
+<script>(() => { let s = 'summer'; try { s = JSON.parse(localStorage.getItem('fn.settings') || '{}').season || s; } catch (e) {}
+  const h = new Date().getHours() + new Date().getMinutes() / 60, t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday';
+  const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
+<link rel="modulepreload" href="js/settings.js">
 <link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
