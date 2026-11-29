@@ -54,6 +54,10 @@ export function initFlip({ onChange } = {}) {
   }
 
   // ---- gestures ----
+  // where a finger can grab the page: the top-left corner, reaching a good way down the left edge
+  // (keep in step with .grab in app.css, which stops the page from scrolling when you start a drag there)
+  const GRAB = { cornerW: 100, cornerH: 130, edgeW: 64, edgeH: 260 };
+  const inGrab = (x, y) => (x < GRAB.cornerW && y < GRAB.cornerH) || (x < GRAB.edgeW && y < GRAB.edgeH);
   let drag = null, anim = 0, frame = 0;
   const isOpen = () => Math.abs(P[0] - C[0]) > OPEN_X() * .9;
   function animateTo(target, done) {
@@ -66,7 +70,7 @@ export function initFlip({ onChange } = {}) {
   addEventListener('pointerdown', ev => {
     const x = ev.clientX, y = ev.clientY;
     if (isOpen()) { if (x > W * .8) { drag = { mode: 'close', x0: x, moved: false }; ev.preventDefault(); } return; }  // grab the strip of page to close
-    if (!(x < 100 && y < 120)) return;                                                                                // only the top-left corner opens it
+    if (!inGrab(x, y)) return;                                                                                        // only the top-left corner opens it
     cancelAnimationFrame(anim); drag = { mode: 'open', x0: x, y0: y, moved: false }; ev.preventDefault();
   }, { passive: false });
   addEventListener('pointermove', ev => {

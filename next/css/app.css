@@ -6,7 +6,7 @@
  --grid:rgba(120,112,78,.36); --grid-back:rgba(120,112,78,.14); --cell:19.5px;
  --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 /* stay hidden until fonts are in and the screen size has settled, so the first thing you see is the finished page */
 body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
 /* full-screen layers; 100lvh covers the screen from the first frame, before the phone settles its height */
@@ -15,7 +15,7 @@ body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
 .cover,.paper,.layer{transform:translateZ(0)}
 
 /* ---- the inside cover (menu) lies underneath the page ---- */
-.cover{display:flex}
+.cover{display:flex;touch-action:none}
 .card{width:80%;position:relative;box-sizing:border-box;background:#e9c64a url(../assets/cover.jpg) 0 0/100% 100% no-repeat;
  padding:calc(env(safe-area-inset-top,0px) + 54px) 20px calc(env(safe-area-inset-bottom,0px) + 26px) max(22px,env(safe-area-inset-left,0px));
  display:flex;flex-direction:column;gap:18px}
@@ -35,12 +35,22 @@ body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
 .items .on .hand{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .foot{margin-top:auto;font-family:var(--printed);font-weight:600;font-size:10.5px;letter-spacing:1px;color:var(--print);text-transform:uppercase;display:flex;justify-content:space-between}
 
-/* ---- the page: a baked paper image with crisp CSS grid lines on top ---- */
-.paper{transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;
+/* ---- the page: a baked paper image; the grid lines and everything written on the page live in .content ---- */
+.paper{transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;background:#ebdfbf url(../assets/paper.jpg) 0 0/100% 100% no-repeat}
+/* what's written on the page scrolls (the grid scrolls with it, like turning down a long page); it folds with the
+   page because it sits inside it. Its own layer, so scrolling and folding don't redraw each other. */
+.content{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ touch-action:pan-y;pointer-events:auto;will-change:transform;box-sizing:border-box;
+ padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 70px);
  background:
-  linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
-  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
-  #ebdfbf url(../assets/paper.jpg) 0 0/100% 100% no-repeat}
+  linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local}
+.content::-webkit-scrollbar{display:none}
+body.open .content{pointer-events:none}
+/* the grab area (top-left corner and down the left edge): starting a drag here turns the page instead of scrolling it */
+.grab{position:fixed;left:0;top:0;width:100px;height:130px;touch-action:none;z-index:5}
+.grab::after{content:"";position:absolute;left:0;top:0;width:64px;height:260px}
+body.open .grab{display:none}
 /* the back of the page (seen while it's folding): a touch darker, grid barely showing through */
 .paper.back{display:none;
  background:
@@ -50,5 +60,5 @@ body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
 .layer{pointer-events:none;display:block;overflow:visible}
 
 /* ---- page content ---- */
-.where{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 40px);text-align:center;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}
+.where{margin:0;text-align:center;font-weight:400;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}
 .tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-family:var(--list);font-size:17px;color:#7a6d55;pointer-events:none;will-change:opacity}

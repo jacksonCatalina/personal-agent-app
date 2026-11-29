@@ -1,7 +1,7 @@
 // Keeps the app on the phone so it opens instantly and works offline.
 // App files: served from the cache right away, refreshed in the background (bump VERSION to force everything fresh).
 // Fonts from Google: cached the first time, then always served from the cache.
-const VERSION = 'fn-2';
+const VERSION = 'fn-3';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/main.js', 'js/flip.js', 'js/menu.js', 'js/jh.js',
   'assets/paper.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
 

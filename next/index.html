@@ -45,7 +45,12 @@
 </nav>
 
 <!-- the page: front (flat part) and flap (the part being turned, showing its back), plus the hand-drawn ink on top -->
-<div class="paper" id="front"></div>
+<div class="paper" id="front">
+ <main class="content" id="content">
+  <h1 class="where" id="where">Today</h1>
+  <div id="page"></div>
+ </main>
+</div>
 <svg class="layer" aria-hidden="true"><polygon id="dim" fill="#2a1a08" opacity="0"/><g fill="#1d1208"><polygon id="sh1" opacity=".06"/><polygon id="sh2" opacity=".06"/><polygon id="sh3" opacity=".07"/></g></svg>
 <div class="paper back" id="flap"></div>
 <svg class="layer" aria-hidden="true">
@@ -53,7 +58,7 @@
  <g clip-path="url(#flapClip)"><path id="hatch" stroke="#5a4526" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/></g>
  <g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round"><polygon id="edge2" stroke-width=".7" opacity=".35"/><polygon id="edge" stroke-width="1.5"/></g>
 </svg>
-<div class="where" id="where">Today</div>
 <div class="tip" id="tip">&larr; drag from the top-left corner</div>
+<div class="grab" aria-hidden="true"></div>
 </body>
 </html>
