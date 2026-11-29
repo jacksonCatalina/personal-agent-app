@@ -1,6 +1,7 @@
 // Field Notes (redesign) entry point.
 import { JH_PATH } from './jh.js';
-import { initMenu, SECTIONS } from './menu.js';
+import { initMenu } from './menu.js';
+import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
 
 const $ = id => document.getElementById(id);
@@ -22,10 +23,9 @@ const flip = initFlip({ onChange: open => {
   $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
 } });
 
-initMenu($('items'), key => {
-  $('where').textContent = SECTIONS.find(s => s[0] === key)[1];
-  flip.close();
-});
+// every section is a page in the same frame; picking one in the menu turns the page back down onto it
+showPage('today');
+initMenu($('items'), key => { showPage(key); flip.close(); });
 
 // show the page once the fonts are in and the screen size has settled (re-measure first), then fade in
 let shown = false;

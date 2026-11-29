@@ -1,0 +1,4 @@
+/* Fonts shipped with the app (Google Fonts, open license), Latin set only. Jost is variable (covers 600 and 700). */
+@font-face{font-family:'La Belle Aurore';font-style:normal;font-weight:400;font-display:block;src:url(../fonts/la-belle-aurore.woff2) format('woff2')}
+@font-face{font-family:'Shadows Into Light Two';font-style:normal;font-weight:400;font-display:block;src:url(../fonts/shadows-into-light-two.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:600 700;font-display:block;src:url(../fonts/jost.woff2) format('woff2')}

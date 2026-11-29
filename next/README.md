@@ -10,6 +10,17 @@ https://jacksoncatalina.github.io/personal-agent-app/next/ (the old `lab/menu.ht
 - `assets/`: pre-baked textures (`paper.jpg`, `back.jpg`, `cover.jpg`)
 - `sw.js`: keeps the app on the phone so it opens instantly and offline (bump `VERSION` after changing files)
 
+## The frame (Jackson: "the most important framework of the app")
+Every page uses the same frame: the manila journal page as the background (scrolls), and the inside-cover menu
+underneath it, opened by turning the page from the top-left corner. Pages never build their own background or menu.
+A new page = an entry in `js/pages.js` with a `title` (the handwritten heading) and a `render(el)` that fills `#page`.
+The menu list lives in `js/menu.js` (`SECTIONS`); keep its keys in step with `PAGES`.
+
+## Fonts
+Shipped with the app in `fonts/` (Google Fonts, open license, Latin set): La Belle Aurore (headings),
+Shadows Into Light Two (lists), Jost (printed labels, variable 600-700). Declared in `css/fonts.css`, preloaded in
+`index.html`. No outside requests at all.
+
 ## How the page works
 - Everything written on a page goes inside `#page` (in `.content`), which scrolls; the grid scrolls with it and it
   all folds with the page.
