@@ -140,7 +140,7 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
     <path d="${d}" stroke="#fff6b0" stroke-width=".9" opacity="${.28 * k}" transform="translate(.7 .8)" vector-effect="non-scaling-stroke"/>
     <path d="${d}" stroke="#4a3a00" stroke-width=".75" opacity="${.3 * k}" filter="url(#crack)" vector-effect="non-scaling-stroke"/>`;
   const cracks = [
-    crack(wander([118, 140], [200, 104], [300, 150], 2.2), 1),     // long arc across, like the one by "passport stamp"
+    crack(wander([118, 140], [200, 104], [300, 150], 2.2), .45),     // long arc across, like the one by "passport stamp"
     crack(wander([96, 700], [140, 684], [196, 702], 3.2), .9),     // squiggle near the bottom
     crack(wander([158, 560], [128, 670], [118, 830], 1.6), .38),    // faint wavy vertical
     crack(wander([236, 600], [228, 700], [252, 800], 1.4), .3),    // another faint vertical
