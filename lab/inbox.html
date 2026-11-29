@@ -23,10 +23,10 @@ body{opacity:1!important}
 .sorted{filter:url(#listpen);font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
 
 /* the pen clipped onto the top edge of the cover: tap it to write a new item */
-.newpen{all:unset;cursor:pointer;position:absolute;right:12px;top:-8px;width:55px;height:550px;z-index:5;-webkit-tap-highlight-color:transparent}
+.newpen{all:unset;cursor:pointer;position:absolute;right:12px;top:-8px;width:55px;height:550px;z-index:5;transform:rotate(2.5deg);transform-origin:50% 0;-webkit-tap-highlight-color:transparent}
 /* about life size on a phone; its clip goes up over the top edge of the cover */
 .newpen img{display:block;width:100%;height:100%;pointer-events:none}
-.newpen.up{transform:translate(-6px,14px) rotate(-6deg)}   /* unclipped and picked up (one drawing on the beat) */
+.newpen.up{transform:translate(-6px,14px) rotate(-4deg)}   /* unclipped and picked up (one drawing on the beat) */
 /* writing on a blank note: handwriting on faint ruled lines */
 .write{all:unset;display:block;width:100%;box-sizing:border-box;min-height:2.4em;font-family:var(--list);font-size:27px;line-height:1.18;color:var(--ink);-webkit-text-stroke:.35px var(--ink);
  background:repeating-linear-gradient(transparent 0 calc(1.18em - 1.5px),rgba(90,110,150,.28) calc(1.18em - 1.5px) 1.18em);margin:0 0 10px;white-space:pre-wrap}
