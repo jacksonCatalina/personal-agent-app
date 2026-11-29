@@ -21,6 +21,8 @@ html,body{min-height:var(--fullh,100%)}
 /* --over = how far the layers run past the real bottom of the screen (measured in main.js), so things pinned to the
    bottom of the cover and the end of the page stay on screen */
 .standalone .card{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 22px + var(--over,0px))}
+/* keep "Vol. 1" and "2026" clear of the screen's rounded bottom corners: a bit higher and in from the sides */
+.foot{padding:0 16px 14px 10px}
 .standalone .content{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px + var(--over,0px))}
 /* every moving or stacked part gets its own layer, so the menu underneath is never redrawn while dragging */
 .cover,.paper,.layer{transform:translateZ(0)}
