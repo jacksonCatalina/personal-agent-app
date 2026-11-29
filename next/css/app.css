@@ -81,14 +81,15 @@ body.open .grab{display:none}
  container-type:inline-size}
 .scene img{display:block;width:100%;height:auto}
 /* the day, written in the sky: right of the sun, in the heading pen; light ink at night */
-.sky-date{position:absolute;top:12.5%;left:24%;right:10%;margin:0;text-align:right;white-space:nowrap;
+.sky-date{position:absolute;z-index:4000;top:12.5%;left:24%;right:10%;margin:0;text-align:right;white-space:nowrap;
  font-family:var(--head);font-size:7.2cqw;line-height:1;color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#mix)}
 .sky-date u{text-decoration-thickness:1.5px;text-underline-offset:.22em}
 .scene.night .sky-date{color:#f1ead2}
 /* Settings */
 .setting{margin-top:8px}
 .setting-name{margin:0 0 8px;font-family:var(--head);font-weight:400;font-size:28px;color:var(--ink);-webkit-text-stroke:.45px var(--ink);filter:url(#mix)}
-.choices{display:flex;gap:12px}
+.choices{display:flex;flex-wrap:wrap;gap:10px 12px}
+.scene-test{margin-top:14px}   /* test buttons under the scene (Settings > Test buttons) */
 .choices button{all:unset;cursor:pointer;font-family:var(--list);font-size:20px;color:var(--ink);padding:6px 14px 4px;border:1.6px solid var(--ink);
  border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
 .choices button[aria-checked="true"]{background:rgba(29,24,18,.88);color:#f1ead2}

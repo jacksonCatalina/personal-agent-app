@@ -16,6 +16,18 @@ underneath it, opened by turning the page from the top-left corner. Pages never 
 A new page = an entry in `js/pages.js` with a `title` (the handwritten heading) and a `render(el)` that fills `#page`.
 The menu list lives in `js/menu.js` (`SECTIONS`); keep its keys in step with `PAGES`.
 
+## The scene on Home (`js/scene.js`)
+The to-dos are fish in the pond; checking one off makes the fisherman catch that fish, drop it on his pile, and a
+plant grows on the shore. Built and tuned in the design repo (`design/notebook/scene/`); its pictures are in
+`assets/scene/` (cropped WebP: fisherman frames per guy with a `manifest.json` of where they sit, fish, plant growth
+stages, piles, splashes, `spots.json` = where plants grow). The background is the same `assets/scenes/` picture.
+- No to-do system yet: the pond holds 6 sample fish a day. The hooks for later: `window.fieldScene.addTodo(size)`
+  (size `small` | `medium` | `big`) and `window.fieldScene.checkOff()`.
+- The day (fish left, how many caught, which plants grew) is saved on the phone (`fn.scene`) and starts fresh each day.
+- Settings: season, a fisherman for each season, time of day (follow the clock or pick one), test buttons on Home.
+- One ~6-a-second beat for everything, running only while Home is on screen. Sunset/night colours are baked into
+  each picture once when it loads (never a live filter); the Vexilar guy and trapper have their own night drawings.
+
 ## Fonts
 Shipped with the app in `fonts/` (Google Fonts, open license, Latin set): La Belle Aurore (headings),
 Shadows Into Light Two (lists), Jost (printed labels, variable 600-700). Declared in `css/fonts.css`, preloaded in
