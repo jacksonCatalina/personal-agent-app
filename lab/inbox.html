@@ -64,6 +64,17 @@ body{opacity:1!important}
 /* "File it" with a hand-drawn arrow; "Toss" crossed through */
 .acts .file::after{content:" \2192";font-family:var(--list)}
 .acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
+/* the little month page that unfolds for "Pick a day" (folds like the importance line, in steps) */
+.month{margin:6px 0 2px;padding:6px 4px 4px;border-top:1.4px dashed rgba(29,24,18,.35);border-bottom:1.4px dashed rgba(29,24,18,.35)}
+.month.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
+.month.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
+.wd{font:400 15px var(--list);color:#7a5a22}
+.pen.day{padding:2px 0 0;font-size:18px;text-align:center}
+.pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
+.big{max-height:calc(100dvh - 24px);overflow:auto}
 /* the marks: green highlighter, red pen underline (one or two wobbly lines), bold = pressed harder */
 .hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
 .u1,.u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
@@ -105,11 +116,11 @@ initMenu(document.getElementById('items'), () => {});
 
 // sample items, with the agent's best guess for each (made up, for the test)
 const ITEMS = [
-  { from: 'Email · dentist office', what: 'Cleaning appointment', guess: 'Thu 12-03 · 2:00 pm', kind: 'schedule', theo: false, imp: 0 },
-  { from: 'WhatsApp · cart group', what: 'Cart witnessing shift', guess: 'Sat 12-05 · 9:00 am', kind: 'schedule', theo: true, imp: 0 },
-  { from: 'Email · state DMV', what: 'Renew car registration', guess: 'due Tue 12-15', kind: 'todo', theo: false, imp: 2 },
-  { from: 'Your capture', what: 'Buy printer paper', guess: 'no date', kind: 'todo', theo: false, imp: 0 },
-  { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', guess: 'by Thu 12-03', kind: 'todo', theo: true, imp: 1 },
+  { from: 'Email · dentist office', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-03', time: '2:00 pm', theo: false, imp: 0 },
+  { from: 'WhatsApp · cart group', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-05', time: '9:00 am', theo: true, imp: 0 },
+  { from: 'Email · state DMV', what: 'Renew car registration', kind: 'todo', due: '2026-12-15', theo: false, imp: 2 },
+  { from: 'Your capture', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
+  { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-02', due: '2026-12-03', theo: true, imp: 1 },
 ];
 const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
 // each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
@@ -132,17 +143,45 @@ const measureRings = () => big.querySelectorAll('.ring path').forEach(p => { con
   for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(p.getTotalLength() * i / n), x = q.x * sx, y = q.y * sy;   // layout size, not affected by the note's tilt or zoom
     if (prev) len += Math.hypot(x - prev[0], y - prev[1]); prev = [x, y]; }
   p.style.setProperty('--len', Math.ceil(len + 4) + 'px'); });
+const RING = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
 let justPicked = '';   // the choice just tapped (its circle gets drawn in)
 let cur = null;   // the note that's open: the top of the stack, or a blank one from the pen
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// ---- dates (decided 2026-11-29): a to-do can have a "do it on" day and a "due by" day; a calendar item has its day
+// (and time). Picked with quick words, or "Pick a day" unfolds a little month page. The pond ignores dates. ----
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const plus = n => { const d = day0(); d.setDate(d.getDate() + n); return iso(d); };
+const QUICK = { today: () => plus(0), tomorrow: () => plus(1), week: () => plus((6 - day0().getDay() + 7) % 7) };   // "this week" = by Saturday
+const asDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = s => { const d = asDate(s); return `${DAYS[d.getDay()]} ${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const quickOf = s => Object.keys(QUICK).find(k => QUICK[k]() === s);
+// the line under the item, written small
+const when = it => it.kind === 'schedule' ? (it.on ? `on ${fmt(it.on)}${it.time ? ' · ' + it.time : ''}` : 'no day yet')
+  : [it.do && `do ${fmt(it.do)}`, it.due && `due ${fmt(it.due)}`].filter(Boolean).join(' · ') || 'no date';
+// a little month page, unfolded under the line that asked for it
+function monthPage(it, key, opening) { const sel = it[key], m = it.month || asDate(sel || iso(day0())), y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y, mo, 1).getDay(), n = new Date(y, mo + 1, 0).getDate(), today = iso(day0());
+  let cells = Array(first).fill('<span></span>');
+  for (let d = 1; d <= n; d++) { const s = iso(new Date(y, mo, d));
+    cells.push(`<button type="button" class="pen day${s === today ? ' today' : ''}" aria-pressed="${s === sel}" data-day="${key}:${s}"><span>${d}</span>${s === sel ? RING(`data-day="${key}:${s}"` === justPicked) : ''}</button>`); }
+  return `<div class="month${opening ? ' in' : ''}"><div class="mhead"><button type="button" class="pen" data-mon="-1"><span>&lsaquo;</span></button><span class="mname">${MONTHS[mo]} ${y}</span><button type="button" class="pen" data-mon="1"><span>&rsaquo;</span></button></div>
+    <div class="mgrid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div></div>`; }
+function dateRow(it, key, label, withWeek, pen) { const v = it[key], q = v && quickOf(v), picked = v && !q;
+  const opts = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ...(withWeek ? [['week', 'This week']] : [])];
+  return `<div class="row"><span class="k">${label}</span>${opts.map(([k, t]) => pen(q === k, t, `data-when="${key}:${k}"`)).join('')}
+    ${pen(picked || it.pick === key, picked ? fmt(v) : 'Pick a day', `data-when="${key}:pick"`)}${key === 'on' ? '' : pen(!v, 'None', `data-when="${key}:none"`)}</div>` +
+    (it.pick === key ? monthPage(it, key, justPicked === `data-when="${key}:pick"`) : ''); }
 function drawBig() { const it = cur;
   big.style.background = it.color;
-  const ring = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
+  const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
-    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>`}
+    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess">${when(it)}</div>
     <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
+    ${it.kind === 'schedule' ? dateRow(it, 'on', 'When?', false, pen) : dateRow(it, 'do', 'Do it on...', false, pen) + dateRow(it, 'due', 'Due by...', true, pen)}
     <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
     <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; measureRings();
   big.querySelector('.write')?.addEventListener('input', e => { it.what = e.target.value; }); }
@@ -179,14 +218,24 @@ big.addEventListener('click', async e => { const b = e.target.closest('button');
   // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
   if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
     if (row) { moving = true; row.classList.remove('in'); void row.offsetWidth; row.classList.add('out'); await sleep(501); moving = false; } }
+  if (b.dataset.when) { const [key, v] = b.dataset.when.split(':');
+    if (v === 'pick') { if (it.pick === key) { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = key; it.month = null; } return drawBig(); }
+    if (it.pick) { await foldMonth(); it.pick = null; }
+    it[key] = v === 'none' ? null : QUICK[v](); return drawBig(); }
+  if (b.dataset.day) { const [key, v] = b.dataset.day.split(':'); it[key] = v; drawBig(); await sleep(668); await foldMonth(); it.pick = null; justPicked = ''; return drawBig(); }
+  if (b.dataset.mon) { const m = it.month || asDate(it[it.pick] || iso(day0())); it.month = new Date(m.getFullYear(), m.getMonth() + +b.dataset.mon, 1); justPicked = ''; return drawBig(); }
+  // switching kinds carries the date over (to-do "due by" <-> calendar day)
+  if (b.dataset.kind && b.dataset.kind !== it.kind) { it.pick = null; if (b.dataset.kind === 'schedule') it.on = it.on || it.due || it.do || null; else it.due = it.due || it.on || null; }
   if (b.dataset.kind) it.kind = b.dataset.kind; else if (b.dataset.imp) it.imp = +b.dataset.imp;
   else if ('theo' in b.dataset) it.theo = !it.theo; else if ('bold' in b.dataset) it.bold = !it.bold;
   else if (b.dataset.act) return close(b.dataset.act);
   drawBig(); });
+// the month page folds back up (3 drawings) before it goes
+async function foldMonth() { const m = big.querySelector('.month'); if (!m) return; moving = true; m.classList.remove('in'); void m.offsetWidth; m.classList.add('out'); await sleep(501); moving = false; }
 // the pen: picked up (one drawing), then a blank note comes up from it to write on
 const newpen = document.getElementById('newpen');
 newpen.addEventListener('click', async () => { if (moving) return; moving = true; newpen.classList.add('up'); await sleep(TICK);
-  origin = newpen; cur = { from: 'New · from you', what: '', guess: '', kind: 'todo', imp: 0, theo: false, bold: false, isNew: true, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  origin = newpen; cur = { from: 'New · from you', what: '', kind: 'todo', imp: 0, theo: false, bold: false, isNew: true, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
   justPicked = ''; drawBig(); big.classList.remove('landed'); at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
   await steps([[s.dx, s.dy, 6, s.k, .1], [s.dx * .45, s.dy * .45, -3, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
   big.classList.add('landed'); moving = false; newpen.classList.remove('up'); big.querySelector('.write')?.focus(); });
