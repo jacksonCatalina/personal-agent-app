@@ -41,7 +41,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
 .items .on .hand{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .foot{margin-top:auto;font-family:var(--printed);font-weight:600;font-size:10.5px;letter-spacing:1px;color:var(--print);text-transform:uppercase;display:flex;justify-content:space-between}
 /* ---- the page, drawn in SVG so it can fold ---- */
-#sheet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+
+/* manila, worn page: warm base, grid, grain, mottled grime, darker handled edges and corners, a faint coffee ring */
+.paper{position:fixed;inset:0;transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;
+ background-color:#e4d4ab;
+ background-image:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .42 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006 .008' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .18  0 0 0 .7 -.3'/></filter><rect width='600' height='900' filter='url(%23m)'/></svg>"),
+  radial-gradient(closest-side,transparent 83%,rgba(110,70,25,.13) 88%,rgba(110,70,25,.05) 93%,transparent 97%),
+  radial-gradient(120% 80% at 50% 45%,transparent 50%,rgba(95,65,25,.32) 100%),
+  radial-gradient(40% 25% at 0% 100%,rgba(80,55,20,.28),transparent 70%),
+  radial-gradient(35% 22% at 100% 0%,rgba(80,55,20,.2),transparent 70%),
+  linear-gradient(rgba(120,112,78,.38) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,112,78,.38) 1px,transparent 1px);
+ background-size:300px 300px,100% 100%,150px 150px,100% 100%,100% 100%,100% 100%,19.5px 19.5px,19.5px 19.5px;
+ background-position:0 0,0 0,72% 64%,0 0,0 0,0 0,10px 12px,10px 12px;
+ background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat}
+/* the back of the page: same paper, grid barely showing through, a touch darker */
+.paper.back{background-color:#dccaa0;
+ background-image:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .45 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
+  radial-gradient(120% 80% at 50% 45%,transparent 50%,rgba(95,65,25,.3) 100%),
+  linear-gradient(rgba(120,112,78,.14) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,112,78,.14) 1px,transparent 1px);
+ background-size:300px 300px,100% 100%,19.5px 19.5px,19.5px 19.5px;background-position:0 0,0 0,10px 12px,10px 12px;background-repeat:repeat,no-repeat,repeat,repeat}
+.layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block;overflow:visible}
 /* small note at the bottom of the page for the test */
 .tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-family:var(--list);font-size:17px;color:#7a6d55;pointer-events:none;transition:opacity .2s}
 .where{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 40px);text-align:center;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none}
@@ -65,22 +89,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
  <div class="rest"></div>
 </nav>
 
-<svg id="sheet" aria-hidden="true">
+<!-- the page: front (flat part) and flap (the part being turned, showing its back), plus hand-drawn ink on top -->
+<div class="paper" id="front"></div>
+<svg class="layer" id="under" aria-hidden="true"><polygon id="dim" fill="#2a1a08" opacity="0"/><polygon id="shadow" fill="#1d1208" opacity=".22" filter="url(#soft)"/></svg>
+<div class="paper back" id="flap"></div>
+<svg class="layer" id="ink" aria-hidden="true">
  <defs>
-  <pattern id="grid" width="19.5" height="19.5" patternUnits="userSpaceOnUse" x="10" y="12"><rect width="19.5" height="19.5" fill="#f2ebd8"/><path d="M0 .5 H19.5 M.5 0 V19.5" stroke="rgba(138,140,104,.34)" stroke-width="1"/></pattern>
-  <pattern id="gridBack" width="19.5" height="19.5" patternUnits="userSpaceOnUse" x="10" y="12"><rect width="19.5" height="19.5" fill="#e8dfc7"/><path d="M0 .5 H19.5 M.5 0 V19.5" stroke="rgba(138,140,104,.16)" stroke-width="1"/></pattern>
-  <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#1d1208" flood-opacity=".35"/></filter>
-  <linearGradient id="foldShade" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6b5530" stop-opacity=".35"/><stop offset=".25" stop-color="#fff8e6" stop-opacity=".25"/><stop offset="1" stop-color="#6b5530" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="frontShade" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a2a10" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a10" stop-opacity="0"/></linearGradient>
+  <clipPath id="flapClip"><polygon id="flapClipP"/></clipPath>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/>
+   <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.8 1.3" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+  <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
  </defs>
- <g filter="url(#lift)"><polygon id="front" fill="url(#grid)"/></g>
- <polygon id="frontEdge" fill="url(#frontShade)"/>
- <polygon id="dim" fill="#2a1a08" opacity="0"/>
- <g filter="url(#lift)"><g id="flapT"><polygon id="flap" fill="url(#gridBack)"/></g></g>
- <polygon id="flapShade" fill="url(#foldShade)"/>
+ <g clip-path="url(#flapClip)"><path id="hatch" stroke="#5a4526" stroke-width="1" fill="none" opacity=".45" filter="url(#rough)"/></g>
+ <g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
+  <polygon id="edge2" stroke-width=".7" opacity=".35"/>
+  <polygon id="edge" stroke-width="1.5"/>
+ </g>
 </svg>
 <div class="where" id="where">Today</div>
-<div class="tip" id="tip">pull the curled corner →</div>
+<div class="tip" id="tip">drag from the bottom-left corner →</div>
 
 <script>
 // ---- menu ----------------------------------------------------------------
@@ -108,44 +135,49 @@ document.getElementById('items').addEventListener('click', e => {
 // The page is folded along the perpendicular bisector of corner C and the dragged point P.
 // The part on C's side is flipped over (mirrored across the fold) and shows the back of the page.
 const $ = id => document.getElementById(id);
-let W = document.getElementById('sheet').getBoundingClientRect().width, H = document.getElementById('sheet').getBoundingClientRect().height;
+let W = document.getElementById('ink').getBoundingClientRect().width, H = document.getElementById('ink').getBoundingClientRect().height;
 let C = [0, H];             // the corner being turned (bottom-left by default)
 let P;                       // where that corner is now
-const DOG = 34;              // size of the resting curl
+const DOG = 0;              // size of the resting curl
 const OPEN_X = () => W * 1.6; // P.x when fully open: the fold sits at 80% of the width
 const restP = () => [C[0] + DOG, C[1] + (C[1] === 0 ? DOG : -DOG)];
 const openP = () => [C[0] + OPEN_X(), C[1]];
 const clip = (poly, keep) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ka = keep(a), kb = keep(b);
     if (ka) out.push(a); if (ka !== kb) { const fa = keep.f(a), fb = keep.f(b), t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
 const pts = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+const poly = p => 'polygon(' + p.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
 function render() {
-  const R = $('sheet').getBoundingClientRect();
+  const R = $('ink').getBoundingClientRect();
   if (W !== R.width || H !== R.height) { W = R.width; H = R.height; if (C[1] !== 0) { const dy = P[1] - C[1]; C = [0, H]; P = [P[0], H + dy]; } }
-  const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy) || 1, nx = vx / len, ny = vy / len;
-  const M = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2], md = M[0] * nx + M[1] * ny;
-  const f = X => X[0] * nx + X[1] * ny - md;               // >0: stays flat, <0: folded over
+  const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy);
+  const open = Math.min(1, Math.max(0, Math.abs(vx) / OPEN_X()));
+  $('tip').style.opacity = open > .02 ? 0 : 1; $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
+  document.querySelector('.cover').inert = open < .95;
+  if (len < 1.5) {                                            // closed: just the flat page
+    $('front').style.clipPath = 'none'; $('flap').style.display = 'none';
+    ['dim', 'shadow', 'edge', 'edge2', 'flapClipP'].forEach(id => $(id).setAttribute('points', '')); $('hatch').setAttribute('d', ''); return;
+  }
+  const nx = vx / len, ny = vy / len, M = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2], md = M[0] * nx + M[1] * ny;
+  const f = X => X[0] * nx + X[1] * ny - md;
   const rect = [[0, 0], [W, 0], [W, H], [0, H]];
   const keepFront = X => f(X) >= 0; keepFront.f = f;
   const keepFlap = X => f(X) < 0; keepFlap.f = X => -f(X);
   const front = clip(rect, keepFront), flap = clip(rect, keepFlap);
-  $('front').setAttribute('points', pts(front));
-  $('flap').setAttribute('points', pts(flap));
-  // mirror across the fold: X' = X - 2 (X.n - md) n
   const a = 1 - 2 * nx * nx, b = -2 * nx * ny, d = 1 - 2 * ny * ny, e = 2 * md * nx, g = 2 * md * ny;
-  $('flapT').setAttribute('transform', `matrix(${a} ${b} ${b} ${d} ${e} ${g})`);
-  const mirrored = flap.map(([x, y]) => [a * x + b * y + e, b * x + d * y + g]);
-  $('flapShade').setAttribute('points', pts(mirrored));
-  const fs = $('foldShade'); fs.setAttribute('x1', M[0]); fs.setAttribute('y1', M[1]); fs.setAttribute('x2', P[0]); fs.setAttribute('y2', P[1]);
-  // a soft shadow on the flat page just beside the fold
-  $('frontEdge').setAttribute('points', pts(front));
-  const fe = $('frontEdge'), sh = $('frontShade'); sh.setAttribute('x1', M[0]); sh.setAttribute('y1', M[1]); sh.setAttribute('x2', M[0] + nx * 28); sh.setAttribute('y2', M[1] + ny * 28);
-  // dim the bit of page still showing once the menu is open
-  const open = Math.min(1, Math.max(0, (Math.abs(P[0] - C[0]) - DOG) / (OPEN_X() - DOG)));
+  const mir = flap.map(([x, y]) => [a * x + b * y + e, b * x + d * y + g]);
+  $('front').style.clipPath = poly(front);
+  const fl = $('flap'); fl.style.display = ''; fl.style.transform = `matrix(${a},${b},${b},${d},${e},${g})`; fl.style.clipPath = poly(flap);
   $('dim').setAttribute('points', pts(front)); $('dim').setAttribute('opacity', (open * .2).toFixed(3));
-  $('tip').style.opacity = open > .05 ? 0 : 1; $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
-  document.querySelector('.cover').inert = open < .95;
-}
-function setCorner(c) { C = c; }
+  $('shadow').setAttribute('points', pts(mir.map(([x, y]) => [x + 5, y + 7])));
+  $('edge').setAttribute('points', pts(mir)); $('edge2').setAttribute('points', pts(mir.map(([x, y]) => [x + 1.4, y + 1.1])));
+  $('flapClipP').setAttribute('points', pts(mir));
+  // pen hatching along the fold on the turned flap: short strokes from the crease outward, a bit uneven
+  const tx = -ny, ty = nx; let h = '', s = 0;
+  for (let k = -1400; k < 1400; k += 3.5 + ((s % 7) * .6)) { s = (s * 9301 + 49297) % 233280; const r = s / 233280;
+    const x0 = M[0] + tx * k, y0 = M[1] + ty * k, L = 5 + r * r * 22, lean = (r - .5) * 6 + 3;
+    h += `M${x0.toFixed(1)} ${y0.toFixed(1)} l${(nx * L + tx * lean).toFixed(1)} ${(ny * L + ty * lean).toFixed(1)} `; }
+  $('hatch').setAttribute('d', h);
+}function setCorner(c) { C = c; }
 P = restP(); render();
 
 // ---- gestures -------------------------------------------------------------
