@@ -10,7 +10,7 @@
 <style>
 /* Test page for the redesign (does not touch the real app).
    The journal page fills the screen; the inside of the cover lies underneath it.
-   Grab the curled bottom-left corner (or the top-left corner) and peel the page back to reveal the menu. */
+   Drag from the top-left corner to peel the page back and reveal the menu. */
 :root{
  --paper:#f2ebd8; --paper-back:#e9e0c9; --grid:rgba(138,140,104,.34);
  --card:#e9c64a; --print:#c9442d; --ink:#1d1812; --leather:#5e2a20; --leather-hi:#7b3a2b;
@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
  </g>
 </svg>
 <div class="where" id="where">Today</div>
-<div class="tip" id="tip">drag from the bottom-left corner →</div>
+<div class="tip" id="tip">← drag from the top-left corner</div>
 
 <script>
 // ---- menu ----------------------------------------------------------------
@@ -135,8 +135,8 @@ document.getElementById('items').addEventListener('click', e => {
 // The page is folded along the perpendicular bisector of corner C and the dragged point P.
 // The part on C's side is flipped over (mirrored across the fold) and shows the back of the page.
 const $ = id => document.getElementById(id);
-let W = document.getElementById('ink').getBoundingClientRect().width, H = document.getElementById('ink').getBoundingClientRect().height;
-let C = [0, H];             // the corner being turned (bottom-left by default)
+let W = document.getElementById('front').getBoundingClientRect().width, H = document.getElementById('front').getBoundingClientRect().height;
+let C = [0, 0];             // the corner being turned: top-left
 let P;                       // where that corner is now
 const DOG = 0;              // size of the resting curl
 const OPEN_X = () => W * 1.6; // P.x when fully open: the fold sits at 80% of the width
@@ -147,7 +147,7 @@ const clip = (poly, keep) => { const out = []; for (let i = 0; i < poly.length; 
 const pts = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
 const poly = p => 'polygon(' + p.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
 function render() {
-  const R = $('ink').getBoundingClientRect();
+  const R = $('front').getBoundingClientRect();
   if (W !== R.width || H !== R.height) { W = R.width; H = R.height; if (C[1] !== 0) { const dy = P[1] - C[1]; C = [0, H]; P = [P[0], H + dy]; } }
   const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy);
   const open = Math.min(1, Math.max(0, Math.abs(vx) / OPEN_X()));
@@ -196,9 +196,9 @@ addEventListener('pointerdown', ev => {
     if (x > W * .8) { drag = { mode: 'close', x0: x, moved: false }; ev.preventDefault(); }
     return;
   }
-  const nearBL = x < 90 && y > H - 110, nearTL = x < 90 && y < 110;
-  if (!nearBL && !nearTL) return;
-  setCorner(nearTL ? [0, 0] : [0, H]); cancelAnimationFrame(anim);
+  const nearTL = x < 100 && y < 120;
+  if (!nearTL) return;
+  setCorner([0, 0]); cancelAnimationFrame(anim);
   drag = { mode: 'open', x0: x, y0: y, moved: false }; ev.preventDefault();
 }, { passive: false });
 addEventListener('pointermove', ev => {
@@ -215,7 +215,7 @@ const end = () => {
   else { if (!d.moved || open < .8) animateTo(restP()); else animateTo(openP()); }
 };
 addEventListener('pointerup', end); addEventListener('pointercancel', end);
-addEventListener('resize', () => { if (drag) return; const wasOpen = isOpen(); const R = $('sheet').getBoundingClientRect(); W = R.width; H = R.height; if (C[1] !== 0) C = [0, H]; P = wasOpen ? openP() : restP(); render(); });
+addEventListener('resize', () => { if (drag) return; const wasOpen = isOpen(); const R = $('front').getBoundingClientRect(); W = R.width; H = R.height; if (C[1] !== 0) C = [0, H]; P = wasOpen ? openP() : restP(); render(); });
 </script>
 </body>
 </html>
