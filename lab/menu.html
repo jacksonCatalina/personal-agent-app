@@ -70,7 +70,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
 .layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block;overflow:visible}
 /* small note at the bottom of the page for the test */
 .tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-family:var(--list);font-size:17px;color:#7a6d55;pointer-events:none;transition:opacity .2s}
-.where{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 40px);text-align:center;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none}
+.where{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 40px);text-align:center;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}
+/* its fading heading and the tip get their own layers, so fading them never re-runs the ink filter */
+.tip{will-change:opacity}
 </style>
 </head>
 <body>
@@ -276,6 +278,37 @@ function render() {
   $('hatch').setAttribute('d', h);
 }function setCorner(c) { C = c; }
 P = restP(); render();
+
+// ---- bake the paper --------------------------------------------------------
+// The CSS paper is 6 stacked layers (3 of them noise textures). While dragging, the visible part of the page changes
+// shape every frame, so the phone repaints it every frame. Bake each side into ONE flat image at load instead; the
+// CSS layers stay as the look until the baked image is ready (and as a fallback).
+function bakePaper() {
+  const R = $('front').getBoundingClientRect(), w = Math.round(R.width), h = Math.round(R.height), dpr = Math.min(3, devicePixelRatio || 1);
+  if (!w || !h) return;
+  const side = (base, grainA, gridA, extra) => `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}" viewBox="0 0 ${w} ${h}">
+   <defs>
+    <filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="3"/><feColorMatrix values="0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 ${grainA} 0"/></filter>
+    <filter id="m" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${(.006 * 600 / w).toFixed(4)} ${(.008 * 900 / h).toFixed(4)}" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .18  0 0 0 .34 -.1"/></filter>
+    <filter id="t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="5"/><feDiffuseLighting lighting-color="#fff" surfaceScale="1.1"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .14  -.5 0 0 0 .43"/></filter>
+    <radialGradient id="v" cx=".5" cy=".45" r="1" gradientTransform="translate(.5 .45) scale(1.2 .8) translate(-.5 -.45)"><stop offset=".56" stop-color="#5f4119" stop-opacity="0"/><stop offset="1" stop-color="#5f4119" stop-opacity=".21"/></radialGradient>
+    <pattern id="grid" x="10" y="12" width="19.5" height="19.5" patternUnits="userSpaceOnUse"><rect width="19.5" height="1" fill="#78704e" fill-opacity="${gridA}"/><rect width="1" height="19.5" fill="#78704e" fill-opacity="${gridA}"/></pattern>
+   </defs>
+   <rect width="${w}" height="${h}" fill="${base}"/>
+   <rect width="${w}" height="${h}" fill="url(#grid)"/><rect width="${w}" height="${h}" fill="url(#v)"/>
+   ${extra}<rect width="${w}" height="${h}" filter="url(#g)"/></svg>`;
+  const full = `<rect width="${w}" height="${h}" filter="url(#m)"/><rect width="${w}" height="${h}" filter="url(#t)"/>`;
+  const bake = (el, svg) => { const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(b => { if (!b) return; const old = el.dataset.baked; el.dataset.baked = URL.createObjectURL(b);
+        el.style.backgroundImage = `url(${el.dataset.baked})`; el.style.backgroundSize = '100% 100%'; el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundPosition = '0 0';
+        if (old) URL.revokeObjectURL(old); }); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
+  bake($('front'), side('#ebdfbf', .35, .36, full));
+  bake($('flap'), side('#e3d5b0', .32, .14, ''));
+}
+bakePaper();
+let bakeT; addEventListener('resize', () => { clearTimeout(bakeT); bakeT = setTimeout(bakePaper, 300); });
 
 // ---- gestures -------------------------------------------------------------
 let drag = null, anim = null;
