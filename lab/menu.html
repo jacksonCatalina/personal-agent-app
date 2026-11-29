@@ -126,43 +126,56 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
 
 // ---- inside-cover wear: all subtle, drawn once ----
 (function drawWear() {
-  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  // a crease: wobbly line, dark valley with a light ridge beside it, fading at the ends
-  const crease = (pts, k) => { const d = smoothPath(pts); return `
-    <path d="${d}" stroke="#6b4a08" stroke-width="${1.1 * k}" opacity="${.16 * k}" vector-effect="non-scaling-stroke" mask="url(#fadeEnds)"/>
-    <path d="${d}" stroke="#fff6d2" stroke-width="${1 * k}" opacity="${.32 * k}" transform="translate(1.1 1.2)" vector-effect="non-scaling-stroke"/>`; };
-  const C = [
-    crease([[0, 548], [60, 536], [130, 527], [205, 509], [262, 497], [312, 486]], 1),          // long soft crease across the middle
-    crease([[238, 0], [258, 22], [281, 46], [312, 71]], .9),                                     // dog-ear crease top right
-    crease([[0, 742], [26, 768], [55, 801], [80, 844]], .85),                                    // bottom-left corner bent once
-    crease([[303, 120], [304.5, 300], [303.5, 520], [305, 760]], .55),                           // soft fold along the spine
-    crease([[40, 300], [95, 322], [150, 338]], .45),                                             // short faint crease
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const f1 = n => n.toFixed(1);
+  // a crease is nearly straight but kinks a little where the fibers gave way
+  const kinked = (a, b, n) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, j = (i && i < n) ? (rnd() - .5) * 2.2 : 0;
+      pts.push([a[0] + (b[0] - a[0]) * t + j * .3, a[1] + (b[1] - a[1]) * t + j]); } return 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join(' L'); };
+  // a crease: broad soft bend (shadow one side, sheen the other), a broken pale crack line, a hairline shadow under it
+  const crease = (a, b, k) => { const d = kinked(a, b, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 14));
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L * 3.5, ny = dx / L * 3.5;
+    return `<path d="${d}" stroke="#5a3c06" stroke-width="7" opacity="${.07 * k}" transform="translate(${f1(nx)} ${f1(ny)})" filter="url(#soft4)"/>
+      <path d="${d}" stroke="#fff7d6" stroke-width="6" opacity="${.13 * k}" transform="translate(${f1(-nx)} ${f1(-ny)})" filter="url(#soft4)"/>
+      <path d="${d}" stroke="#4e3305" stroke-width=".7" opacity="${.22 * k}" transform="translate(.5 .7)" vector-effect="non-scaling-stroke"/>
+      <path d="${d}" stroke="#fffbe8" stroke-width="1.1" opacity="${.55 * k}" filter="url(#crack)" vector-effect="non-scaling-stroke"/>`; };
+  const creases = [
+    crease([-4, 556], [316, 478], 1),        // the cover was folded back once across the middle
+    crease([226, -4], [316, 82], .9),        // dog-ear, top right
+    crease([-4, 735], [96, 848], .8),        // bottom-left corner bent
+    crease([150, 846], [214, 790], .45),     // small bend on the bottom edge
+    crease([303, 90], [306, 790], .5),       // where it bends at the spine
   ].join('');
-  let specks = '', scratches = '';
-  for (let i = 0; i < 70; i++) { const x = rnd() * 312, y = rnd() * 844, r = .25 + rnd() * .7, dark = rnd() > .35;
-    specks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${dark ? '#5a3c06' : '#fff4c8'}" opacity="${(dark ? .18 : .35) * (.5 + rnd() * .5)}"/>`; }
-  for (let i = 0; i < 14; i++) { const x = rnd() * 300, y = rnd() * 840, a = rnd() * Math.PI, L = 6 + rnd() * 22;
-    scratches += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a) * L / 2 + 2).toFixed(1)} ${(Math.sin(a) * L / 2 - 1.5).toFixed(1)} ${(Math.cos(a) * L).toFixed(1)} ${(Math.sin(a) * L).toFixed(1)}" stroke="#fff5cf" stroke-width=".5" opacity="${(.25 + rnd() * .2).toFixed(2)}" vector-effect="non-scaling-stroke"/>`; }
+  // nicks along the edges
+  let nicks = '';
+  for (let i = 0; i < 18; i++) { const side = Math.floor(rnd() * 3), t = rnd(), w = 2 + rnd() * 6;
+    const [x, y] = side === 0 ? [t * 300, 0] : side === 1 ? [0, t * 844] : [t * 300, 844];
+    nicks += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(side === 1 ? w * .35 : w)}" ry="${f1(side === 1 ? w : w * .35)}" fill="#fff3c8" opacity="${(.35 + rnd() * .3).toFixed(2)}"/>`; }
+  let specks = '';
+  for (let i = 0; i < 90; i++) { const x = rnd() * 312, y = rnd() * 844, r = .2 + rnd() * rnd() * .9, dark = rnd() > .4;
+    specks += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="${dark ? '#4a3006' : '#fff6d4'}" opacity="${((dark ? .2 : .4) * (.4 + rnd() * .6)).toFixed(2)}"/>`; }
+  let scratches = '';
+  for (let i = 0; i < 10; i++) { const x = 20 + rnd() * 270, y = rnd() * 840, a = (rnd() - .5) * 1.2 + (rnd() > .5 ? 0 : Math.PI / 2), L = 8 + rnd() * 30;
+    scratches += `<path d="M${f1(x)} ${f1(y)} q${f1(Math.cos(a) * L / 2 + (rnd() - .5) * 4)} ${f1(Math.sin(a) * L / 2 + (rnd() - .5) * 4)} ${f1(Math.cos(a) * L)} ${f1(Math.sin(a) * L)}" stroke="#fff6d0" stroke-width=".45" opacity="${(.3 + rnd() * .25).toFixed(2)}" filter="url(#crack)" vector-effect="non-scaling-stroke"/>`; }
   document.getElementById('wear').innerHTML = `
    <defs>
-    <linearGradient id="fadeG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
-    <mask id="fadeEnds" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeG)"/></mask>
-    <filter id="blotch" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="5"/></filter>
-    <filter id="rub"><feGaussianBlur stdDeviation="6"/></filter>
-    <radialGradient id="thumb"><stop offset="0" stop-color="#4a3510" stop-opacity=".09"/><stop offset="1" stop-color="#4a3510" stop-opacity="0"/></radialGradient>
+    <filter id="soft4" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <!-- breaks a line into a slightly broken, fibrous crack -->
+    <filter id="crack" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="2" seed="9" result="n"/>
+     <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+    <!-- abrasion: the coating rubbed off in a speckly, fibrous way, inside a soft area -->
+    <filter id="abrade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="area"/>
+     <feTurbulence type="fractalNoise" baseFrequency=".55 .9" numOctaves="3" seed="3" result="n"/>
+     <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .84  7 0 0 0 -3.2" result="c"/><feComposite in="c" in2="area" operator="in"/></filter>
+    <!-- handling grime: low, blotchy darkening -->
+    <filter id="grime" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="18" result="area"/>
+     <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="21" result="n"/>
+     <feColorMatrix in="n" values="0 0 0 0 .42  0 0 0 0 .27  0 0 0 0 .05  1.6 0 0 0 -.62" result="c"/><feComposite in="c" in2="area" operator="in"/></filter>
    </defs>
-   <g fill="none">
-    <rect x="1.5" y="1.5" width="309" height="841" stroke="#fff3c4" stroke-width="7" opacity=".32" filter="url(#rub)"/>
-    <path d="M0 842 H312" stroke="#5c3d06" stroke-width="8" opacity=".12" filter="url(#rub)"/>
-   </g>
-   <g filter="url(#blotch)">
-    <ellipse cx="70" cy="640" rx="46" ry="28" fill="#fff4c6" opacity=".22"/>
-    <ellipse cx="230" cy="215" rx="34" ry="20" fill="#fff4c6" opacity=".18"/>
-    <ellipse cx="150" cy="420" rx="60" ry="22" fill="#7a5410" opacity=".05"/>
-    <ellipse cx="40" cy="120" rx="26" ry="38" fill="#7a5410" opacity=".05"/>
-   </g>
-   <ellipse cx="262" cy="700" rx="26" ry="34" fill="url(#thumb)" transform="rotate(-20 262 700)"/>
-   <g fill="none" stroke-linecap="round">${C}${scratches}</g>${specks}`;
+   <g filter="url(#grime)" opacity=".3"><rect x="200" y="560" width="112" height="284"/><rect x="0" y="770" width="312" height="74"/><rect x="0" y="0" width="60" height="844"/></g>
+   <g filter="url(#abrade)" opacity=".75"><rect x="-6" y="-6" width="324" height="14"/><rect x="-6" y="836" width="324" height="14"/><rect x="-6" y="-6" width="12" height="856"/>
+    <circle cx="312" cy="0" r="24"/><circle cx="0" cy="844" r="26"/><circle cx="0" cy="0" r="16"/>
+    <ellipse cx="76" cy="650" rx="34" ry="16" transform="rotate(-14 76 650)"/><ellipse cx="236" cy="230" rx="22" ry="9" transform="rotate(20 236 230)"/><ellipse cx="170" cy="470" rx="16" ry="6"/></g>
+   <g fill="none" stroke-linecap="round">${creases}${scratches}</g>${nicks}${specks}`;
 })();
 
 // ---- menu ----------------------------------------------------------------
