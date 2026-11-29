@@ -27,7 +27,9 @@ const CATCH = [['swim0', 1], ['swim1', 1], ['swim2', 1], ['swim2b', 1], ['swim3'
   ['lift1', 2], ['lift', 2], ['pose', 2], ['poseB', 2], ['poseC', 2], ['pose-b', 2], ['poseB-c', 2], ['swing', 2], ['drop', 2], ['grow', 0], ['dropped', 3]];
 const OPEN = { summer: [['wind', 2], ['cast', 2], ['unroll', 2], ['land', 2], ['sink', 2], ['rest', 1], ['rest-b', 1], ['rest-c', 1], ['rest', 1]],
   winter: [['open1', 3], ['open2', 3], ['open3', 2], ['down1', 2], ['down2', 2], ['rest', 1], ['rest-b', 1], ['rest-c', 1], ['rest', 1]] };
-const REOPEN = { summer: OPEN.summer, winter: [['open3', 2], ['down1', 2], ['down2', 2], ['rest', 1], ['rest-b', 1], ['rest-c', 1], ['rest', 1]] };
+const REOPEN = { summer: OPEN.summer,
+  // the redneck takes a sip of his beer once his bobber's out (can up, tipped back, back down)
+  redneck: [['wind', 2], ['cast', 2], ['unroll', 2], ['land', 2], ['sink', 2], ['rest', 2], ['sip', 2], ['sipB', 2], ['sipB-b', 2], ['sip', 1], ['rest', 1], ['rest-b', 1], ['rest-c', 1], ['rest', 1]], winter: [['open3', 2], ['down1', 2], ['down2', 2], ['rest', 1], ['rest-b', 1], ['rest-c', 1], ['rest', 1]] };
 
 const BIG = ['musky', 'tiger-musky', 'pike', 'sturgeon', 'salmon', 'catfish', 'carp'], MED = ['walleye', 'bass', 'trout', 'koi'], SMALLF = ['sunfish', 'perch', 'crappie', 'goldfish'];
 const ALLF = [...BIG, ...MED, ...SMALLF], LONG = ['musky', 'tiger-musky', 'pike', 'sturgeon'];
@@ -165,7 +167,7 @@ export async function mountScene(fig, { season, time, guy }) {
     await swimTo(f, target.x, target.y); wig(f, false); save(); }
   async function checkOff() { if (!fish.length) return; const f = fish.splice(Math.floor(rnd() * fish.length), 1)[0]; save();
     const at = n => { const k = n.replace(/-[bc]$/, ''); return FISHPOS[k] ? JSON.parse(FISHPOS[k]) : null; }, bite = at('bite'); let swimming = null;
-    await play([...CATCH, ...REOPEN[season]], async n => {
+    await play([...CATCH, ...(REOPEN[guy] || REOPEN[season])], async n => {
       if (/^swim/.test(n)) { if (!swimming) swimming = swimTo(f, bite[0] * U, bite[1] * U, { mouth: true, steps: 6 }); return; }
       if (n === 'grow') { wig(f, false); f.el.remove(); day.done++; save(); drawPile(); growPlant(); return; }
       const p = at(n); if (p && f.el.isConnected) { if (!f.onLine) { f.onLine = true; q('.sc-caught').appendChild(f.el); }
@@ -185,7 +187,7 @@ export async function mountScene(fig, { season, time, guy }) {
   for (const f of fish) await addEl(f);
   for (const i of day.grown) q('.sc-plants').appendChild(await plantEl(i, 4));
   await drawPile();
-  run(); queue.push(() => play(OPEN[season])); go();
+  run(); queue.push(() => play(REOPEN[guy] || OPEN[season])); go();
 
   live = { destroy() { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); queue.length = 0; root.remove(); if (live === this) live = null; },
     addTodo: size => { queue.push(() => addTodo(size)); go(); }, checkOff: () => { if (fish.length) { queue.push(checkOff); go(); } }, count: () => ({ left: fish.length, done: day.done }) };
