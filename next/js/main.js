@@ -19,7 +19,7 @@ initMenu($('items'), key => {
 
 // show the page once the fonts are in and the screen size has settled (re-measure first), then fade in
 let shown = false;
-const show = () => { if (shown) return; shown = true; flip.relayout(); requestAnimationFrame(() => document.body.classList.add('ready')); };
+const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); };
 Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 50))]).then(show);
 setTimeout(show, 1500);
 
