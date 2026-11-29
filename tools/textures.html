@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Texture generator for the app (run by tools/bake-textures.ps1, never shipped to the phone).
+     Draws one texture at a time, edge to edge at 0,0, so a headless-browser screenshot can be saved as an image file.
+     ?t=paper  the journal page (no grid: the grid stays crisp CSS lines in the app)
+     ?t=back   the back of the page (seen when it folds)
+     ?t=cover  the inside cover card: yellow, grain, scuffs, rubbed edges, hairline cracks -->
+<style>html,body{margin:0;background:transparent}#texture{position:absolute;left:0;top:0}svg{display:block}</style></head>
+<body><div id="texture"></div>
+<script>
+const T = new URLSearchParams(location.search).get('t') || 'paper';
+const SIZE = { paper: [430, 932], back: [430, 932], cover: [344, 932] }[T];
+const [w, h] = SIZE, f1 = n => n.toFixed(1);
+let out = '';
+if (T === 'paper' || T === 'back') {
+  const front = T === 'paper', base = front ? '#ebdfbf' : '#e3d5b0', grainA = front ? .35 : .32;
+  out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>
+   <filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="3"/><feColorMatrix values="0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 ${grainA} 0"/></filter>
+   <filter id="m" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${(.006 * 600 / w).toFixed(4)} ${(.008 * 900 / h).toFixed(4)}" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .18  0 0 0 .34 -.1"/></filter>
+   <filter id="t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="5"/><feDiffuseLighting lighting-color="#fff" surfaceScale="1.1"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .14  -.5 0 0 0 .43"/></filter>
+   <radialGradient id="v" cx=".5" cy=".45" r="1" gradientTransform="translate(.5 .45) scale(1.2 .8) translate(-.5 -.45)"><stop offset=".56" stop-color="#5f4119" stop-opacity="0"/><stop offset="1" stop-color="#5f4119" stop-opacity=".21"/></radialGradient></defs>
+   <rect width="${w}" height="${h}" fill="${base}"/><rect width="${w}" height="${h}" fill="url(#v)"/>
+   ${front ? `<rect width="${w}" height="${h}" filter="url(#m)"/><rect width="${w}" height="${h}" filter="url(#t)"/>` : ''}<rect width="${w}" height="${h}" filter="url(#g)"/></svg>`;
+}
+if (T === 'cover') {
+  // same drawing as the approved cover (app/lab/menu.html drawWear + .card), in its 312 x 844 drawing space
+  let sd = 23; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const wander = (a, c, b, jit) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 3.2); let d = '', off = 0;
+    for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t;
+      const x = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
+      const tx = 2 * u * (c[0] - a[0]) + 2 * t * (b[0] - c[0]), ty = 2 * u * (c[1] - a[1]) + 2 * t * (b[1] - c[1]), tl = Math.hypot(tx, ty) || 1;
+      off = off * .7 + (rnd() - .5) * jit; d += (i ? ' L' : 'M') + f1(x - ty / tl * off) + ' ' + f1(y + tx / tl * off); } return d; };
+  const crack = (d, k) => `<path d="${d}" stroke="#fff6b0" stroke-width=".9" opacity="${.28 * k}" transform="translate(.7 .8)"/><path d="${d}" stroke="#4a3a00" stroke-width=".75" opacity="${.3 * k}" filter="url(#crack)"/>`;
+  const cracks = [crack(wander([118, 140], [200, 104], [300, 150], 2.2), .45), crack(wander([96, 700], [140, 684], [196, 702], 3.2), .9),
+    crack(wander([158, 560], [128, 670], [118, 830], 1.6), .38), crack(wander([236, 600], [228, 700], [252, 800], 1.4), .3), crack(wander([40, 520], [62, 512], [84, 526], 2), .45)];
+  for (let i = 0; i < 34; i++) { const big = rnd() < .25, L = big ? 30 + rnd() * 50 : 5 + rnd() * rnd() * 26;
+    const x = 8 + rnd() * 296, y = 8 + rnd() * 828, a = rnd() < .55 ? (rnd() - .5) * .9 + (rnd() < .5 ? 0 : Math.PI) : Math.PI / 2 + (rnd() - .5) * .8;
+    const bx = x + Math.cos(a) * L, by = y + Math.sin(a) * L, bend = (rnd() - .5) * L * .5, cx = (x + bx) / 2 - Math.sin(a) * bend, cy = (y + by) / 2 + Math.cos(a) * bend;
+    cracks.push(crack(wander([x, y], [cx, cy], [bx, by], .8 + rnd() * 1.6), (big ? .3 : .22) + rnd() * .25)); }
+  let nicks = ''; for (let i = 0; i < 16; i++) { const side = Math.floor(rnd() * 3), t = rnd(), ww = 1.5 + rnd() * 4;
+    const [x, y] = side === 0 ? [t * 300, 0] : side === 1 ? [0, t * 844] : [t * 300, 844];
+    nicks += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(side === 1 ? ww * .4 : ww)}" ry="${f1(side === 1 ? ww : ww * .4)}" fill="#fffbe0" opacity="${(.4 + rnd() * .3).toFixed(2)}"/>`; }
+  let specks = ''; for (let i = 0; i < 40; i++) { const x = rnd() * 312, y = rnd() * 844, r = .2 + rnd() * rnd() * .7;
+    specks += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="#4a3a00" opacity="${(.12 + rnd() * .15).toFixed(2)}"/>`; }
+  out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 312 844" preserveAspectRatio="none"><defs>
+   <radialGradient id="hi" cx=".2" cy=".1" r="1" gradientTransform="translate(.2 .1) scale(1.4 .9) translate(-.2 -.1)"><stop offset="0" stop-color="#fff0b4" stop-opacity=".35"/><stop offset=".6" stop-color="#fff0b4" stop-opacity="0"/></radialGradient>
+   <radialGradient id="lo" cx=".8" cy="1" r="1" gradientTransform="translate(.8 1) scale(1.2 .8) translate(-.8 -1)"><stop offset="0" stop-color="#96640a" stop-opacity=".18"/><stop offset=".7" stop-color="#96640a" stop-opacity="0"/></radialGradient>
+   <filter id="noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .1  0 0 0 .15 0"/></filter>
+   <filter id="crack" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+   <filter id="scuff" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="22" result="area"/><feTurbulence type="fractalNoise" baseFrequency="1.3 .8" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .99  0 0 0 0 .86  6 0 0 0 -3.1" result="c"/><feComposite in="c" in2="area" operator="in"/></filter>
+   <filter id="rubEdge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="area"/><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" seed="12" result="n"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .99  0 0 0 0 .88  5 0 0 0 -1.6" result="c"/><feComposite in="c" in2="area" operator="in"/></filter>
+   <filter id="grainD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="2" seed="31"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .02  2.4 0 0 0 -1.25"/><feGaussianBlur stdDeviation=".45"/></filter>
+   <filter id="grainL" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="44"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .82  2.4 0 0 0 -1.3"/><feGaussianBlur stdDeviation=".45"/></filter>
+   <filter id="fibers" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="3" seed="52"/><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .29  0 0 0 0 .03  3 0 0 0 -1.85"/></filter>
+   <filter id="grainBig" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="61"/><feColorMatrix values="0 0 0 0 .38  0 0 0 0 .27  0 0 0 0 .02  3.2 0 0 0 -1.85"/><feGaussianBlur stdDeviation=".45"/></filter>
+   <filter id="grainBigL" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".36" numOctaves="2" seed="73"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .8  3.2 0 0 0 -1.9"/><feGaussianBlur stdDeviation=".45"/></filter></defs>
+   <rect width="312" height="844" fill="#e9c64a"/><rect width="312" height="844" fill="url(#hi)"/><rect width="312" height="844" fill="url(#lo)"/><rect width="312" height="844" filter="url(#noise)"/>
+   <rect width="312" height="844" filter="url(#grainBig)" opacity=".08"/><rect width="312" height="844" filter="url(#grainBigL)" opacity=".09"/>
+   <rect width="312" height="844" filter="url(#grainD)" opacity=".17"/><rect width="312" height="844" filter="url(#grainL)" opacity=".17"/><rect width="312" height="844" filter="url(#fibers)" opacity=".16" transform="rotate(-8 156 422) scale(1.2)" transform-origin="156 422"/>
+   <g filter="url(#scuff)" opacity=".2"><rect x="20" y="200" width="270" height="560"/><rect x="200" y="40" width="100" height="160"/></g>
+   <g filter="url(#rubEdge)" opacity=".45"><rect x="-8" y="-8" width="328" height="13"/><rect x="-8" y="839" width="328" height="13"/><rect x="-8" y="-8" width="12" height="860"/></g>
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round">${cracks.join('')}</g>${nicks}${specks}</svg>`;
+}
+document.getElementById('texture').innerHTML = out;
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "Field Notes",
+  "short_name": "Field Notes",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebdfbf",
+  "theme_color": "#ebdfbf",
+  "icons": [
+    { "src": "../icon-jh-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icon-jh-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
