@@ -10,6 +10,13 @@ https://jacksoncatalina.github.io/personal-agent-app/next/ (the old `lab/menu.ht
 - `assets/`: pre-baked textures (`paper.jpg`, `back.jpg`, `cover.jpg`)
 - `sw.js`: keeps the app on the phone so it opens instantly and offline (bump `VERSION` after changing files)
 
+## How the page works
+- Everything written on a page goes inside `#page` (in `.content`), which scrolls; the grid scrolls with it and it
+  all folds with the page.
+- The corner grab area is the top-left corner (100 x 130) plus a strip down the left edge (64 x 260). It's set in
+  `js/flip.js` (`GRAB`) and mirrored by `.grab` in `css/app.css`, which stops a drag there from scrolling the page.
+- `sw.js` always re-checks the app's code with the server, so updates show on the next open.
+
 ## Rules that keep it fast
 - **Bake anything static.** Paper, back of the page and cover wear are images made by `../tools/bake-textures.ps1`
   (from `../tools/textures.html`). Never draw noise or filters on the phone at load.
