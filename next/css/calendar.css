@@ -1,0 +1,75 @@
+/* The Calendar page (moved in from lab/calendar.html, 2026-11-29). Month view with each item highlighted in its
+   category's color, category filters, a week planner rundown, and a handwritten planner page for each day (calendar
+   items first, then to-dos). Its pages turn with the same corner fold as the app's page, in 6 drawings at 8 a second.
+   Every rule is scoped under .cal. */
+
+.cal .sheet{position:fixed;inset:0;background:#ebdfbf url(../assets/paper.jpg) 0 0/100% 100% no-repeat;overflow-y:auto;overflow-x:hidden;
+ padding:calc(env(safe-area-inset-top,0px) + 40px) 12px calc(env(safe-area-inset-bottom,0px) + 70px + var(--over,0px));box-sizing:border-box;color:var(--ink);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),url(../assets/paper.jpg);
+ background-size:var(--cell) var(--cell),var(--cell) var(--cell),100% 100%;background-position:10px 12px,10px 12px,0 0;background-attachment:local,local,local}
+.cal .hand{font-family:var(--head);-webkit-text-stroke:.45px var(--ink)}
+.cal .list{font-family:var(--list);-webkit-text-stroke:.3px var(--ink)}
+.cal .ink{filter:url(#mix)}
+/* the app's two pens: headings in La Belle Aurore (ink, .48 stroke, #mix), everything else in Shadows Into Light Two
+   (.5 stroke, #listpen), notes in the faded brown. Same as the menu, the page title and Settings. */
+.cal .pen{font-family:var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.cal h1{margin:0 0 2px;text-align:center;font:400 34px var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
+.cal .mhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 6px}
+.cal .mhead .name{font:400 28px var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
+.cal .pg{all:unset;cursor:pointer;font-family:var(--list);font-size:22px;color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen);padding:2px 8px;-webkit-tap-highlight-color:transparent}
+.cal .pg.small{font-size:17px;color:#6b5f4a;-webkit-text-stroke:.3px currentColor}
+/* category filters, written like the side menu; off = crossed out and faint */
+.cal .cats{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 2px 8px}
+.cal .cat{all:unset;cursor:pointer;font-family:var(--head);font-size:21px;color:var(--ink);-webkit-text-stroke:.45px var(--ink);filter:url(#mix);padding:1px 4px;position:relative}
+.cal .cat.off{opacity:.35;text-decoration:line-through;text-decoration-thickness:1.5px}
+/* highlighter swipes, one color per category */
+.cal .hl{background-repeat:no-repeat;background-size:100% 70%;background-position:0 70%;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cal .c-theo{background-image:linear-gradient(100deg,rgba(132,196,96,0),rgba(132,196,96,.55) 5%,rgba(132,196,96,.5) 95%,rgba(132,196,96,0))}
+.cal .c-appt{background-image:linear-gradient(100deg,rgba(240,160,75,0),rgba(240,160,75,.55) 5%,rgba(240,160,75,.5) 95%,rgba(240,160,75,0))}
+.cal .c-money{background-image:linear-gradient(100deg,rgba(120,170,215,0),rgba(120,170,215,.55) 5%,rgba(120,170,215,.5) 95%,rgba(120,170,215,0))}
+.cal .c-family{background-image:linear-gradient(100deg,rgba(232,150,176,0),rgba(232,150,176,.55) 5%,rgba(232,150,176,.5) 95%,rgba(232,150,176,0))}
+.cal .c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
+/* the month grid: a week column ("›" opens the week planner) + 7 days */
+.cal .grid{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));border-top:1.6px solid rgba(29,24,18,.75)}
+.cal .wd{font:400 14px var(--list);text-align:center;color:#6b5f4a;-webkit-text-stroke:.3px currentColor;padding:2px 0;border-bottom:1.6px solid rgba(29,24,18,.75)}
+.cal .wk{all:unset;cursor:pointer;font:400 18px var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;text-align:center;border-bottom:1px solid rgba(29,24,18,.35);padding-top:4px}
+.cal .day{all:unset;cursor:pointer;min-height:78px;border-left:1px solid rgba(29,24,18,.35);border-bottom:1px solid rgba(29,24,18,.35);padding:2px 2px 3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent}
+.cal .day:nth-child(8n){border-right:1px solid rgba(29,24,18,.35)}
+.cal .day.other{opacity:.35}
+.cal .day .n{font:400 16px var(--list);line-height:1;color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.cal .day.today .n{color:#c9442d;-webkit-text-stroke:.6px #c9442d}
+.cal .day.today .n::after{content:"";display:block;width:16px;height:2px;background:#c9442d;margin-top:1px;transform:rotate(-4deg)}
+.cal .day .e{font:400 11.5px/1.15 var(--list);color:var(--ink);-webkit-text-stroke:.25px currentColor;filter:url(#listpen);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cal .day .more{font:400 11px var(--list);color:#6b5f4a;-webkit-text-stroke:.25px currentColor}
+.cal .hint{margin:12px 4px 0;font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor}
+
+/* the turned page (week rundown / day planner) */
+.cal .ink-layer,.cal .tfoot{will-change:transform}
+.cal .flayer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:20}
+.cal .flapback{display:none;position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none;z-index:20;
+ background:linear-gradient(var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),linear-gradient(90deg,var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),#e3d5b0 url(../assets/back.jpg) 0 0/100% 100% no-repeat}
+.cal #cal-flap~.flayer{z-index:21}
+.cal .dtitle{margin:2px 0 10px;text-align:center;font:400 34px var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink);clip-path:inset(0 100% 0 0)}
+.cal .dtitle.w1{clip-path:inset(0 66% 0 0)} .cal .dtitle.w2{clip-path:inset(0 33% 0 0)} .cal .dtitle.w3{clip-path:inset(0 0 0 0)}
+.cal .sec{font:400 28px var(--head);color:var(--ink);-webkit-text-stroke:.45px var(--ink);margin:16px 4px 4px}
+.cal .it{display:flex;gap:10px;align-items:baseline;font:400 21px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen);margin:4px 6px}
+.cal .it .tm{min-width:72px;color:#6b5f4a;font-size:18px;-webkit-text-stroke:.35px currentColor}
+.cal .it .cb{width:14px;height:14px;border:1.6px solid var(--ink);border-radius:2px 3px 2px 3px;transform:translateY(2px) rotate(-3deg);flex:0 0 auto}
+.cal .it .tag{font-size:15px;color:#6b5f4a}
+.cal .empty{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:4px 8px}
+.cal .items-in{opacity:0} .cal .items-in.s1{opacity:.5} .cal .items-in.s2{opacity:1}
+.cal .u1{text-decoration:underline;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
+.cal .u2{text-decoration:underline double;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
+.cal .b{-webkit-text-stroke:1.1px var(--ink)}
+.cal .tfoot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px + var(--over,0px));display:flex;justify-content:space-between;padding:0 14px}
+/* week rundown: one strip per day */
+.cal .strip{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:6px;border-bottom:1px dashed rgba(29,24,18,.45);padding:6px 4px;box-sizing:border-box;width:100%}
+.cal .strip .dn{font:400 24px/1 var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
+.cal .strip .dn small{display:block;font:400 15px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin-top:3px}
+.cal .strip .es{display:flex;flex-direction:column;gap:2px;font:400 17px/1.25 var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.cal .strip.today .dn{color:#c9442d;-webkit-text-stroke:.48px #c9442d}
+
+/* the top-left corner and left edge of the screen turn the app's page (the menu), so nothing to tap sits there:
+   the month arrows sit beside the month name and the category filters start right of the edge */
+.cal .mhead{justify-content:center;gap:18px;margin-top:22px}
+.cal .cats{padding-left:52px}

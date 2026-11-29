@@ -4,6 +4,7 @@
 // Each page gets built one step at a time.
 import { getSettings, setSetting, timeOfDay, guyFor, SEASONS, GUYS, TIMES } from './settings.js';
 import { mountScene, stopScene } from './scene.js';
+import { renderCalendar } from './calendar.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const pad = n => String(n).padStart(2, '0');
@@ -14,7 +15,7 @@ export const PAGES = {
   // Today: the taped-in landscape at the top of the page, for the chosen season and the time of day right now,
   // with the day written in its sky
   // The living scene sits on top of the picture: fish in the pond, the fisherman, his pile and the plants (js/scene.js).
-  today: { title: 'Today', heading: false, render: el => {
+  today: { title: 'Home', heading: false, render: el => {
     const now = new Date(), S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
     el.innerHTML = `<figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
       <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="async">
@@ -24,8 +25,8 @@ export const PAGES = {
     el.querySelector('.scene-test')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.t === 'add') window.fieldScene?.addTodo(); else window.fieldScene?.checkOff(); });
   } },
-  todo:  { title: 'To-dos', render: el => { el.innerHTML = ''; } },
-  sched: { title: 'Schedule', render: el => { el.innerHTML = ''; } },
+  // Calendar: month view, week rundown and day pages (js/calendar.js); it writes its own heading
+  sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
   money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
   // Settings for the scene on Home: season, a fisherman for each season, time of day, and test buttons

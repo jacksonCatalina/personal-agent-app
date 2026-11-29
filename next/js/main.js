@@ -3,6 +3,7 @@ import { JH_PATH } from './jh.js';
 import { initMenu } from './menu.js';
 import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
+import { initInbox } from './inbox.js';
 
 const $ = id => document.getElementById(id);
 
@@ -32,7 +33,11 @@ const flip = initFlip({ onChange: open => {
 
 // every section is a page in the same frame; picking one in the menu turns the page back down onto it
 showPage('today');
-initMenu($('items'), key => { showPage(key); flip.close(); });
+const menu = initMenu($('items'), key => { showPage(key); flip.close(); });
+// Settings hides behind "Vol. 1" at the foot of the cover
+$('vol').addEventListener('click', () => { menu.mark('settings'); showPage('settings'); flip.close(); });
+// the inbox: sticky notes on the inside cover, and the pen for writing a new one
+initInbox();
 
 // show the page once the fonts are in and the screen size has settled (re-measure first), then fade in
 let shown = false;

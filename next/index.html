@@ -21,12 +21,14 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/scene.js">
-<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js">
+<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/inbox.css">
 <!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
 <script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');</script>
 <script type="module" src="js/main.js"></script>
@@ -47,7 +49,12 @@
    <div class="owner" role="img" aria-label="J. H."><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div>
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
-  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
+  <!-- the inbox: new items from the agent wait here as sticky notes; the brass pen writes a new one -->
+  <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
+   <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
+  <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><img src="assets/pen.svg" alt="" draggable="false"></button>
+  <!-- Settings hides behind "Vol. 1" -->
+  <div class="foot"><button type="button" class="vol" id="vol" aria-label="Settings">Vol. 1</button><span>2026</span></div>
  </div>
  <div class="spine"></div>
  <div class="rest"></div>
@@ -68,5 +75,8 @@
  <g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round"><polygon id="edge2" stroke-width=".7" opacity=".35"/><polygon id="edge" stroke-width="1.5"/></g>
 </svg>
 <div class="grab" aria-hidden="true"></div>
+<!-- an inbox note, opened big over everything -->
+<div class="veil" id="veil"></div>
+<div class="big out" id="big" role="dialog" aria-label="Inbox note"></div>
 </body>
 </html>

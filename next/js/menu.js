@@ -7,7 +7,8 @@ const ICONS = {
   settings: '<circle cx="11" cy="11" r="3.2"/><path d="M11 2.6v2.6M11 16.8v2.6M2.6 11h2.6M16.8 11h2.6M5 5l1.9 1.9M15.1 15.1L17 17M5 17l1.9-1.9M15.1 6.9L17 5"/><circle cx="11" cy="11" r="6.4"/>',
   money: '<path d="M2.8 6.6C8.5 6 14 6.2 19.4 6.5C19.7 9.6 19.6 13 19.2 16C13.6 16.5 8 16.4 3 16C2.6 13 2.6 9.8 2.8 6.6Z"/><circle cx="11" cy="11.3" r="2.6"/>'
 };
-export const SECTIONS = [['today', 'Today', '#d9a63e'], ['todo', 'To-dos', '#c9705f'], ['sched', 'Schedule', '#3f6a86'], ['theo', 'Theocratic', '#4f7a45'], ['money', 'Finances', '#8a5a2a'], ['settings', 'Settings', '#8f897d']];
+// Settings isn't listed: it hides behind "Vol. 1" at the foot of the cover
+export const SECTIONS = [['today', 'Home', '#d9a63e'], ['sched', 'Calendar', '#3f6a86'], ['theo', 'Theocratic', '#4f7a45'], ['money', 'Finances', '#8a5a2a']];
 
 // draws the list into `el`; calls onPick(key) when a section is tapped
 export function initMenu(el, onPick, current = 'today') {
@@ -15,4 +16,6 @@ export function initMenu(el, onPick, current = 'today') {
     `<li><button type="button" data-k="${k}" class="${k === current ? 'on' : ''}"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="#1d1812" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" filter="url(#listpen)">${ICONS[k]}<circle cx="18.6" cy="18.6" r="2.4" fill="${c}" stroke="none"/></svg><span class="hand">${name}</span></button></li><li class="dash" aria-hidden="true"></li>`).join(''); };
   draw();
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; current = b.dataset.k; draw(); onPick(current); });
+  // for pages opened another way (Settings, from "Vol. 1"): underline nothing, or the page shown
+  return { mark: k => { current = k; draw(); } };
 }
