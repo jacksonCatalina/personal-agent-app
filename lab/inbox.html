@@ -66,8 +66,12 @@ body{opacity:1!important}
 .acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
 /* the little month page that unfolds for "Pick a day" (folds like the importance line, in steps) */
 .month{margin:6px 0 2px;padding:6px 4px 4px;border-top:1.4px dashed rgba(29,24,18,.35);border-bottom:1.4px dashed rgba(29,24,18,.35)}
-.month.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
-.month.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
+.month.in{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) both}
+.month.out{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) reverse both}
+@keyframes unfoldPage{0%{transform:rotateX(-90deg);max-height:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:160px;opacity:.85}100%{transform:rotateX(0);max-height:480px;opacity:1}}
+.month{overflow:hidden}
+.tgrid{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:0}
+.trow{display:flex;justify-content:space-around;margin-top:4px}
 .mhead{display:flex;align-items:center;justify-content:space-between}
 .mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
@@ -173,6 +177,16 @@ function dateRow(it, key, label, withWeek, pen) { const v = it[key], q = v && qu
   return `<div class="row"><span class="k">${label}</span>${opts.map(([k, t]) => pen(q === k, t, `data-when="${key}:${k}"`)).join('')}
     ${pen(picked || it.pick === key, picked ? fmt(v) : 'Pick a day', `data-when="${key}:pick"`)}${key === 'on' ? '' : pen(!v, 'None', `data-when="${key}:none"`)}</div>` +
     (it.pick === key ? monthPage(it, key, justPicked === `data-when="${key}:pick"`) : ''); }
+// a time for calendar items: "At..." with No time, or "Pick a time" unfolding hours, minutes and am/pm
+const parseT = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t || ''); return m ? { h: +m[1], m: +m[2], ap: m[3] } : null; };
+const showT = ({ h, m, ap }) => `${h}:${String(m).padStart(2, '0')} ${ap}`;
+function timeRow(it, pen) { const t = parseT(it.time), opening = justPicked === 'data-time="pick"';
+  let html = `<div class="row"><span class="k">At...</span>${pen(!it.time && it.pick !== 'time', 'No time', 'data-time="none"')}${pen(!!it.time || it.pick === 'time', it.time || 'Pick a time', 'data-time="pick"')}</div>`;
+  if (it.pick === 'time') html += `<div class="month${opening ? ' in' : ''}">
+    <div class="tgrid">${Array.from({ length: 12 }, (_, i) => i + 1).map(h => pen(t?.h === h, String(h), `data-time="h:${h}"`).replace('class="pen"', 'class="pen day"')).join('')}</div>
+    <div class="trow">${[0, 15, 30, 45].map(m => pen(t && t.m === m, ':' + String(m).padStart(2, '0'), `data-time="m:${m}"`)).join('')}</div>
+    <div class="trow">${['am', 'pm'].map(a => pen(t?.ap === a, a, `data-time="ap:${a}"`)).join('')}${pen(false, 'Done', 'data-time="done"')}</div></div>`;
+  return html; }
 function drawBig() { const it = cur;
   big.style.background = it.color;
   const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
@@ -181,7 +195,7 @@ function drawBig() { const it = cur;
     ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess">${when(it)}</div>
     <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
-    ${it.kind === 'schedule' ? dateRow(it, 'on', 'When?', false, pen) : dateRow(it, 'do', 'Do it on...', false, pen) + dateRow(it, 'due', 'Due by...', true, pen)}
+    ${it.kind === 'schedule' ? dateRow(it, 'on', 'When?', false, pen) + timeRow(it, pen) : dateRow(it, 'do', 'Do it on...', false, pen) + dateRow(it, 'due', 'Due by...', true, pen)}
     <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
     <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; measureRings();
   big.querySelector('.write')?.addEventListener('input', e => { it.what = e.target.value; }); }
@@ -218,6 +232,10 @@ big.addEventListener('click', async e => { const b = e.target.closest('button');
   // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
   if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
     if (row) { moving = true; row.classList.remove('in'); void row.offsetWidth; row.classList.add('out'); await sleep(501); moving = false; } }
+  if (b.dataset.time) { const [part, v] = b.dataset.time.split(':');
+    if (part === 'pick') { if (it.pick === 'time') { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = 'time'; } return drawBig(); }
+    if (part === 'none' || part === 'done') { if (it.pick) await foldMonth(); it.pick = null; if (part === 'none') it.time = null; justPicked = ''; return drawBig(); }
+    const t = parseT(it.time) || { h: 9, m: 0, ap: 'am' }; t[part] = part === 'ap' ? v : +v; it.time = showT(t); return drawBig(); }
   if (b.dataset.when) { const [key, v] = b.dataset.when.split(':');
     if (v === 'pick') { if (it.pick === key) { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = key; it.month = null; } return drawBig(); }
     if (it.pick) { await foldMonth(); it.pick = null; }
