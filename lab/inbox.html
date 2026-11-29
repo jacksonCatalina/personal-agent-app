@@ -11,25 +11,26 @@
    Tap the stack: the top note comes off and gets big, with a menu of what to do with it. Sample items only. */
 body{opacity:1!important}
 /* the stack, stuck in the open part of the inside cover between the contents and "Vol. 1" */
-.stack{all:unset;cursor:pointer;position:relative;display:block;align-self:center;margin:auto 0;width:min(58vw,210px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
-.stack .n{position:absolute;inset:0;border-radius:2px;box-shadow:0 1px 1.5px rgba(40,30,10,.35),0 6px 10px -6px rgba(40,30,10,.45)}
+.inbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px;padding:26px 12px 16px 0}
+.stack{all:unset;cursor:pointer;position:relative;display:block;width:min(50vw,190px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.stack .n{position:absolute;inset:0;border-radius:2px;background-image:url(../next/assets/paper.jpg)!important;background-size:260% auto!important;background-blend-mode:multiply;outline:1px solid rgba(29,24,18,.12);box-shadow:0 1px 1.5px rgba(40,30,10,.35),0 6px 10px -6px rgba(40,30,10,.45)}
 .stack .n::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:rgba(120,90,10,.07)}   /* the sticky strip */
-.stack .top{padding:26px 14px 10px;box-sizing:border-box;font-family:var(--list);font-size:22px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
+.stack .top{filter:url(#listpen);padding:24px 14px 10px;box-sizing:border-box;font-family:var(--list);font-size:22px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
 /* how many: a number written in red pen with a scribbled circle */
 .stack .count{position:absolute;right:-12px;top:-16px;width:40px;height:36px;color:#c9442d;font:400 26px/38px var(--head);text-align:center;-webkit-text-stroke:.6px #c9442d;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M12 5C22 1 34 4 37 13C40 23 31 33 19 33C8 33 2 25 3 16C4 9 10 5 17 4' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .stack[hidden]{display:none}
-.sorted{align-self:center;margin:auto 0;font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
+.sorted{filter:url(#listpen);font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
 
 /* the big note. It moves in steps on the ~6-a-second beat (set from the script, never a smooth transition); the
    ink-pen filter only goes on once it has landed (no live filters on anything moving). */
 .veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none}
 .veil.on{pointer-events:auto}
-.big{position:fixed;left:50%;top:50%;width:min(86vw,380px);box-sizing:border-box;padding:34px 22px 20px;border-radius:3px;
+.big{background-image:url(../next/assets/paper.jpg)!important;background-size:180% auto!important;background-blend-mode:multiply;outline:1px solid rgba(29,24,18,.12);position:fixed;left:50%;top:50%;width:min(86vw,380px);box-sizing:border-box;padding:34px 22px 20px;border-radius:3px;
  transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 2px 3px rgba(40,30,10,.35),0 18px 30px -12px rgba(40,30,10,.55);color:var(--ink)}
 .big::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:rgba(120,90,10,.07)}
 .big.out{visibility:hidden;pointer-events:none}
-.big.landed .what,.big.landed .pen,.big.landed .guess{filter:url(#listpen)}
+.big.landed .what,.big.landed .pen,.big.landed .guess,.big.landed .from,.big.landed .k{filter:url(#listpen)}
 .big .from{font:400 22px/1.1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin-bottom:8px}
 .big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
 .big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -67,8 +68,8 @@ body{opacity:1!important}
    <div class="owner" role="img" aria-label="J. H."><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div>
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
-  <button type="button" class="stack" id="stack" aria-label="Inbox"></button>
-  <div class="sorted" id="sorted" hidden>All sorted ✓</div>
+  <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
+  <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
   <div class="foot"><span>Vol. 1</span><span>2026</span></div>
  </div>
  <div class="spine"></div>
@@ -91,7 +92,7 @@ const ITEMS = [
   { from: 'Your capture', what: 'Buy printer paper', guess: 'no date', kind: 'todo', theo: false, imp: 0 },
   { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', guess: 'by Thu 12-03', kind: 'todo', theo: true, imp: 1 },
 ];
-const COLORS = ['#f6e27b', '#f9d6a0', '#f5e9a0', '#e9f0a0', '#f8dca8'];
+const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
 const TILT = [-4, 3, -1.5, 5, -6, 2];
 const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
 let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
