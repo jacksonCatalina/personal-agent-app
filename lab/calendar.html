@@ -204,8 +204,9 @@ function fold(el, k) { const W = innerWidth, H = innerHeight, C = [W, 0];
 const STEPS = [.2, .45, .72, 1];
 async function turnTo(html, back = false) { busy = true;
   const el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = html;
-  if (back) { fold(el, 1); stack.appendChild(el); for (const k of [...STEPS].reverse().slice(1)) { fold(el, k); await sleep(TICK); } fold(el, 0); }
-  else { stack.insertBefore(el, cur); for (const k of STEPS) { fold(cur, k); await sleep(TICK); } fold(cur, 0); }
+  if (back) fold(el, 1); stack.appendChild(el); fitWords(el); if (!back) stack.insertBefore(el, cur);
+  if (back) { for (const k of [...STEPS].reverse().slice(1)) { fold(el, k); await sleep(TICK); } fold(el, 0); }
+  else { for (const k of STEPS) { fold(cur, k); await sleep(TICK); } fold(cur, 0); }
   cur.remove(); cur = el; busy = false; return el; }
 // as a day page is uncovered: the date is written across in 3 strokes, then the items come in (2 drawings)
 async function writeIn(el) { const t = el.querySelector('.dtitle'), it = el.querySelector('.items-in');
@@ -228,14 +229,19 @@ function weekHTML(s) { const ws = asDate(s);
     return `<button class="strip${ds === iso(today) ? ' today' : ''}" data-day="${ds}"><span class="dn ink">${DAYS[d.getDay()].slice(0, 3)}<small>${md(d)}</small></span><span class="es">${es.join('') || '<span class="empty">&mdash;</span>'}</span></button>`; }).join('') +
     `<div class="tfoot"><button class="pg" data-wgo="-1">&lsaquo; last week</button><button class="pg small" data-back>back to the month</button><button class="pg" data-wgo="1">next week &rsaquo;</button></div>`; }
 
-// ---- taps and swipes ----
+// month entries: keep only the whole words that fit in the day box (never cut a word in half)
+function fitWords(root) { root.querySelectorAll('.day .e').forEach(e => { const hl = e.firstElementChild, words = hl.dataset.full ? hl.dataset.full.split(' ') : hl.textContent.split(' ');
+  hl.dataset.full = words.join(' '); let n = words.length; hl.textContent = words.join(' ');
+  while (n > 1 && e.scrollWidth > e.clientWidth + .5) hl.textContent = words.slice(0, --n).join(' ');
+  // a single word that's still too long gets written a little smaller instead of cut
+  e.style.fontSize = ''; for (let fs = 11; fs >= 8 && e.scrollWidth > e.clientWidth + .5; fs -= .5) e.style.fontSize = fs + 'px'; }); }// ---- taps and swipes ----
 async function openDay(s, back) { view = { type: 'day', date: s }; const h = dayHTML(s);
   if (back) await turnTo(written(h), true); else { const el = await turnTo(h); await writeIn(el); } }
 async function openWeek(s, back) { view = { type: 'week', date: s }; await turnTo(weekHTML(s), back); }
 async function toMonth() { view = null; await turnTo(monthHTML(), true); }
 stack.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
   if (b.dataset.mon) { const n = +b.dataset.mon; month = new Date(month.getFullYear(), month.getMonth() + n, 1); turnTo(monthHTML(), n < 0); }
-  else if (b.dataset.cat) { const k = b.dataset.cat; shown.has(k) ? shown.delete(k) : shown.add(k); cur.innerHTML = monthHTML(); }
+  else if (b.dataset.cat) { const k = b.dataset.cat; shown.has(k) ? shown.delete(k) : shown.add(k); cur.innerHTML = monthHTML(); fitWords(cur); }
   else if (b.dataset.week) openWeek(b.dataset.week);
   else if ('back' in b.dataset) toMonth();
   else if (b.dataset.go) openDay(iso(addDays(asDate(view.date), +b.dataset.go)), +b.dataset.go < 0);
@@ -244,6 +250,7 @@ stack.addEventListener('click', e => { const b = e.target.closest('button'); if 
 let sx0 = null; stack.addEventListener('touchstart', e => sx0 = e.touches[0].clientX, { passive: true });
 stack.addEventListener('touchend', e => { if (sx0 === null || busy || !view) return; const dx = e.changedTouches[0].clientX - sx0; sx0 = null; if (Math.abs(dx) < 60) return;
   const dir = dx < 0 ? 1 : -1; if (view.type === 'day') openDay(iso(addDays(asDate(view.date), dir)), dir < 0); else openWeek(iso(addDays(asDate(view.date), 7 * dir)), dir < 0); });
-cur.innerHTML = monthHTML();</script>
+cur.innerHTML = monthHTML(); fitWords(cur); document.fonts.ready.then(() => fitWords(cur));
+</script>
 </body>
 </html>
