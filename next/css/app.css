@@ -14,6 +14,9 @@ body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
    status bar short, which left a strip at the bottom */
 .cover,.paper,.layer{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh))}
 html,body{min-height:var(--fullh,100%)}
+/* home-screen app: iPhone sizes the window one status bar short (about 60px gap at the bottom), so add the status
+   bar's height back. Whichever is taller wins, so this never comes up short if --fullh is already right. */
+.standalone .cover,.standalone .paper,.standalone .layer{height:max(var(--fullh,100lvh),calc(100lvh + env(safe-area-inset-top,0px)))}
 /* every moving or stacked part gets its own layer, so the menu underneath is never redrawn while dragging */
 .cover,.paper,.layer{transform:translateZ(0)}
 

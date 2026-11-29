@@ -22,6 +22,8 @@
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
+<script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');</script>
 <script type="module" src="js/main.js"></script>
 </head>
 <body>

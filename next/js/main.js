@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 const setFullHeight = () => {
   const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  document.documentElement.classList.toggle('standalone', !!standalone);
   document.documentElement.style.setProperty('--fullh', (standalone ? Math.max(innerHeight, sh) : innerHeight) + 'px');
 };
 setFullHeight(); addEventListener('resize', setFullHeight);
