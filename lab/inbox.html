@@ -19,30 +19,35 @@ body{opacity:1!important}
 .stack[hidden]{display:none}
 .sorted{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);font-family:var(--list);font-size:17px;color:#6b4e18;opacity:.85}
 
-/* the big note */
-.veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none;transition:opacity .25s}
-.veil.on{opacity:1;pointer-events:auto}
+/* the big note. It moves in steps on the ~6-a-second beat (set from the script, never a smooth transition); the
+   ink-pen filter only goes on once it has landed (no live filters on anything moving). */
+.veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none}
+.veil.on{pointer-events:auto}
 .big{position:fixed;left:50%;top:50%;width:min(86vw,380px);box-sizing:border-box;padding:34px 22px 20px;border-radius:3px;
- transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 2px 3px rgba(40,30,10,.35),0 18px 30px -12px rgba(40,30,10,.55);
- transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .3s;color:var(--ink)}
+ transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 2px 3px rgba(40,30,10,.35),0 18px 30px -12px rgba(40,30,10,.55);color:var(--ink)}
 .big::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:rgba(120,90,10,.07)}
-.big.out{opacity:0;pointer-events:none}
+.big.out{visibility:hidden;pointer-events:none}
+.big.landed .what,.big.landed .pen,.big.landed .guess{filter:url(#listpen)}
 .big .from{font:700 11px/1.2 var(--printed);letter-spacing:1px;text-transform:uppercase;color:#7a5a22;margin-bottom:10px}
 .big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
 .big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:16px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:9px 0}
-.row{margin:12px 0 0}
-.row .k{font:700 11px var(--printed);letter-spacing:1px;text-transform:uppercase;color:#7a5a22;width:100%;margin-bottom:-1px}
-.pen{all:unset;cursor:pointer;font-family:var(--list);font-size:18px;padding:3px 9px 1px;border:1.4px solid rgba(29,24,18,.55);border-radius:12px 9px 13px 8px}
-.pen[aria-pressed="true"]{background:rgba(29,24,18,.86);color:#fbf0cf;border-color:transparent}
-.acts{display:flex;justify-content:space-between;margin-top:18px}
-.acts .pen{font-size:21px;padding:5px 16px 3px}
-.acts .file{background:rgba(29,24,18,.88);color:#fbf0cf;border-color:transparent}
-/* the marks (from the proposal): green highlight = theocratic, red underline = importance, bold = his pick */
+.big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
+.row .k{font:700 11px var(--printed);letter-spacing:1px;text-transform:uppercase;color:#7a5a22;width:100%;margin-bottom:-2px}
+/* choices are just words written on the note; the picked one gets a pen circle drawn around it */
+.pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
+.pen[aria-pressed="true"]::after{content:"";position:absolute;inset:-4px -8px -3px -9px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M14 6C34 1 74 2 90 9C99 14 98 27 86 33C66 40 28 39 12 33C1 28 0 15 9 9C13 6 19 4 27 3' fill='none' stroke='%231d1812' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
+/* "File it" with a hand-drawn arrow; "Toss" crossed through */
+.acts .file::after{content:" \2192";font-family:var(--list)}
+.acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
+/* the marks: green highlighter, red pen underline (one or two wobbly lines), bold = pressed harder */
 .hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
-.u1{text-decoration:underline;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
-.u2{text-decoration:underline double;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
+.u1,.u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
+.u1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4C10 3 20 5.4 30 4.2S50 3 60 4.6' fill='none' stroke='%23c9442d' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.u2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10'%3E%3Cpath d='M0 3C10 2 20 4.4 30 3.2S50 2 60 3.6M0 7.6C12 6.8 22 8.6 34 7.4S52 7 60 8' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .b{-webkit-text-stroke:1.15px var(--ink)}
 .hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font:600 11px var(--printed);letter-spacing:.8px;color:#6b5f4a;text-transform:uppercase;white-space:nowrap}
 </style>
@@ -97,25 +102,44 @@ function drawStack() {
     `<span class="count">${queue.length}</span>`;
 }
 // the marks on the item's words, live while choosing
-const marks = it => [it.theo ? 'hl' : '', it.kind === 'todo' ? ['', 'u1', 'u2'][it.imp] : '', it.bold ? 'b' : ''].join(' ');
+// highlight on the outside, pen underline + bold on the inside, so both can show at once
+const marked = it => `<span class="${it.theo ? 'hl' : ''}"><span class="${[it.kind === 'todo' ? ['', 'u1', 'u2'][it.imp] : '', it.bold ? 'b' : ''].join(' ')}">${it.what}</span></span>`;
 function drawBig() { const it = queue[0];
   big.style.background = it.color;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}>${label}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
-    <p class="what"><span class="${marks(it)}">${it.what}</span></p><div class="guess">${it.guess}</div>
+    <p class="what">${marked(it)}</p><div class="guess">${it.guess}</div>
     <div class="row"><span class="k">It's a</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row"><span class="k">How important</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
     <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
-    <div class="acts">${pen(false, 'Toss', 'data-act="toss"')}<button type="button" class="pen file" data-act="file">File it</button></div>`; }
-function open() { if (!queue.length) return; drawBig(); big.classList.remove('out'); veil.classList.add('on');
-  big.style.transform = 'translate(-50%,-50%) rotate(-1.2deg) scale(1)'; }
-function close(how) { const it = queue.shift();
-  big.style.transform = how === 'toss' ? 'translate(-50%,40%) rotate(-28deg) scale(.15)' : 'translate(10%,-150%) rotate(8deg) scale(.4)';
-  big.classList.add('out'); veil.classList.remove('on');
-  console.log(how === 'toss' ? 'tossed' : 'filed', it); setTimeout(drawStack, 200); }
+    <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; }
+// ---- motion: a few drawings on the ~6-a-second beat, like everything else in the app ----
+const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
+let moving = false;
+// where the stack is, as an offset from the screen centre, and how big the stack's note is next to the big one
+const fromStack = () => { const s = stack.getBoundingClientRect(), b = big.getBoundingClientRect();
+  return { dx: s.left + s.width / 2 - innerWidth / 2, dy: s.top + s.height / 2 - innerHeight / 2, k: s.width / b.width }; };
+const at = (dx, dy, rot, k) => big.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(${k})`;
+async function steps(frames, veilTo) { for (const [dx, dy, rot, k, v] of frames) { at(dx, dy, rot, k); veil.style.opacity = v; await sleep(TICK); } }
+async function open() { if (!queue.length || moving) return; moving = true; drawBig(); big.classList.remove('landed');
+  at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
+  // peels off the stack, comes up, lands big
+  await steps([[s.dx, s.dy, -4, s.k, .1], [s.dx * .45, s.dy * .45, 4, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
+  big.classList.add('landed'); moving = false; }
+async function close(how) { if (moving) return; moving = true; const it = queue.shift(); big.classList.remove('landed');
+  if (how === 'toss')   // crumpled smaller and smaller, then gone
+    await steps([[0, 30, 8, .7, .3], [-20, 110, -18, .4, .18], [-40, 190, 30, .16, .06]]);
+  else {                 // filed: swept up and off to the side
+    const w = innerWidth; await steps([[w * .12, -60, 5, .8, .3], [w * .32, -170, 10, .55, .18], [w * .55, -300, 14, .35, .06]]); }
+  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0;
+  console.log(how === 'toss' ? 'tossed' : 'filed', it); drawStack(); moving = false; }
+// tap outside: it goes back down on the stack
+async function putBack() { if (moving) return; moving = true; big.classList.remove('landed'); const s = fromStack();
+  await steps([[s.dx * .45, s.dy * .45, 3, (s.k + 1) * .52, .2], [s.dx, s.dy, -4, s.k, .05]]);
+  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0; moving = false; }
 stack.addEventListener('click', open);
-veil.addEventListener('click', () => { big.classList.add('out'); veil.classList.remove('on'); });   // tap outside: put it back on the stack
-big.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = queue[0];
+veil.addEventListener('click', putBack);
+big.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || moving) return; const it = queue[0];
   if (b.dataset.kind) it.kind = b.dataset.kind; else if (b.dataset.imp) it.imp = +b.dataset.imp;
   else if ('theo' in b.dataset) it.theo = !it.theo; else if ('bold' in b.dataset) it.bold = !it.bold;
   else if (b.dataset.act) return close(b.dataset.act);
