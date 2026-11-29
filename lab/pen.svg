@@ -1,55 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 640" width="64" height="640">
-<!-- A brass pocket fountain pen (octagonal, Kaweco-Sport-like), capped, hanging from the top edge of the inside cover.
-     Its clip wraps around the edge of the book, so it doesn't show. Flat facets, so the shading steps across the pen.
-     Worn: patina in the low spots, rubbed bright on the edges of the facets, fine scratches, a couple of dings. -->
+<!-- A brass pocket fountain pen (octagonal, Kaweco-Sport-like) hanging nib-down from the top edge of the inside cover:
+     the cap is posted on the back end and clipped around the edge of the book (the clip doesn't show), so the grip
+     section and nib point down. Dull, tarnished brass: low shine, flat facets, patina, rubbed edges, scratches. -->
 <defs>
- <!-- the octagon seen from the side: 5 visible faces, each flat (hard steps, not a smooth round gradient) -->
+ <!-- the octagon from the side: 5 flat faces with hard steps; muted, so it reads as old brass, not polished -->
  <linearGradient id="facets" x1="0" x2="1">
-  <stop offset="0" stop-color="#4e3810"/><stop offset=".1" stop-color="#4e3810"/>
-  <stop offset=".1" stop-color="#8f6d2a"/><stop offset=".28" stop-color="#a07c34"/>
-  <stop offset=".28" stop-color="#e6c877"/><stop offset=".5" stop-color="#f3dc92"/><stop offset=".7" stop-color="#d4b263"/>
-  <stop offset=".7" stop-color="#9a7630"/><stop offset=".9" stop-color="#7f5f22"/>
-  <stop offset=".9" stop-color="#3e2c0b"/><stop offset="1" stop-color="#3e2c0b"/></linearGradient>
- <linearGradient id="ring" x1="0" x2="1"><stop offset="0" stop-color="#3a2a0a"/><stop offset=".3" stop-color="#b8923e"/><stop offset=".45" stop-color="#f6e1a0"/><stop offset=".7" stop-color="#8a6826"/><stop offset="1" stop-color="#2e2006"/></linearGradient>
+  <stop offset="0" stop-color="#4a3a1a"/><stop offset=".1" stop-color="#4a3a1a"/>
+  <stop offset=".1" stop-color="#7a6331"/><stop offset=".28" stop-color="#857039"/>
+  <stop offset=".28" stop-color="#b09a5e"/><stop offset=".5" stop-color="#bba468"/><stop offset=".7" stop-color="#a88f55"/>
+  <stop offset=".7" stop-color="#7d6533"/><stop offset=".9" stop-color="#6a5428"/>
+  <stop offset=".9" stop-color="#3f3114"/><stop offset="1" stop-color="#3f3114"/></linearGradient>
+ <linearGradient id="ring" x1="0" x2="1"><stop offset="0" stop-color="#3a2d12"/><stop offset=".35" stop-color="#9c8448"/><stop offset=".5" stop-color="#c2ab6e"/><stop offset=".75" stop-color="#7a6232"/><stop offset="1" stop-color="#2f240c"/></linearGradient>
+ <linearGradient id="grip" x1="0" x2="1"><stop offset="0" stop-color="#3d3016"/><stop offset=".3" stop-color="#7f6834"/><stop offset=".48" stop-color="#a68f58"/><stop offset=".7" stop-color="#6e5829"/><stop offset="1" stop-color="#32270f"/></linearGradient>
+ <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#a9a59b"/><stop offset=".5" stop-color="#c4c0b5"/><stop offset=".7" stop-color="#8b877e"/><stop offset="1" stop-color="#4c4a45"/></linearGradient>
  <filter id="tarnish" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".08 .011" numOctaves="3" seed="11"/>
-  <feColorMatrix values="0 0 0 0 .24  0 0 0 0 .22  0 0 0 0 .1  0 0 0 -2 1.02"/></filter>
+  <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .22  0 0 0 0 .12  0 0 0 -2 1.1"/></filter>
+ <filter id="spots" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="4"/>
+  <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .26  0 0 0 0 .18  0 0 0 -4 2.4"/></filter>
  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .05" numOctaves="2" seed="5"/>
-  <feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .8  0 0 0 -1.6 .9"/></filter>
- <filter id="ink" x="-10%" y="-2%" width="120%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
- <clipPath id="body"><path d="M8 0 H56 V328 H8Z M6 328 H58 V338 H6Z M10 338 H54 V560 C54 594 46 618 32 624 C18 618 10 594 10 560Z"/></clipPath>
+  <feColorMatrix values="0 0 0 0 .95  0 0 0 0 .9  0 0 0 0 .75  0 0 0 -1.6 .85"/></filter>
+ <filter id="ink" x="-10%" y="-2%" width="120%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
+ <clipPath id="body"><path d="M8 0 H56 V300 H8Z M6 300 H58 V310 H6Z M10 310 H54 V420 H10Z M12 420 H52 V428 H12Z M14 428 H50 L46 532 H18Z"/></clipPath>
 </defs>
 
-<!-- soft shadow on the cover, down and to the right (light from the top left) -->
-<path d="M14 6 H62 V334 H60 V566 C60 600 52 626 38 632 C28 626 20 606 18 580Z" fill="rgba(40,25,5,.28)"/>
+<!-- soft shadow on the cover, down and to the right -->
+<path d="M14 6 H62 V426 L52 536 L44 600 C42 618 40 630 39 636 C37 628 34 612 30 596 L22 536 L18 430Z" fill="rgba(40,25,5,.26)"/>
 
-<!-- cap: long and wide, flat faces; its top goes over the edge of the cover, where the clip is -->
-<rect x="8" y="0" width="48" height="328" fill="url(#facets)"/>
-<!-- the cap's lip, a little wider, rubbed brighter -->
-<rect x="6" y="328" width="52" height="10" rx="1.5" fill="url(#ring)"/>
-<!-- barrel: slightly narrower, same flat faces, rounding off at the end -->
-<path d="M10 338 H54 V560 C54 594 46 618 32 624 C18 618 10 594 10 560Z" fill="url(#facets)"/>
-<!-- the barrel's rounded end catches the light differently -->
-<path d="M10 560 C10 594 18 618 32 624 C46 618 54 594 54 560 C48 586 40 600 32 604 C24 600 16 586 10 560Z" fill="#2e2006" opacity=".25"/>
+<!-- cap, posted on the back end (its top goes over the edge of the book, where the clip is) -->
+<rect x="8" y="0" width="48" height="300" fill="url(#facets)"/>
+<!-- cap lip -->
+<rect x="6" y="300" width="52" height="10" rx="1.5" fill="url(#ring)"/>
+<!-- the bit of barrel that shows below the posted cap -->
+<rect x="10" y="310" width="44" height="110" fill="url(#facets)"/>
+<!-- the step and fine threads where the cap screws on -->
+<rect x="12" y="420" width="40" height="8" fill="url(#ring)"/>
+<!-- grip section, tapering toward the nib -->
+<path d="M14 428 H50 L46 532 H18Z" fill="url(#grip)"/>
+<g stroke="#2a200a" stroke-width=".7" opacity=".55"><path d="M14.4 436 H49.6 M14.7 442 H49.3 M15 448 H49"/></g>
+<!-- the black feed under the nib -->
+<path d="M22 528 H42 L38 590 C36 600 34 606 32 608 C30 606 28 600 26 590Z" fill="#1f1c18"/>
+<g stroke="#4a463f" stroke-width=".8"><path d="M24 540 H40 M25 550 H39 M26 560 H38"/></g>
+<!-- steel nib: shoulders, a breather hole, the slit, a little engraved scroll; dulled, not mirror-bright -->
+<path d="M19 530 H45 C45 552 41 578 35 604 L32.6 626 H31.4 L29 604 C23 578 19 552 19 530Z" fill="url(#steel)"/>
+<g fill="none" stroke="#2e2b27" stroke-linecap="round">
+ <path d="M32 566 V625" stroke-width=".9"/>
+ <circle cx="32" cy="564" r="2.4" stroke-width="1" fill="#1f1c18"/>
+ <path d="M24.4 544 C27 540 30 542 32 544 C34 546 37 548 39.6 544 M25.6 552 C28 549 30 551 32 553 C34 555 36 556 38.4 552" stroke-width=".55" opacity=".7"/>
+ <path d="M22 534 H42" stroke-width=".7" opacity=".6"/></g>
+<path d="M27 538 C27.4 560 29.6 584 31.6 610" stroke="#e7e3d8" stroke-width="1" opacity=".45" fill="none"/>
 
-<!-- wear: tarnish, brushed grain, bright rubbed facet edges, scratches, dings, grime by the lip -->
+<!-- wear on the brass: dull tarnish, green-brown spots, brushed grain, only faintly rubbed facet edges, scratches, dings -->
 <g clip-path="url(#body)">
- <rect x="0" y="0" width="64" height="630" filter="url(#tarnish)" opacity=".55"/>
- <rect x="0" y="0" width="64" height="630" filter="url(#grain)" opacity=".32"/>
- <path d="M21.6 6 V322 M42.2 6 V322 M23 344 V560 M41 344 V560" stroke="#fff2c0" stroke-width="1.3" opacity=".55"/>
- <path d="M12.8 6 V322 M51.2 6 V322 M14.4 344 V556 M49.6 344 V556" stroke="#2a1d06" stroke-width="1" opacity=".5"/>
- <g stroke="#fff6d2" stroke-width=".55" opacity=".6" stroke-linecap="round">
-  <path d="M26 60 l10 -2 M30 104 l-8 4 M24 168 l14 1 M34 236 l-10 3 M27 290 l8 -2 M25 380 l12 2 M33 430 l-9 3 M26 492 l11 -1 M36 530 l-7 4"/></g>
- <g stroke="#3a2a0c" stroke-width=".5" opacity=".55" stroke-linecap="round">
-  <path d="M28 140 l9 1 M24 260 l7 -2 M30 410 l8 2 M27 548 l6 -1"/></g>
- <ellipse cx="36" cy="198" rx="2.4" ry="1.6" fill="#5a4214" opacity=".55"/><path d="M34.4 197.2 q1.6 -.9 3.2 0" stroke="#fff0bd" stroke-width=".6" opacity=".8" fill="none"/>
- <ellipse cx="29" cy="470" rx="1.9" ry="1.3" fill="#5a4214" opacity=".5"/>
- <rect x="0" y="318" width="64" height="12" fill="#3a2a0a" opacity=".2"/>
- <rect x="0" y="338" width="64" height="16" fill="#3a2a0a" opacity=".22"/>
+ <rect x="0" y="0" width="64" height="540" filter="url(#tarnish)" opacity=".5"/>
+ <rect x="0" y="0" width="64" height="540" filter="url(#spots)" opacity=".2"/>
+ <rect x="0" y="0" width="64" height="540" filter="url(#grain)" opacity=".25"/>
+ <path d="M21.6 6 V296 M42.2 6 V296 M23 314 V418 M41 314 V418" stroke="#ddc88f" stroke-width="1" opacity=".3"/>
+ <path d="M12.8 6 V296 M51.2 6 V296 M14.4 314 V418 M49.6 314 V418" stroke="#231a06" stroke-width="1" opacity=".45"/>
+ <g stroke="#e4d4a2" stroke-width=".55" opacity=".45" stroke-linecap="round">
+  <path d="M26 60 l10 -2 M30 104 l-8 4 M24 168 l14 1 M34 236 l-10 3 M27 278 l8 -2 M25 340 l12 2 M33 384 l-9 3 M24 460 l9 -1 M30 500 l7 2"/></g>
+ <g stroke="#2e230b" stroke-width=".5" opacity=".55" stroke-linecap="round">
+  <path d="M28 140 l9 1 M24 252 l7 -2 M30 372 l8 2 M22 480 l6 -1"/></g>
+ <ellipse cx="36" cy="198" rx="2.4" ry="1.6" fill="#3e2f10" opacity=".55"/><path d="M34.4 197.2 q1.6 -.9 3.2 0" stroke="#d8c690" stroke-width=".6" opacity=".6" fill="none"/>
+ <ellipse cx="29" cy="398" rx="1.9" ry="1.3" fill="#3e2f10" opacity=".5"/>
+ <!-- grime where fingers hold it and around the cap lip -->
+ <rect x="0" y="290" width="64" height="12" fill="#2e230a" opacity=".2"/>
+ <rect x="0" y="452" width="64" height="70" fill="#2e230a" opacity=".18"/>
 </g>
 
-<!-- ink outlines, hand-drawn like the rest of the cover; the facet lines drawn faintly -->
+<!-- ink outlines, hand-drawn like the rest of the cover; facet lines faint -->
 <g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)">
- <path d="M8 0 V328 M56 0 V328 M6 328 H58 V338 H6Z M10 338 V560 C10 594 18 618 32 624 C46 618 54 594 54 560 V338" stroke-width="1.8"/>
- <path d="M12.8 0 V328 M21.4 0 V328 M42.4 0 V328 M51.2 0 V328 M14.4 338 V560 M22.6 338 V566 M41.4 338 V566 M49.6 338 V560" stroke-width=".7" opacity=".45"/>
+ <path d="M8 0 V300 M56 0 V300 M6 300 H58 V310 H6Z M10 310 V420 M54 310 V420 M12 420 H52 V428 H12Z M14 428 L18 532 M50 428 L46 532" stroke-width="1.8"/>
+ <path d="M19 530 H45 C45 552 41 578 35 604 L32.6 626 H31.4 L29 604 C23 578 19 552 19 530Z" stroke-width="1.5"/>
+ <path d="M12.8 0 V300 M21.4 0 V300 M42.4 0 V300 M51.2 0 V300 M14.4 310 V420 M22.6 310 V420 M41.4 310 V420 M49.6 310 V420" stroke-width=".7" opacity=".45"/>
 </g>
 </svg>
