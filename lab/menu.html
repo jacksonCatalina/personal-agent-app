@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#2a2622">
+<meta name="theme-color" content="#ebdfbf">
 <!-- so it can be added to the home screen as its own app, with the leather JH icon, full screen -->
 <link rel="apple-touch-icon" href="../icon-jh-180.png">
 <link rel="icon" href="../icon-jh-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Field Notes">
 <title>Menu test &middot; page flip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Shadows+Into+Light+Two&family=Jost:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Shadows+Into+Light+Two&family=Jost:wght@600;700&display=block">
 <style>
 /* Test page for the redesign (does not touch the real app).
    The journal page fills the screen; the inside of the cover lies underneath it.
@@ -23,7 +23,7 @@
  --card:#e9c64a; --print:#c9442d; --ink:#1d1812; --leather:#5e2a20; --leather-hi:#7b3a2b;
  --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
-html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#ebdfbf;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 /* ---- the inside cover (menu) lies underneath the page ---- */
 .cover{position:fixed;inset:0;display:flex}
 .card{width:80%;position:relative;background:var(--card);box-sizing:border-box;
@@ -54,6 +54,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
 /* ---- the page, drawn in SVG so it can fold ---- */
 
 /* manila page, lightly worn: warm base, grid, fine grain, a hint of uneven tone, slightly warmer edges. No stains. */
+/* stay hidden until the fonts are in and the screen size has settled, so the first thing you see is the finished page */
+body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
+/* fill the whole screen from the first frame, even before the phone has settled its height (large viewport height) */
+.cover,.paper,.layer{height:max(100%,100lvh)!important;bottom:auto!important}
 .paper{position:fixed;inset:0;transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;
  background-color:#ebdfbf;
  background-image:
@@ -355,6 +359,11 @@ const end = () => {
 };
 addEventListener('pointerup', end); addEventListener('pointercancel', end);
 addEventListener('resize', () => { if (drag) return; const wasOpen = isOpen(); const R = $('front').getBoundingClientRect(); W = R.width; H = R.height; if (C[1] !== 0) C = [0, H]; P = wasOpen ? openP() : restP(); render(); });
+// ---- show the page once it's ready ---------------------------------------------
+// wait for the handwriting fonts and one settled frame (re-measure the screen first), then fade in
+(() => { let shown = false; const show = () => { if (shown) return; shown = true;
+    dispatchEvent(new Event('resize')); requestAnimationFrame(() => document.body.classList.add('ready')); };
+  Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 80))]).then(show); setTimeout(show, 2500); })();
 </script>
 </body>
 </html>
