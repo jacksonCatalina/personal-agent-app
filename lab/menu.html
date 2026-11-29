@@ -42,26 +42,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a2622;touch-action:n
 .foot{margin-top:auto;font-family:var(--printed);font-weight:600;font-size:10.5px;letter-spacing:1px;color:var(--print);text-transform:uppercase;display:flex;justify-content:space-between}
 /* ---- the page, drawn in SVG so it can fold ---- */
 
-/* manila, worn page: warm base, grid, grain, mottled grime, darker handled edges and corners, a faint coffee ring */
+/* manila page, lightly worn: warm base, grid, fine grain, a hint of uneven tone, slightly warmer edges. No stains. */
 .paper{position:fixed;inset:0;transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;
- background-color:#e4d4ab;
+ background-color:#ebdfbf;
  background-image:
-  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .42 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
-  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006 .008' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .18  0 0 0 .7 -.3'/></filter><rect width='600' height='900' filter='url(%23m)'/></svg>"),
-  radial-gradient(closest-side,transparent 83%,rgba(110,70,25,.13) 88%,rgba(110,70,25,.05) 93%,transparent 97%),
-  radial-gradient(120% 80% at 50% 45%,transparent 50%,rgba(95,65,25,.32) 100%),
-  radial-gradient(40% 25% at 0% 100%,rgba(80,55,20,.28),transparent 70%),
-  radial-gradient(35% 22% at 100% 0%,rgba(80,55,20,.2),transparent 70%),
-  linear-gradient(rgba(120,112,78,.38) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(120,112,78,.38) 1px,transparent 1px);
- background-size:300px 300px,100% 100%,150px 150px,100% 100%,100% 100%,100% 100%,19.5px 19.5px,19.5px 19.5px;
- background-position:0 0,0 0,72% 64%,0 0,0 0,0 0,10px 12px,10px 12px;
- background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat}
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .3 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006 .008' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .18  0 0 0 .22 -.08'/></filter><rect width='600' height='900' filter='url(%23m)'/></svg>"),
+  radial-gradient(120% 80% at 50% 45%,transparent 60%,rgba(95,65,25,.16) 100%),
+  linear-gradient(rgba(120,112,78,.36) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,112,78,.36) 1px,transparent 1px);
+ background-size:300px 300px,100% 100%,100% 100%,19.5px 19.5px,19.5px 19.5px;
+ background-position:0 0,0 0,0 0,10px 12px,10px 12px;
+ background-repeat:repeat,no-repeat,no-repeat,repeat,repeat}
 /* the back of the page: same paper, grid barely showing through, a touch darker */
-.paper.back{background-color:#dccaa0;
+.paper.back{background-color:#e3d5b0;
  background-image:
-  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .45 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
-  radial-gradient(120% 80% at 50% 45%,transparent 50%,rgba(95,65,25,.3) 100%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .32 0'/></filter><rect width='300' height='300' filter='url(%23g)'/></svg>"),
+  radial-gradient(120% 80% at 50% 45%,transparent 60%,rgba(95,65,25,.16) 100%),
   linear-gradient(rgba(120,112,78,.14) 1px,transparent 1px),
   linear-gradient(90deg,rgba(120,112,78,.14) 1px,transparent 1px);
  background-size:300px 300px,100% 100%,19.5px 19.5px,19.5px 19.5px;background-position:0 0,0 0,10px 12px,10px 12px;background-repeat:repeat,no-repeat,repeat,repeat}
