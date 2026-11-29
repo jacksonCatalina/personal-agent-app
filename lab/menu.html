@@ -144,8 +144,17 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
     crack(wander([96, 700], [140, 684], [196, 702], 3.2), .9),     // squiggle near the bottom
     crack(wander([158, 560], [128, 670], [118, 830], 1.6), .38),    // faint wavy vertical
     crack(wander([236, 600], [228, 700], [252, 800], 1.4), .3),    // another faint vertical
-    crack(wander([40, 520], [62, 512], [84, 526], 2), .45),     // short one top right
-  ].join('');
+    crack(wander([40, 520], [62, 512], [84, 526], 2), .45),     // short one on the left
+  ];
+  // lots of smaller hairline cracks and lines, different sizes, most very faint
+  for (let i = 0; i < 34; i++) {
+    const big = rnd() < .25, L = big ? 30 + rnd() * 50 : 5 + rnd() * rnd() * 26;
+    const x = 8 + rnd() * 296, y = 8 + rnd() * 828, a = rnd() < .55 ? (rnd() - .5) * .9 + (rnd() < .5 ? 0 : Math.PI) : Math.PI / 2 + (rnd() - .5) * .8;
+    const bx = x + Math.cos(a) * L, by = y + Math.sin(a) * L, bend = (rnd() - .5) * L * .5;
+    const cx = (x + bx) / 2 - Math.sin(a) * bend, cy = (y + by) / 2 + Math.cos(a) * bend;
+    cracks.push(crack(wander([x, y], [cx, cy], [bx, by], .8 + rnd() * 1.6), (big ? .3 : .22) + rnd() * .25));
+  }
+  const crackArt = cracks.join('');
   // small dents and nicks along the outer edges
   let nicks = '';
   for (let i = 0; i < 16; i++) { const side = Math.floor(rnd() * 3), t = rnd(), w = 1.5 + rnd() * 4;
@@ -181,7 +190,7 @@ document.getElementById('jh').setAttribute('d', JH_STROKES.map(smoothPath).join(
    <rect width="312" height="844" filter="url(#grainD)" opacity=".26"/><rect width="312" height="844" filter="url(#grainL)" opacity=".26"/><rect width="312" height="844" filter="url(#fibers)" opacity=".24" transform="rotate(-8 156 422) scale(1.2)" transform-origin="156 422"/>
    <g filter="url(#scuff)" opacity=".2"><rect x="20" y="200" width="270" height="560"/><rect x="200" y="40" width="100" height="160"/></g>
    <g filter="url(#rubEdge)" opacity=".45"><rect x="-8" y="-8" width="328" height="13"/><rect x="-8" y="839" width="328" height="13"/><rect x="-8" y="-8" width="12" height="860"/></g>
-   <g fill="none" stroke-linecap="round" stroke-linejoin="round">${cracks}</g>${nicks}${specks}`;
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round">${crackArt}</g>${nicks}${specks}`;
 })();
 
 // ---- menu ----------------------------------------------------------------
