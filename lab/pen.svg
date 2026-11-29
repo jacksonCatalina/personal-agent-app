@@ -6,8 +6,8 @@
  <!-- the octagon from the side: 5 flat faces with hard steps; muted, so it reads as old brass, not polished -->
  <linearGradient id="facets" x1="0" x2="1">
   <stop offset="0" stop-color="#4a3a1a"/><stop offset=".1" stop-color="#4a3a1a"/>
-  <stop offset=".1" stop-color="#7a6331"/><stop offset=".28" stop-color="#857039"/>
-  <stop offset=".28" stop-color="#b09a5e"/><stop offset=".5" stop-color="#bba468"/><stop offset=".7" stop-color="#a88f55"/>
+  <stop offset=".1" stop-color="#836a33"/><stop offset=".28" stop-color="#8f763c"/>
+  <stop offset=".28" stop-color="#bfa463"/><stop offset=".5" stop-color="#ceb373"/><stop offset=".7" stop-color="#b59a5c"/>
   <stop offset=".7" stop-color="#7d6533"/><stop offset=".9" stop-color="#6a5428"/>
   <stop offset=".9" stop-color="#3f3114"/><stop offset="1" stop-color="#3f3114"/></linearGradient>
  <linearGradient id="ring" x1="0" x2="1"><stop offset="0" stop-color="#3a2d12"/><stop offset=".35" stop-color="#9c8448"/><stop offset=".5" stop-color="#c2ab6e"/><stop offset=".75" stop-color="#7a6232"/><stop offset="1" stop-color="#2f240c"/></linearGradient>
@@ -51,10 +51,10 @@
 
 <!-- wear on the brass: dull tarnish, green-brown spots, brushed grain, only faintly rubbed facet edges, scratches, dings -->
 <g clip-path="url(#body)">
- <rect x="0" y="0" width="64" height="540" filter="url(#tarnish)" opacity=".5"/>
+ <rect x="0" y="0" width="64" height="540" filter="url(#tarnish)" opacity=".42"/>
  <rect x="0" y="0" width="64" height="540" filter="url(#spots)" opacity=".2"/>
  <rect x="0" y="0" width="64" height="540" filter="url(#grain)" opacity=".25"/>
- <path d="M21.6 6 V296 M42.2 6 V296 M23 314 V418 M41 314 V418" stroke="#ddc88f" stroke-width="1" opacity=".3"/>
+ <path d="M21.6 6 V296 M42.2 6 V296 M23 314 V418 M41 314 V418" stroke="#e6d197" stroke-width="1" opacity=".42"/>
  <path d="M12.8 6 V296 M51.2 6 V296 M14.4 314 V418 M49.6 314 V418" stroke="#231a06" stroke-width="1" opacity=".45"/>
  <g stroke="#e4d4a2" stroke-width=".55" opacity=".45" stroke-linecap="round">
   <path d="M26 60 l10 -2 M30 104 l-8 4 M24 168 l14 1 M34 236 l-10 3 M27 278 l8 -2 M25 340 l12 2 M33 384 l-9 3 M24 460 l9 -1 M30 500 l7 2"/></g>
