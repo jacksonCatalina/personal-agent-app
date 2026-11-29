@@ -14,7 +14,14 @@ const setFullHeight = () => {
   document.documentElement.classList.toggle('standalone', !!standalone);
   document.documentElement.style.setProperty('--fullh', (standalone ? Math.max(innerHeight, sh) : innerHeight) + 'px');
 };
-setFullHeight(); addEventListener('resize', setFullHeight);
+// how far the full-height layers run past the real bottom of the screen (home-screen app only)
+const setOver = () => {
+  if (!document.documentElement.classList.contains('standalone')) return;
+  const portrait = innerHeight >= innerWidth, real = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const h = document.getElementById('front').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--over', Math.max(0, Math.round(h - real)) + 'px');
+};
+setFullHeight(); setOver(); addEventListener('resize', () => { setFullHeight(); setOver(); });
 $('jh').setAttribute('d', JH_PATH);
 
 // the page's heading and the tip fade out as the page turns

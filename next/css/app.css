@@ -18,7 +18,10 @@ html,body{min-height:var(--fullh,100%)}
    bar's height back. Whichever is taller wins, so this never comes up short if --fullh is already right. */
 .standalone .cover,.standalone .paper,.standalone .layer{height:max(var(--fullh,100lvh),calc(100lvh + env(safe-area-inset-top,0px)))}
 /* ...and keep the cover's "Vol. 1 / 2026" line clear of the bottom edge and the home bar */
-.standalone .card{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 30px)}
+/* --over = how far the layers run past the real bottom of the screen (measured in main.js), so things pinned to the
+   bottom of the cover and the end of the page stay on screen */
+.standalone .card{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 22px + var(--over,0px))}
+.standalone .content{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px + var(--over,0px))}
 /* every moving or stacked part gets its own layer, so the menu underneath is never redrawn while dragging */
 .cover,.paper,.layer{transform:translateZ(0)}
 
