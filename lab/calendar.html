@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Calendar test · Field Notes</title>
+<link rel="stylesheet" href="../next/css/fonts.css">
+<link rel="stylesheet" href="../next/css/app.css">
+<style>
+/* TEST (2026-11-29): the Calendar page. Month view with every item highlighted in its category's color, category
+   filters written like the side menu, a week planner rundown, and a handwritten planner page for each day (calendar
+   items first, then to-dos). Pages turn over from the right edge in 4 drawings on the ~6-a-second beat.
+   Sample items only. */
+html,body{margin:0;height:100%;background:#ebdfbf;overflow:hidden}
+body{opacity:1!important}
+.sheet{position:fixed;inset:0;background:#ebdfbf url(../next/assets/paper.jpg) 0 0/100% 100% no-repeat;overflow-y:auto;overflow-x:hidden;
+ padding:calc(env(safe-area-inset-top,0px) + 18px) 12px 60px;box-sizing:border-box;color:var(--ink);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),url(../next/assets/paper.jpg);
+ background-size:var(--cell) var(--cell),var(--cell) var(--cell),100% 100%;background-position:10px 12px,10px 12px,0 0;background-attachment:local,local,local}
+.hand{font-family:var(--head);-webkit-text-stroke:.45px var(--ink)}
+.list{font-family:var(--list);-webkit-text-stroke:.3px var(--ink)}
+.ink{filter:url(#mix)}
+h1{margin:0 0 2px;text-align:center;font:400 34px var(--head);-webkit-text-stroke:.48px var(--ink)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 6px}
+.mhead .name{font:400 28px var(--head);-webkit-text-stroke:.45px var(--ink)}
+.pg{all:unset;cursor:pointer;font-family:var(--list);font-size:22px;padding:2px 8px;-webkit-tap-highlight-color:transparent}
+.pg.small{font-size:17px;color:#5a4a2a}
+/* category filters, written like the side menu; off = crossed out and faint */
+.cats{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 2px 8px}
+.cat{all:unset;cursor:pointer;font-family:var(--list);font-size:18px;padding:1px 4px;position:relative}
+.cat.off{opacity:.35;text-decoration:line-through;text-decoration-thickness:1.5px}
+/* highlighter swipes, one color per category */
+.hl{background-repeat:no-repeat;background-size:100% 70%;background-position:0 70%;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c-theo{background-image:linear-gradient(100deg,rgba(132,196,96,0),rgba(132,196,96,.55) 5%,rgba(132,196,96,.5) 95%,rgba(132,196,96,0))}
+.c-appt{background-image:linear-gradient(100deg,rgba(240,160,75,0),rgba(240,160,75,.55) 5%,rgba(240,160,75,.5) 95%,rgba(240,160,75,0))}
+.c-money{background-image:linear-gradient(100deg,rgba(120,170,215,0),rgba(120,170,215,.55) 5%,rgba(120,170,215,.5) 95%,rgba(120,170,215,0))}
+.c-family{background-image:linear-gradient(100deg,rgba(232,150,176,0),rgba(232,150,176,.55) 5%,rgba(232,150,176,.5) 95%,rgba(232,150,176,0))}
+.c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
+/* the month grid: a week column ("›" opens the week planner) + 7 days */
+.grid{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));border-top:1.6px solid rgba(29,24,18,.75)}
+.wd{font:400 14px var(--list);text-align:center;color:#6b5f4a;padding:2px 0;border-bottom:1.6px solid rgba(29,24,18,.75)}
+.wk{all:unset;cursor:pointer;font:400 18px var(--list);color:#8a2e1c;text-align:center;border-bottom:1px solid rgba(29,24,18,.35);padding-top:4px}
+.day{all:unset;cursor:pointer;min-height:78px;border-left:1px solid rgba(29,24,18,.35);border-bottom:1px solid rgba(29,24,18,.35);padding:2px 2px 3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent}
+.day:nth-child(8n){border-right:1px solid rgba(29,24,18,.35)}
+.day.other{opacity:.35}
+.day .n{font:400 16px var(--list);line-height:1}
+.day.today .n{color:#c9442d;-webkit-text-stroke:.6px #c9442d}
+.day.today .n::after{content:"";display:block;width:16px;height:2px;background:#c9442d;margin-top:1px;transform:rotate(-4deg)}
+.day .e{font:400 11.5px/1.15 var(--list);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.day .more{font:400 11px var(--list);color:#6b5f4a}
+.hint{margin:10px 4px 0;font:400 15px var(--list);color:#6b5f4a}
+
+/* the turned page (week rundown / day planner) */
+.turn{position:fixed;inset:0;z-index:10;visibility:hidden;transform-origin:100% 50%;box-shadow:-10px 0 18px -10px rgba(30,20,5,.55)}
+.turn.on{visibility:visible}
+.turn .sheet{position:absolute}
+.dtitle{margin:2px 0 10px;text-align:center;font:400 32px var(--head);-webkit-text-stroke:.48px var(--ink);clip-path:inset(0 100% 0 0)}
+.dtitle.w1{clip-path:inset(0 66% 0 0)} .dtitle.w2{clip-path:inset(0 33% 0 0)} .dtitle.w3{clip-path:inset(0 0 0 0)}
+.sec{font:400 23px var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin:14px 4px 4px}
+.it{display:flex;gap:10px;align-items:baseline;font:400 21px/1.3 var(--list);-webkit-text-stroke:.3px var(--ink);margin:4px 6px}
+.it .tm{min-width:72px;color:#5a4a2a;font-size:18px}
+.it .cb{width:14px;height:14px;border:1.6px solid var(--ink);border-radius:2px 3px 2px 3px;transform:translateY(2px) rotate(-3deg);flex:0 0 auto}
+.it .tag{font-size:15px;color:#6b5f4a}
+.empty{font:400 18px var(--list);color:#8b7d5e;margin:4px 8px}
+.items-in{opacity:0} .items-in.s1{opacity:.5} .items-in.s2{opacity:1}
+.u1{text-decoration:underline;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
+.u2{text-decoration:underline double;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
+.b{-webkit-text-stroke:1.1px var(--ink)}
+.tfoot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;justify-content:space-between;padding:0 14px}
+/* week rundown: one strip per day */
+.strip{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:6px;border-bottom:1px dashed rgba(29,24,18,.45);padding:6px 4px;box-sizing:border-box;width:100%}
+.strip .dn{font:400 22px/1 var(--head);-webkit-text-stroke:.4px var(--ink)}
+.strip .dn small{display:block;font:400 15px var(--list);color:#6b5f4a;margin-top:3px}
+.strip .es{display:flex;flex-direction:column;gap:2px;font:400 16px/1.2 var(--list)}
+.strip.today .dn{color:#c9442d;-webkit-text-stroke:.5px #c9442d}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<div class="sheet" id="month"></div>
+<div class="turn" id="turn"><div class="sheet" id="turnPage"></div></div>
+<script>
+// ---- sample items (made up) ----
+const CATS = [['theo', 'Theocratic'], ['appt', 'Appointments'], ['money', 'Bills & money'], ['family', 'Family & friends'], ['other', 'Everything else']];
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const asDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const T = n => iso(addDays(today, n));
+// kind: cal (has a time or is on a day) | todo (do = do it on, due = due by)
+const ITEMS = [
+  { kind: 'cal', on: T(1), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(6), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
+  { kind: 'cal', on: T(8), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(13), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
+  { kind: 'cal', on: T(4), time: '2:00 pm', what: 'Dentist cleaning', cat: 'appt' },
+  { kind: 'cal', on: T(6), time: '9:00 am', what: 'Cart witnessing', cat: 'theo' },
+  { kind: 'cal', on: T(2), time: '6:00 pm', what: 'Dinner with Mom & Dad', cat: 'family' },
+  { kind: 'cal', on: T(9), time: '8:00 am', what: 'Oil change', cat: 'other' },
+  { kind: 'cal', on: T(12), time: '5:30 pm', what: 'Game night at the Smiths', cat: 'family' },
+  { kind: 'cal', on: T(2), what: 'Rent due', cat: 'money' },
+  { kind: 'todo', do: T(0), what: 'Family worship', cat: 'theo', imp: 1 },
+  { kind: 'todo', do: T(1), due: T(3), what: 'Prepare Bible reading', cat: 'theo', imp: 1, bold: true },
+  { kind: 'todo', due: T(16), what: 'Renew car registration', cat: 'money', imp: 2 },
+  { kind: 'todo', do: T(0), what: 'Buy printer paper', cat: 'other', imp: 0 },
+  { kind: 'todo', do: T(3), what: 'Call about the gutters', cat: 'other', imp: 0 },
+  { kind: 'todo', due: T(5), what: 'Pay boat loan', cat: 'money', imp: 1 },
+  { kind: 'todo', do: T(-1), what: 'Clean out the truck', cat: 'other', imp: 0 },
+  // earlier in the month, so the whole page has something on it
+  { kind: 'cal', on: T(-27), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-22), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-20), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-15), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-13), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-8), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-6), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
+  { kind: 'cal', on: T(-28), what: 'Rent due', cat: 'money' },
+  { kind: 'cal', on: T(-24), time: '3:30 pm', what: 'Eye doctor', cat: 'appt' },
+  { kind: 'cal', on: T(-18), time: '6:00 pm', what: 'Cousins over', cat: 'family' },
+  { kind: 'cal', on: T(-3), time: '1:00 pm', what: 'Thanksgiving dinner', cat: 'family' },
+  { kind: 'cal', on: T(-11), time: '9:00 am', what: 'LDC build day', cat: 'theo' },
+  { kind: 'todo', do: T(-17), what: 'Winterize the boat', cat: 'other', imp: 1 },
+  { kind: 'todo', due: T(-10), what: 'Pay phone bill', cat: 'money', imp: 0 },
+  { kind: 'todo', do: T(-9), what: 'Rake the yard', cat: 'other', imp: 0 },
+  { kind: 'todo', do: T(-5), what: 'Return library books', cat: 'other', imp: 0 },
+  { kind: 'todo', do: T(10), what: 'Birthday card for Grandma', cat: 'family', imp: 1 },
+];
+let shown = new Set(CATS.map(c => c[0])), month = new Date(today.getFullYear(), today.getMonth(), 1);
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const md = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// everything on a day: calendar items (by time) first, then to-dos (to do that day, then due that day)
+const mins = t => { if (!t) return -1; const [, h, m, ap] = /(\d+):(\d+) (am|pm)/.exec(t); return (+h % 12 + (ap === 'pm' ? 12 : 0)) * 60 + +m; };
+function onDay(s) { const vis = ITEMS.filter(i => shown.has(i.cat));
+  return { cal: vis.filter(i => i.kind === 'cal' && i.on === s).sort((a, b) => mins(a.time) - mins(b.time)),
+    todo: vis.filter(i => i.kind === 'todo' && i.do === s), due: vis.filter(i => i.kind === 'todo' && i.due === s && i.do !== s) }; }
+const marks = i => [i.kind === 'todo' ? ['', 'u1', 'u2'][i.imp || 0] : '', i.bold ? 'b' : ''].join(' ');
+
+// ---- the month page ----
+function drawMonth() { const y = month.getFullYear(), m = month.getMonth(), start = addDays(month, -month.getDay());
+  let cells = '';
+  for (let w = 0; w < 6; w++) { const ws = addDays(start, w * 7); if (w > 3 && ws.getMonth() !== m) break;
+    cells += `<button class="wk" data-week="${iso(ws)}" aria-label="Week of ${md(ws)}">&rsaquo;</button>`;
+    for (let k = 0; k < 7; k++) { const d = addDays(ws, k), s = iso(d), o = onDay(s), all = [...o.cal, ...o.todo, ...o.due];
+      cells += `<button class="day${d.getMonth() !== m ? ' other' : ''}${s === iso(today) ? ' today' : ''}" data-day="${s}"><span class="n">${d.getDate()}</span>` +
+        all.slice(0, 2).map(i => `<span class="e"><span class="hl c-${i.cat}">${i.what}</span></span>`).join('') +
+        (all.length > 2 ? `<span class="more">+${all.length - 2}</span>` : '') + `</button>`; } }
+  document.getElementById('month').innerHTML = `<h1 class="ink">Calendar</h1>
+    <div class="mhead"><button class="pg" data-mon="-1">&lsaquo;</button><span class="name ink">${MONTHS[m]} ${y}</span><button class="pg" data-mon="1">&rsaquo;</button></div>
+    <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>
+    <div class="grid"><span class="wd"></span>${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('')}${cells}</div>
+    <p class="hint">Tap a day for its planner page, or › for the week. Tap a category to hide or show it.</p>`; }
+
+// ---- page turns: the new page comes over from the right edge in 4 drawings (back: the reverse) ----
+const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
+const turn = document.getElementById('turn'), tp = document.getElementById('turnPage');
+const FRAMES = [[.1, -9, .55], [.42, -6, .4], [.8, -2.5, .25], [1, 0, .12]];
+let busy = false, view = null;   // view: {type:'day'|'week', date}
+async function turnIn(html, fromLeft = false) { busy = true; tp.innerHTML = html; tp.scrollTop = 0; turn.classList.add('on'); turn.style.transformOrigin = fromLeft ? '0 50%' : '100% 50%';
+  for (const [sx, sk, sh] of FRAMES) { turn.style.transform = `scaleX(${sx}) skewY(${fromLeft ? -sk : sk}deg)`; turn.style.boxShadow = `${fromLeft ? 10 : -10}px 0 18px -10px rgba(30,20,5,${sh + .3})`; await sleep(TICK); }
+  busy = false; }
+async function turnOut() { busy = true; for (const [sx, sk, sh] of [...FRAMES].reverse()) { turn.style.transform = `scaleX(${sx}) skewY(${sk}deg)`; await sleep(TICK); }
+  turn.classList.remove('on'); view = null; busy = false; drawMonth(); }
+// as the day page lands: the date is written across in 3 strokes, then the items come in (2 drawings)
+async function writeIn() { const t = tp.querySelector('.dtitle'), it = tp.querySelector('.items-in');
+  for (const c of ['w1', 'w2', 'w3']) { t.classList.add(c); await sleep(TICK); } it.classList.add('s1'); await sleep(TICK); it.classList.add('s2'); }
+
+// ---- the day planner page ----
+function dayHTML(s) { const d = asDate(s), o = onDay(s);
+  const row = (i, tm) => `<div class="it">${tm}<span><span class="hl c-${i.cat}"><span class="${marks(i)}">${i.what}</span></span></span></div>`;
+  return `<div class="dtitle ink">${DAYS[d.getDay()]} ${md(d)}-${String(d.getFullYear()).slice(2)}</div><div class="items-in">
+    <div class="sec ink">Scheduled</div>${o.cal.length ? o.cal.map(i => row(i, `<span class="tm">${i.time || 'all day'}</span>`)).join('') : '<div class="empty">nothing scheduled</div>'}
+    <div class="sec ink">To-dos</div>${o.todo.length ? o.todo.map(i => row(i, '<span class="cb"></span>')).join('') : '<div class="empty">nothing to do</div>'}
+    ${o.due.length ? `<div class="sec ink">Due today</div>${o.due.map(i => row(i, '<span class="cb"></span>')).join('')}` : ''}</div>
+    <div class="tfoot"><button class="pg" data-go="-1">&lsaquo; ${DAYS[addDays(d, -1).getDay()].slice(0, 3)}</button><button class="pg small" data-back>back to the month</button><button class="pg" data-go="1">${DAYS[addDays(d, 1).getDay()].slice(0, 3)} &rsaquo;</button></div>`; }
+async function openDay(s, fromLeft) { view = { type: 'day', date: s }; await turnIn(dayHTML(s), fromLeft); await writeIn(); }
+
+// ---- the week planner rundown ----
+function weekHTML(s) { const ws = asDate(s);
+  return `<div class="dtitle ink w3">Week of ${md(ws)}</div>` + Array.from({ length: 7 }, (_, k) => { const d = addDays(ws, k), ds = iso(d), o = onDay(ds);
+    const es = [...o.cal.map(i => `<span><span class="hl c-${i.cat}">${i.time ? i.time + ' ' : ''}${i.what}</span></span>`),
+      ...[...o.todo, ...o.due].map(i => `<span>&#9633; <span class="hl c-${i.cat}"><span class="${marks(i)}">${i.what}</span></span>${o.due.includes(i) ? ' <small>(due)</small>' : ''}</span>`)];
+    return `<button class="strip${ds === iso(today) ? ' today' : ''}" data-day="${ds}"><span class="dn ink">${DAYS[d.getDay()].slice(0, 3)}<small>${md(d)}</small></span><span class="es">${es.join('') || '<span class="empty">&mdash;</span>'}</span></button>`; }).join('') +
+    `<div class="tfoot"><button class="pg" data-wgo="-1">&lsaquo; last week</button><button class="pg small" data-back>back to the month</button><button class="pg" data-wgo="1">next week &rsaquo;</button></div>`; }
+async function openWeek(s, fromLeft) { view = { type: 'week', date: s }; await turnIn(weekHTML(s), fromLeft); }
+
+// ---- taps and swipes ----
+document.getElementById('month').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.mon) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.mon, 1); drawMonth(); }
+  else if (b.dataset.cat) { const k = b.dataset.cat; shown.has(k) ? shown.delete(k) : shown.add(k); drawMonth(); }
+  else if (b.dataset.week) openWeek(b.dataset.week);
+  else if (b.dataset.day) openDay(b.dataset.day); });
+tp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
+  if ('back' in b.dataset) turnOut();
+  else if (b.dataset.go) openDay(iso(addDays(asDate(view.date), +b.dataset.go)), +b.dataset.go < 0);
+  else if (b.dataset.wgo) openWeek(iso(addDays(asDate(view.date), 7 * b.dataset.wgo)), +b.dataset.wgo < 0);
+  else if (b.dataset.day) openDay(b.dataset.day); });
+let sx0 = null; tp.addEventListener('touchstart', e => sx0 = e.touches[0].clientX, { passive: true });
+tp.addEventListener('touchend', e => { if (sx0 === null || busy || !view) return; const dx = e.changedTouches[0].clientX - sx0; sx0 = null; if (Math.abs(dx) < 60) return;
+  const dir = dx < 0 ? 1 : -1; if (view.type === 'day') openDay(iso(addDays(asDate(view.date), dir)), dir < 0); else openWeek(iso(addDays(asDate(view.date), 7 * dir)), dir < 0); });
+drawMonth();
+</script>
+</body>
+</html>
