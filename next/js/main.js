@@ -24,10 +24,9 @@ const setOver = () => {
 setFullHeight(); setOver(); addEventListener('resize', () => { setFullHeight(); setOver(); });
 $('jh').setAttribute('d', JH_PATH);
 
-// the page's heading and the tip fade out as the page turns
+// the page's heading fades out as the page turns
 const flip = initFlip({ onChange: open => {
   document.body.classList.toggle('open', open > .02);   // while the page is turned, it doesn't scroll and the grab area steps aside
-  $('tip').style.opacity = open > .02 ? 0 : 1;
   $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
 } });
 

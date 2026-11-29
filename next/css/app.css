@@ -94,4 +94,3 @@ body.open .grab{display:none}
 .choices button[aria-checked="true"]{background:rgba(29,24,18,.88);color:#f1ead2}
 .choices button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
 .setting-note{font-family:var(--list);font-size:16px;color:#6b5f4a;margin:12px 0 0;-webkit-text-stroke:.3px currentColor}
-.tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-family:var(--list);font-size:17px;color:#7a6d55;pointer-events:none;will-change:opacity}
