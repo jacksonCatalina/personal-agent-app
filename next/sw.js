@@ -2,7 +2,7 @@
 // - The app's code (html, css, js): fetched fresh each time so updates show right away; falls back to the saved copy
 //   if the network is slow (over 2.5 s) or offline.
 // - Images and fonts: served straight from the saved copy (they rarely change; bump VERSION when they do).
-const VERSION = 'fn-4';
+const VERSION = 'fn-5';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/main.js', 'js/flip.js', 'js/menu.js', 'js/jh.js',
   'assets/paper.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
 
@@ -22,7 +22,9 @@ self.addEventListener('fetch', e => {
   const isCode = isOurs && (req.mode === 'navigate' || /\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/'));
   e.respondWith(caches.open(VERSION).then(async cache => {
     const saved = () => cache.match(req, { ignoreSearch: isOurs });
-    const fetchAndSave = () => fetch(req).then(res => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; });
+    // code is always re-checked with the server (GitHub otherwise lets browsers reuse a copy for 10 minutes)
+    const fetchAndSave = () => (isCode ? fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
+      .then(res => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; });
     if (isCode) {                                     // fresh first, saved copy if slow or offline
       const timeout = new Promise(r => setTimeout(r, 2500));
       const net = fetchAndSave().catch(() => null);
