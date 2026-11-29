@@ -22,10 +22,11 @@ body{opacity:1!important}
 .stack[hidden]{display:none}
 .sorted{filter:url(#listpen);font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
 
-/* the pen lying in the inbox box: tap it to write a new item */
-.newpen{all:unset;cursor:pointer;position:absolute;left:-6px;bottom:6px;z-index:2;transform:rotate(-28deg);transform-origin:20% 50%;-webkit-tap-highlight-color:transparent}
-.newpen svg{display:block}
-.newpen.up{transform:rotate(-36deg) translate(4px,-10px)}   /* picked up (one drawing on the beat) */
+/* the pen clipped onto the top edge of the cover: tap it to write a new item */
+.newpen{all:unset;cursor:pointer;position:absolute;right:16px;top:-10px;width:48px;height:262px;z-index:5;-webkit-tap-highlight-color:transparent}
+/* drawn lying down with the nib on the left: stood up so the nib points down and the clip end is at the top */
+.newpen svg{display:block;position:absolute;left:0;top:0;transform-origin:0 0;transform:translate(0,262px) rotate(-90deg)}
+.newpen.up{transform:translate(-6px,14px) rotate(-6deg)}   /* unclipped and picked up (one drawing on the beat) */
 /* writing on a blank note: handwriting on faint ruled lines */
 .write{all:unset;display:block;width:100%;box-sizing:border-box;min-height:2.4em;font-family:var(--list);font-size:27px;line-height:1.18;color:var(--ink);-webkit-text-stroke:.35px var(--ink);
  background:repeating-linear-gradient(transparent 0 calc(1.18em - 1.5px),rgba(90,110,150,.28) calc(1.18em - 1.5px) 1.18em);margin:0 0 10px;white-space:pre-wrap}
@@ -86,7 +87,8 @@ body{opacity:1!important}
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
   <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
-  <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><svg viewBox="0 0 164 30" width="150" height="28" aria-hidden="true">
+  <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
+  <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><svg viewBox="0 0 164 30" width="262" height="48" aria-hidden="true">
    <path d="M7 18.2 L25 14 L25.6 24.4Z M47 13 C80 12.4 118 12.6 150 13.6 C156 14 158 17 157.6 19.6 C157 22.4 154 24 150 24 C118 24.6 80 24.6 47 24.2Z" fill="rgba(40,25,10,.22)" transform="translate(2.5 3)"/>
    <path d="M4.4 15.2 L23.8 10 L24.2 20.6Z" fill="#cbbd98"/><path d="M4.4 15.2 L10 13.7 L10.2 16.9Z" fill="#1d1812"/>
    <path d="M23.8 9.6 C30 9.2 38 9.2 45.6 9.6 L45.8 21 C38 21.4 30 21.4 24.2 21Z" fill="#2a2622"/>
@@ -97,7 +99,6 @@ body{opacity:1!important}
     <path d="M4.4 15.2 L23.8 10 M4.6 15.4 L24.2 20.6 M23.8 9.6 C30 9.1 38 9.3 45.6 9.6 M24.2 21 C30 21.5 38 21.3 45.8 21 M45.6 9 C78 8.1 116 8.5 148 9.6 C154.4 10.1 157.5 13 157.2 15.8 C156.9 18.7 154 21.4 148 21.6 C116 22.5 78 22.3 45.8 21.6 M45.6 9 L45.8 21.6 M118 8.8 L118.2 22 M124.6 8.9 L124.8 21.9"/>
     <path d="M98 7.2 C112 5.3 132 5.1 146 6.4 C148.2 6.9 148.3 8.5 146.6 8.9 C132 8 114 8.5 100 9.4" stroke-width="1.2"/>
     <path d="M50 12.6 C80 12 110 12.2 140 12.8" stroke="#8fa0c2" stroke-width="1.4" opacity=".7"/></g></svg></button>
-  <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
   <div class="foot"><span>Vol. 1</span><span>2026</span></div>
  </div>
  <div class="spine"></div>
