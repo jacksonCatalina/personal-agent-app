@@ -79,6 +79,14 @@ body{opacity:1!important}
 .pen.day{padding:2px 0 0;font-size:18px;text-align:center}
 .pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
 .big{max-height:calc(100dvh - 24px);overflow:auto}
+/* the notify-before bell beside the date line: faint when off; it rings (two wiggles on the beat) when tapped */
+.big .guess{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bell{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;opacity:.38;padding:2px 2px 0}
+.bell.on{opacity:1}
+.bell span{font-family:var(--list);font-size:16px;color:#5a4a2a}
+.bell svg{transform-origin:50% 12%}
+.bell.ring svg{animation:ring2 334ms steps(2,end) both}
+@keyframes ring2{0%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}100%{transform:rotate(0)}}
 /* the marks: green highlighter, red pen underline (one or two wobbly lines), bold = pressed harder */
 .hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
 .u1,.u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
@@ -187,12 +195,19 @@ function timeRow(it, pen) { const t = parseT(it.time), opening = justPicked === 
     <div class="trow">${[0, 15, 30, 45].map(m => pen(t && t.m === m, ':' + String(m).padStart(2, '0'), `data-time="m:${m}"`)).join('')}</div>
     <div class="trow">${['am', 'pm'].map(a => pen(t?.ap === a, a, `data-time="ap:${a}"`)).join('')}${pen(false, 'Done', 'data-time="done"')}</div></div>`;
   return html; }
+// notify before: a little bell beside the date line; each tap moves to the next choice. With a time: at the time,
+// 15 min, 1 hr or 1 day before; without one: that morning or the day before. Faint when off.
+const BELL = '<svg viewBox="0 0 20 22" width="19" height="21" aria-hidden="true"><path d="M10 2.4c.9 0 1.4.6 1.4 1.3C14.4 4.6 15.8 7.4 15.6 10.6c-.1 2.4.6 4 2 5.2.4.4.2 1-.3 1H2.8c-.6 0-.8-.6-.4-1 1.4-1.2 2.1-2.8 2-5.2C4.2 7.4 5.6 4.6 8.6 3.7c0-.7.5-1.3 1.4-1.3z" fill="none" stroke="#1d1812" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.8 18.6c.4 1.3 1.2 1.9 2.2 1.9s1.8-.6 2.2-1.9" fill="none" stroke="#1d1812" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const NOTIFY = { timed: [null, 'at the time', '15 min before', '1 hr before', '1 day before'], untimed: [null, 'that morning', '1 day before'] };
+const hasDate = it => it.kind === 'schedule' ? !!it.on : !!(it.do || it.due);
+const notifyList = it => NOTIFY[it.kind === 'schedule' && it.time ? 'timed' : 'untimed'];
+const bell = it => hasDate(it) ? `<button type="button" class="bell${it.notify ? ' on' : ''}${justPicked === 'data-bell' ? ' ring' : ''}" data-bell aria-label="Notify before">${BELL}${it.notify ? `<span>${it.notify}</span>` : ''}</button>` : '';
 function drawBig() { const it = cur;
   big.style.background = it.color;
   const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
   big.innerHTML = `<div class="from">${it.from}</div>
-    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess">${when(it)}</div>
+    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess"><span>${when(it)}</span>${bell(it)}</div>
     <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
     ${it.kind === 'schedule' ? dateRow(it, 'on', 'When?', false, pen) + timeRow(it, pen) : dateRow(it, 'do', 'Do it on...', false, pen) + dateRow(it, 'due', 'Due by...', true, pen)}
@@ -232,10 +247,11 @@ big.addEventListener('click', async e => { const b = e.target.closest('button');
   // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
   if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
     if (row) { moving = true; row.classList.remove('in'); void row.offsetWidth; row.classList.add('out'); await sleep(501); moving = false; } }
+  if ('bell' in b.dataset) { const L = notifyList(it); it.notify = L[(L.indexOf(it.notify ?? null) + 1) % L.length]; return drawBig(); }
   if (b.dataset.time) { const [part, v] = b.dataset.time.split(':');
     if (part === 'pick') { if (it.pick === 'time') { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = 'time'; } return drawBig(); }
     if (part === 'none' || part === 'done') { if (it.pick) await foldMonth(); it.pick = null; if (part === 'none') it.time = null; justPicked = ''; return drawBig(); }
-    const t = parseT(it.time) || { h: 9, m: 0, ap: 'am' }; t[part] = part === 'ap' ? v : +v; it.time = showT(t); return drawBig(); }
+    const t = parseT(it.time) || { h: 9, m: 0, ap: 'am' }; t[part] = part === 'ap' ? v : +v; it.time = showT(t); if (!notifyList(it).includes(it.notify)) it.notify = null; return drawBig(); }
   if (b.dataset.when) { const [key, v] = b.dataset.when.split(':');
     if (v === 'pick') { if (it.pick === key) { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = key; it.month = null; } return drawBig(); }
     if (it.pick) { await foldMonth(); it.pick = null; }
