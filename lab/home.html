@@ -123,7 +123,7 @@ const scribbleSVG = txt => { let s = [...txt].reduce((a, c) => a * 31 + c.charCo
     const y1 = Math.max(2, Math.min(18, (y < 10 ? 10 + r() * 7 : 3 + r() * 7))), bow = (r() - .5) * 7;
     d += ` Q${((x + x1) / 2 + (r() - .5) * W * .2).toFixed(1)} ${((y + y1) / 2 + bow).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
     x = x1; y = y1;
-    if (i < n - 1) { const fx = x + (right ? -2 - r() * 3 : 2 + r() * 3), fy = y + (y < 10 ? 2 + r() * 4 : -2 - r() * 4); d += ` L${fx.toFixed(1)} ${fy.toFixed(1)}`; x = fx; y = fy; } }
+    if (i < n - 1) { const fx = x + (right ? -2 - r() * 3 : 2 + r() * 3), fy = y + (y < 10 ? 2 + r() * 4 : -2 - r() * 4); d += ` Q${(x + (right ? 3 : -3)).toFixed(1)} ${((y + fy) / 2).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`; x = fx; y = fy; } }   // a slightly rounded turn
   return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true" style="overflow:visible"><path d="${d}" fill="none" stroke="#1d1812" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const word = (txt, cat) => `<span class="w"><span class="tx${cat ? ` hl c-${cat}` : ''}">${txt}</span><span class="strike">${scribbleSVG(txt)}</span></span>`;
 
