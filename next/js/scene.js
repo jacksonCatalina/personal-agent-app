@@ -57,7 +57,7 @@ const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none
 
 let live = null;   // the scene currently on screen
 
-// fish: how many fish to start a fresh day with (Home passes the to-dos still to do)
+// fish: how many fish the pond opens with (Home passes the to-dos still to do)
 export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS }) {
   live?.destroy();
   if (!document.getElementById('sc-style')) { const s = document.createElement('style'); s.id = 'sc-style'; s.textContent = STYLE; document.head.appendChild(s); }
@@ -183,6 +183,10 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   } else if (day.season !== season) {   // season changed in Settings: same fish, new spots (winter water starts lower, under the ice)
     for (const f0 of day.fish || []) { const f = { ...f0 }; Object.assign(f, spotFor(f)); fish.push(f); }
   } else { fish = (day.fish || []).map(f => ({ ...f, ...spotSize(f) })); }
+  // the pond always opens with one fish per to-do still to do: extra fish leave, missing ones are already swimming
+  // (the ones that stay keep their spots, so the pond doesn't reshuffle every time)
+  if (fish.length > startFish) fish.length = Math.max(0, startFish);
+  while (fish.length < startFish) { const f = todo(); Object.assign(f, spotFor(f)); fish.push(f); }
   day.season = season; save();
   function spotSize(f) { const w = widthOf(f); return { w, h: w * (ASPECT[`${f.kind}-${f.size}`] || .45) }; }
   for (const f of fish) await addEl(f);
