@@ -270,7 +270,8 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
     const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-dir)}` + (hooked ? '' : ` ${prong(dir)}`);
     // the middle prong, coming toward us: a short curl over the top
     const mid = `M${tq(0, .4)} C${tq(dir * .3, -1.9)} ${tq(dir * 1, -1.6)} ${tq(dir * .9, -.6)}`;
-    if (hooked) back += `<path d="${prong(dir)}" ${ink(.65 * size)}/><path d="${prong(dir)}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point`n    return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
+    if (hooked) back += `<path d="${prong(dir)}" ${ink(.65 * size)}/><path d="${prong(dir)}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point
+    return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
   const ring = (x, y, r = .55) => `<circle ${C(x, y)} r="${f1(r * k)}" ${ink(.45)}/><circle ${C(x, y)} r="${f1(r * k)}" ${wire(.25)}/>`;
   let g = '', back = '';   // back: the part of the hook that's in the jaw, drawn behind the fish so only its start shows
   if (kind === 'bucktail') {
