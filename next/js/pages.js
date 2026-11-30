@@ -15,6 +15,8 @@ export const PAGES = {
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
   money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
+  // Habits: a month grid of habits; the habit to-dos on Home mark it (to be built)
+  habits: { title: 'Habits', render: el => { el.innerHTML = ''; } },
   // Settings for the scene on Home: season, a fisherman for each season, and time of day
   settings: { title: 'Settings', render: el => {
     const S = getSettings();

@@ -5,10 +5,12 @@ const ICONS = {
   sched: '<path d="M3 5.4C8 4.8 14 5 19 5.3C19.4 10 19.3 15 18.8 19C13.5 19.5 8 19.4 3.2 19C2.8 14.5 2.8 9.8 3 5.4Z"/><path d="M3.2 9.4H18.9M7.4 2.4V7M14.8 2.4V7M7 13.2h2M12 13.2h2M7 16.4h2"/>',
   theo: '<path d="M4 4.6C7 4 9.5 4.8 11 6.4C12.5 4.8 15 4 18 4.6V17.8C15 17.2 12.5 18 11 19.4C9.5 18 7 17.2 4 17.8Z"/><path d="M11 6.4V19.4"/>',
   settings: '<circle cx="11" cy="11" r="3.2"/><path d="M11 2.6v2.6M11 16.8v2.6M2.6 11h2.6M16.8 11h2.6M5 5l1.9 1.9M15.1 15.1L17 17M5 17l1.9-1.9M15.1 6.9L17 5"/><circle cx="11" cy="11" r="6.4"/>',
+  // Habits: a little tracker grid with a couple of days X'd out
+  habits: '<path d="M2.8 4.4C8.5 3.9 14 4 19.3 4.3C19.6 8.8 19.6 13.6 19.2 17.8C13.6 18.3 8 18.2 3 17.8C2.6 13.4 2.6 8.8 2.8 4.4Z"/><path d="M2.9 11.1H19.4M8.3 4.2V18M13.8 4.2V18"/><path d="M4.4 5.9L6.7 9.4M6.7 5.9L4.4 9.4M9.9 5.9L12.2 9.4M12.2 5.9L9.9 9.4"/>',
   money: '<path d="M2.8 6.6C8.5 6 14 6.2 19.4 6.5C19.7 9.6 19.6 13 19.2 16C13.6 16.5 8 16.4 3 16C2.6 13 2.6 9.8 2.8 6.6Z"/><circle cx="11" cy="11.3" r="2.6"/>'
 };
 // Settings isn't listed: it hides behind "Vol. 1" at the foot of the cover
-export const SECTIONS = [['today', 'Home', '#d9a63e'], ['sched', 'Calendar', '#3f6a86'], ['theo', 'Theocratic', '#4f7a45'], ['money', 'Finances', '#8a5a2a']];
+export const SECTIONS = [['today', 'Home', '#d9a63e'], ['sched', 'Calendar', '#3f6a86'], ['theo', 'Theocratic', '#4f7a45'], ['money', 'Finances', '#8a5a2a'], ['habits', 'Habits', '#8e4a63']];
 
 // draws the list into `el`; calls onPick(key) when a section is tapped
 export function initMenu(el, onPick, current = 'today') {
