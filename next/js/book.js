@@ -1,12 +1,11 @@
 // The front cover: when the app opens, it starts on the closed journal (rough, mottled brown leather like the app
-// icon, rough cream stitching all the way round, the JH in dark ink) and the
+// icon, rough cream stitching all the way round, no monogram) and the
 // cover swings open on its spine onto Home. It shows from the very first moment and stays shut until Home is ready
 // (picture and fisherman loaded), so nothing pops in late.
 // STYLE MOCKUP (2026-11-29): the leather is painted on a canvas at startup so the look can be tuned; once it's settled
 // it gets baked into an image like the paper.
 // The swing: 8 drawings at 8 a second, slow to lift, quicker through the middle, easing flat. As it lifts, light
 // spills onto the page and the cover's shadow sweeps across it. Only finished layers move (no redrawing).
-import { JH_PATH } from './jh.js';
 const TURN = 125, ANGLES = [5, 13, 26, 43, 60, 74, 84, 90];
 
 // ---- painting the leather ----
@@ -62,15 +61,9 @@ function paintCover(cv, W, H) {
   gr = g.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .5, W * .5, H * .5, Math.hypot(W, H) * .62);
   gr.addColorStop(0, 'rgba(14,7,3,0)'); gr.addColorStop(1, 'rgba(14,7,3,.45)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
 
-  // 5. the JH, in dark ink like the icon: the same strokes as Jackson's own writing, gone over a few times so the
-  //    edges are rough
-  const jh = new Path2D(JH_PATH), s = W * .64 / 410, jx = W / 2 - 745 * s, jy = H * .42 - 1006 * s;
-  g.save(); g.translate(jx, jy); g.scale(s, s); g.lineCap = g.lineJoin = 'round';
-  for (let i = 0; i < 6; i++) { g.save(); g.translate((r() - .5) * 5, (r() - .5) * 5); g.strokeStyle = `rgba(20,11,6,${i ? .3 : .85})`; g.lineWidth = 13 + r() * 6; g.stroke(jh); g.restore(); }
-  g.translate(3, -3); g.strokeStyle = 'rgba(20,11,6,.6)'; g.lineWidth = 11; g.stroke(jh);
-  g.restore();
+  // (no JH on the front: plain leather, like the real journal)
 
-  // 6. stitching like the icon: thick rough cream dashes running along a rounded line all the way round
+  // 5. stitching like the icon: thick rough cream dashes running along a rounded line all the way round
   const pts = [], x0 = m, x1 = W - m, y0 = m, y1 = H - m;
   const seg = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); for (let t = 0; t < L; t += 1) pts.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); };
   const arc = (cx, cy, a0) => { const n = Math.ceil(rad * Math.PI / 2); for (let i = 0; i < n; i++) { const a = a0 + Math.PI / 2 * i / n; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
