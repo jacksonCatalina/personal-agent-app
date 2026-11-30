@@ -625,12 +625,13 @@ const hisHead = (grin, q, hair = true) => { const w = v => f1(v * q);
     // a tall white pine, like the one behind them: a thin, slightly crooked trunk, and soft flat sprays of needles
     // held out in uneven tiers (longer on one side, gaps of sky between), each spray dark underneath and sunlit on top
     const pr = rng(7272); let pine = `<path d="M57 68 C57.6 52 57.2 34 58.2 18 C58.6 10 59 5 58.8 0 L59.8 0 C60 6 59.8 12 59.6 18 C59.4 34 60.2 52 60.8 68Z" fill="#3e3226" stroke="none"/>`;
-    for (const [y, side, len] of [[3, -1, 7], [8, 1, 12], [13.6, -1, 10], [19, 1, 16], [25.6, -1, 13], [31, 1, 19], [37.6, -1, 15], [43, 1, 14], [49, -1, 9]]) {
+    for (const [y, side, len] of [[2.4, 1, 5], [7, -1, 9], [11, 1, 14], [17.4, 1, 20], [21.6, -1, 7], [28, 1, 23], [33.4, -1, 12], [39, 1, 15], [45.6, -1, 16], [51, 1, 8]]) {
       const tip = 59 + side * len, bend = (pr() - .5) * 2;
       pine += `<path d="M59 ${f1(y + 1.2)} C${f1(59 + side * len * .4)} ${f1(y + .4 + bend)} ${f1(59 + side * len * .7)} ${f1(y + bend)} ${f1(tip)} ${f1(y - .6 + bend)}" stroke="#3e3226" stroke-width=".55"/>`;
       let dark = '', mid = '', light = ''; const n = 3 + Math.round(len / 4);
-      for (let i = 0; i <= n; i++) { const t = i / n, x = 59 + side * (len * t - len * .18), yy = y + bend * t + (pr() - .5) * .8, rx = 2.2 + pr() * 1.8 - t * .6, ry = 1 + pr() * .6;
+      for (let i = 0; i <= n; i++) { const t = i / n, x = 59 + side * (len * t - 1.2), yy = y + bend * t + (pr() - .5) * .8, rx = 1.6 + pr() * 1.8 - t * .5, ry = .8 + pr() * .6; if (pr() < .22) continue;
         dark += blob(pr, x, yy + .7, rx, ry) + ' '; mid += blob(pr, x + side * .3, yy, rx * .9, ry * .85) + ' '; if (pr() < .7) light += blob(pr, x + side * .5, yy - .5, rx * .5, ry * .45) + ' '; }
+      if (len > 10) { mid += blob(pr, tip, y + bend - 1.4, 1.6, 1) + ' '; light += blob(pr, tip + side * .3, y + bend - 2, .8, .5) + ' '; }
       pine += `<path d="${dark}" fill="#2c4428" stroke="none"/><path d="${mid}" fill="#40603a" stroke="none"/><path d="${light}" fill="#6e8e52" stroke="none" opacity=".85"/>`; }
     s += pine;
     s += `<path d="M86 68 C84 58 90 50 100 48 V68Z" fill="#5e7a46" stroke="none"/><path d="M0 4 C6 2 12 8 10 14 C4 16 0 12 0 4Z" fill="#4e6e3e" stroke="none" opacity=".8"/>`;
