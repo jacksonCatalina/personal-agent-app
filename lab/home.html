@@ -29,9 +29,10 @@ body{opacity:1!important}
 .c-family{background-image:linear-gradient(100deg,rgba(232,150,176,0),rgba(232,150,176,.55) 5%,rgba(232,150,176,.5) 95%,rgba(232,150,176,0))}
 .c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
 /* to-dos: a hand-drawn box; checking it draws the tick and the strike-through in 3 steps (no filters on the moving bits) */
-.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:28px;gap:14px;margin:0;padding:10px 6px 8px;border-bottom:1px dashed rgba(29,24,18,.4)}
-.home .todo .col{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;min-width:0}
-.home .todo .note{font-size:18px;margin-left:0;white-space:nowrap}
+/* the to-do rows run nearly edge to edge of the page (past its side margins), with the note pushed to the right end */
+.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:28px;gap:14px;margin:0 -12px;width:calc(100% + 24px);padding:12px 12px 10px;border-bottom:1px dashed rgba(29,24,18,.4)}
+.home .todo .col{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;min-width:0}
+.home .todo .note{font-size:18px;margin-left:auto;white-space:nowrap}
 .home .cb{position:relative;flex:0 0 auto;width:23px;height:23px;transform:translateY(3px)}
 .home .cb svg{position:absolute;left:-4px;top:-8px;width:35px;height:35px;overflow:visible}
 .home .tick{stroke-dasharray:40;stroke-dashoffset:40}
