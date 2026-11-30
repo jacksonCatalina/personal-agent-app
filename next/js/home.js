@@ -68,7 +68,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 // (main.js calls pageShown) he waits a moment, then casts
 let opened; const coverOpened = new Promise(r => { opened = r; });
 export const pageShown = () => opened();
-const CAST_WAIT = 9 * TICK;   // the moment he waits, ready to cast, after the page is in (about 1.5 s)
+const CAST_WAIT = 15 * TICK;   // the moment he waits, ready to cast, after the page is in (about 2.5 s)
 let firstRender = true;
 
 // draw Home into el. onCalendar: open the Calendar (from "Coming up").
