@@ -23,7 +23,7 @@ html,body{min-height:var(--fullh,100%)}
 .standalone .card{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 22px + var(--over,0px))}
 /* keep "Vol. 1" and "2026" clear of the screen's rounded bottom corners: a bit higher and in from the sides */
 .foot{padding:0 16px 14px 10px}
-.standalone .content{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px + var(--over,0px))}
+.standalone .leaf{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px + var(--over,0px))}
 /* every moving or stacked part gets its own layer, so the menu underneath is never redrawn while dragging */
 .cover,.paper,.layer{transform:translateZ(0)}
 
@@ -50,17 +50,19 @@ html,body{min-height:var(--fullh,100%)}
 
 /* ---- the page: a baked paper image; the grid lines and everything written on the page live in .content ---- */
 .paper{transform-origin:0 0;pointer-events:none;will-change:clip-path,transform;background:#ebdfbf url(../assets/paper.jpg) 0 0/100% 100% no-repeat}
-/* what's written on the page scrolls (the grid scrolls with it, like turning down a long page); it folds with the
-   page because it sits inside it. Its own layer, so scrolling and folding don't redraw each other. */
-.content{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
- touch-action:pan-y;pointer-events:auto;will-change:transform;box-sizing:border-box;
+/* what's written on the page scrolls; it folds with the page because it sits inside it. Its own layer, so scrolling
+   and folding don't redraw each other. No rubber-band bounce: the page stops at its top and bottom like paper. */
+.content{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;
+ touch-action:pan-y;pointer-events:auto;will-change:transform;box-sizing:border-box}
+/* the leaf: the paper, its grid and the writing are one piece that scrolls together (a plain block, not a "local"
+   background, which the iPhone draws a beat behind the writing). paper-scroll.jpg is the page's paper with a mirrored
+   copy under it, so it repeats down a long page without a seam. */
+.leaf{box-sizing:border-box;min-height:100%;
  padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 70px);
  background:
-  linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local,
-  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local,
-  url(../assets/paper-scroll.jpg) 0 0/100% auto repeat-y local}
-/* ^ the paper's texture scrolls with the writing too: paper-scroll.jpg is the page's paper with a mirrored copy under it,
-   so it repeats down a long page without a seam */
+  linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
+  url(../assets/paper-scroll.jpg) 0 0/100% auto repeat-y}
 .content::-webkit-scrollbar{display:none}
 body.open .content{pointer-events:none}
 /* the grab area (top-left corner and down the left edge): starting a drag here turns the page instead of scrolling it */
