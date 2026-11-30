@@ -108,12 +108,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
 const tickSVG = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3.4 6.2 C3 10.5 3.3 15 3.6 19.4 C8 19.8 12.6 19.6 17.3 19.9 C17.6 15.3 17.4 10.6 17.6 6 C13 5.6 8.1 6 3.4 6.2 Z" fill="none" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
   <path class="tick" d="M5.5 12.8 L9.6 17.4 L22.5 1.2" fill="none" stroke="#1d1812" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-// a scribble-out: the pen zigzags up and down across the words, then back again, a bit uneven every time
+// a scribble-out: the pen runs end to end in tangled loops (like scribbling out a word in a notebook), then loops back
+// the other way so the words are covered. Uneven loop sizes, a bit different for every item.
 const scribbleSVG = txt => { let s = [...txt].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0; const r = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
-  let d = 'M-1 ' + (10 + r() * 4).toFixed(1), up = true;
-  const pass = (x0, x1, dir) => { for (let x = x0; dir > 0 ? x < x1 : x > x1; x += dir * (3.4 + r() * 2.2)) { const y = up ? 2 + r() * 3 : 15 + r() * 3.5; d += ` Q${(x - dir * 1.6).toFixed(1)} ${(up ? y - 1.5 : y + 1.5).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; up = !up; } };
-  pass(0, 101, 1); pass(100, -1, -1);
-  return `<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1812" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+  const W = Math.max(40, txt.length * 11), pts = [];
+  const pass = (dir, ph, step) => { const turns = W / step; let rx = 6, ry = 7, cy = 10;
+    for (let a = 0; a <= turns * 2 * Math.PI; a += .35) { if (a % (2 * Math.PI) < .35) { rx = 5 + r() * 4; ry = 6 + r() * 3; cy = 9.5 + (r() - .5) * 3; }
+      const p = a / (2 * Math.PI) * step, x = dir > 0 ? p : W - p; pts.push([x + rx * Math.cos(a * dir + ph), cy + ry * Math.sin(a + ph)]); } };
+  pass(1, 0, 10 + r() * 2); pass(-1, 1.7, 14 + r() * 3);
+  const d = 'M' + pts.map(([x, y]) => `${Math.max(-2, Math.min(W + 2, x)).toFixed(1)} ${y.toFixed(1)}`).join(' L');
+  return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1812" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const word = (txt, cat) => `<span class="w"><span class="tx${cat ? ` hl c-${cat}` : ''}">${txt}</span><span class="strike">${scribbleSVG(txt)}</span></span>`;
 
 const el = document.getElementById('page');
