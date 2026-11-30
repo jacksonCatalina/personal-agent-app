@@ -67,89 +67,141 @@ const ACH = {
   trout:   { what: 'Date nights', num: '18', sub: 'and counting' },
 };
 
-// ---- the room: dark logs, lots of fieldstone, lit by the fire ----
-// Layout (200 x 230): side walls x 0-72 and 128-200, the stone chimney between them to the ceiling, a waist-high
-// stone wall along both sides, the floor from y 182.
-const STONE = ['#8e887d', '#7c776d', '#9b9589', '#857868', '#918a7d', '#736d63'];
-const stoneWall = (r, x0, x1, y0, y1, skip) => { let st = '';
-  for (let y = y0; y < y1; y += 7) for (let x = x0 - 4 + ((y / 7) % 2) * 5; x < x1; x += 10) { if (skip && skip(x + 4.5, y + 3.4)) continue;
-    st += `<path d="${blob(r, x + 4.5, y + 3.4, 5.2 + (r() - .5), 3.6 + (r() - .5) * .6)}" fill="${STONE[Math.floor(r() * STONE.length)]}" stroke-width=".55"/>`; }
+// ---- the room: a dark log cabin lit by the fire (loosely after a rustic cabin living room Jackson liked) ----
+// Layout (200 x 230): side walls x 0-70 and 130-200; a rough-cut stone chimney between them to the ceiling with a
+// stone arch over the fire, a raised stone hearth, a thick log mantel; heavy log beams and a twig chandelier above;
+// two red leather wingbacks facing the fire and a bear skin rug in front of the hearth.
+const TAN = ['#a88d62', '#9a7f55', '#b39a70', '#8c744d', '#a38660', '#94795a'], GREYS = ['#8e887d', '#7c776d', '#9b9589', '#857868', '#918a7d'];
+// rough-cut stone blocks laid in courses (rectangles with chipped edges), for the chimney
+const ashlar = (r, x0, x1, y0, y1, skip) => { let st = '';
+  for (let y = y0; y < y1; ) { const h = 8 + r() * 4; let x = x0 - r() * 8;
+    while (x < x1) { const w = 10 + r() * 9, cx = x + w / 2, cy = y + h / 2; if (!(skip && skip(cx, cy))) {
+        const j = () => (r() - .5) * 1.4, a = [x + .6 + j(), y + .6 + j()], b = [x + w - .6 + j(), y + .5 + j()], c = [x + w - .5 + j(), y + h - .6 + j()], d = [x + .5 + j(), y + h - .5 + j()];
+        st += `<path d="M${f1(a[0])} ${f1(a[1])} L${f1((a[0] + b[0]) / 2)} ${f1(a[1] - .4 + j() * .4)} L${f1(b[0])} ${f1(b[1])} L${f1(b[0] + .3)} ${f1((b[1] + c[1]) / 2)} L${f1(c[0])} ${f1(c[1])} L${f1((c[0] + d[0]) / 2)} ${f1(c[1] + .3)} L${f1(d[0])} ${f1(d[1])} L${f1(d[0] - .3)} ${f1((d[1] + a[1]) / 2)}Z" fill="${TAN[Math.floor(r() * TAN.length)]}" stroke-width=".55"/>`;
+        if (r() < .5) st += `<path d="M${f1(x + 2 + r() * (w - 6))} ${f1(y + 2 + r() * (h - 4))} l${f1(2 + r() * 3)} ${f1((r() - .5) * 2)}" stroke="#6e5a3a" stroke-width=".4"/>`; }   // a chip or crack
+      x += w; }
+    y += h; }
   return st; };
+// round fieldstones, for the waist-high side walls
+const fieldstone = (r, x0, x1, y0, y1) => { let st = '';
+  for (let y = y0; y < y1; y += 7) for (let x = x0 - 4 + ((y / 7) % 2) * 5; x < x1; x += 10)
+    st += `<path d="${blob(r, x + 4.5, y + 3.4, 5.2 + (r() - .5), 3.6 + (r() - .5) * .6)}" fill="${GREYS[Math.floor(r() * GREYS.length)]}" stroke-width=".55"/>`;
+  return st; };
+// a red leather wingback, facing in toward the fire; dir 1 = sits on the right facing left, -1 = mirrored on the left
+const wingback = (x, dir) => { const m = v => f1(x + v * dir);
+  const back = `M${m(4)} 212 C${m(2)} 196 ${m(2)} 176 ${m(8)} 164 C${m(14)} 156 ${m(30)} 154 ${m(40)} 160 C${m(46)} 166 ${m(47)} 186 ${m(46)} 212Z`;
+  const wing = `M${m(40)} 160 C${m(50)} 162 ${m(54)} 172 ${m(52)} 186 L${m(46)} 190 C${m(47)} 178 ${m(45)} 168 ${m(40)} 160Z`;
+  const arm = `M${m(-2)} 192 C${m(-4)} 184 ${m(6)} 181 ${m(12)} 184 L${m(14)} 212 L${m(0)} 212Z`;
+  const seat = `M${m(8)} 196 C${m(18)} 192 ${m(34)} 192 ${m(44)} 196 L${m(44)} 204 C${m(34)} 202 ${m(18)} 202 ${m(8)} 205Z`;
+  const arm2 = `M${m(40)} 190 C${m(42)} 184 ${m(52)} 184 ${m(54)} 190 L${m(52)} 212 L${m(42)} 212Z`;
+  let nails = ''; for (let k = 0; k < 9; k++) nails += `<circle cx="${m(1 + k * 1.4)}" cy="${f1(193 + k * 2.2)}" r=".45" fill="#d9b46a" stroke="none"/>`;
+  return `<path d="${back}" fill="#7d211a" stroke-width=".9"/><path d="${wing}" fill="#6a1b15" stroke-width=".8"/>
+   <path d="M${m(10)} 170 C${m(16)} 162 ${m(28)} 160 ${m(36)} 164" stroke="#c4574a" stroke-width="1.2" opacity=".7"/><path d="M${m(12)} 178 C${m(18)} 172 ${m(30)} 172 ${m(38)} 176" stroke="#4a0f0b" stroke-width=".5"/>
+   <path d="${seat}" fill="#8e2a20" stroke-width=".7"/><path d="${arm2}" fill="#6a1b15" stroke-width=".8"/><path d="${arm}" fill="#922c22" stroke-width=".9"/>
+   <path d="M${m(1)} 188 C${m(3)} 185 ${m(8)} 184 ${m(11)} 186" stroke="#e08a6e" stroke-width="1" opacity=".75"/>${nails}
+   <path d="M${m(2)} 212 l${f1(-1 * dir)} 6 M${m(44)} 212 l${f1(1 * dir)} 6" stroke-width="1.3"/>`; };
+// a bear skin rug, laid flat with its head toward us: dark fur, four legs spread out, claws, an open mouth
+const bearRug = (cx, cy) => { const r = rng(77);
+  const hide = `M${cx - 12} ${cy - 12} C${cx - 22} ${cy - 15} ${cx - 34} ${cy - 18} ${cx - 44} ${cy - 15} C${cx - 48} ${cy - 14} ${cx - 47} ${cy - 10} ${cx - 42} ${cy - 9} C${cx - 36} ${cy - 8} ${cx - 30} ${cy - 6} ${cx - 26} ${cy - 3}
+    C${cx - 30} ${cy + 1} ${cx - 40} ${cy + 3} ${cx - 46} ${cy + 7} C${cx - 49} ${cy + 10} ${cx - 45} ${cy + 13} ${cx - 40} ${cy + 11} C${cx - 32} ${cy + 8} ${cx - 22} ${cy + 6} ${cx - 14} ${cy + 6}
+    C${cx - 10} ${cy + 7} ${cx + 10} ${cy + 7} ${cx + 14} ${cy + 6} C${cx + 22} ${cy + 6} ${cx + 32} ${cy + 8} ${cx + 40} ${cy + 11} C${cx + 45} ${cy + 13} ${cx + 49} ${cy + 10} ${cx + 46} ${cy + 7}
+    C${cx + 40} ${cy + 3} ${cx + 30} ${cy + 1} ${cx + 26} ${cy - 3} C${cx + 30} ${cy - 6} ${cx + 36} ${cy - 8} ${cx + 42} ${cy - 9} C${cx + 47} ${cy - 10} ${cx + 48} ${cy - 14} ${cx + 44} ${cy - 15}
+    C${cx + 34} ${cy - 18} ${cx + 22} ${cy - 15} ${cx + 12} ${cy - 12} C${cx + 8} ${cy - 16} ${cx + 3} ${cy - 18} ${cx} ${cy - 19} C${cx - 3} ${cy - 18} ${cx - 8} ${cy - 16} ${cx - 12} ${cy - 12}Z`;
+  const head = `M${cx - 9} ${cy + 4} C${cx - 11} ${cy + 10} ${cx - 8} ${cy + 16} ${cx - 4} ${cy + 19} C${cx - 2} ${cy + 21} ${cx + 2} ${cy + 21} ${cx + 4} ${cy + 19} C${cx + 8} ${cy + 16} ${cx + 11} ${cy + 10} ${cx + 9} ${cy + 4} C${cx + 5} ${cy + 1} ${cx - 5} ${cy + 1} ${cx - 9} ${cy + 4}Z`;
+  const ears = `M${cx - 9} ${cy + 4} C${cx - 13} ${cy + 1} ${cx - 12} ${cy - 3} ${cx - 8} ${cy - 1}Z M${cx + 9} ${cy + 4} C${cx + 13} ${cy + 1} ${cx + 12} ${cy - 3} ${cx + 8} ${cy - 1}Z`;
+  let fur = ''; for (let i = 0; i < 90; i++) { const a = r() * Math.PI * 2, rx = r() * 40, ry = r() * 12, x = cx + Math.cos(a) * rx, y = cy - 4 + Math.sin(a) * ry; fur += `M${f1(x)} ${f1(y)} l${f1((r() - .5) * 2.4)} ${f1(.8 + r() * 1.4)} `; }
+  let claws = ''; [[-46, -14], [-46, 9], [46, -14], [46, 9]].forEach(([dx, dy]) => { for (let k = 0; k < 4; k++) claws += `M${f1(cx + dx + (dx < 0 ? -1 : 1) * .6)} ${f1(cy + dy - 1.6 + k * 1.2)} l${dx < 0 ? -1.6 : 1.6} .3 `; });
+  return `<path d="${hide}" fill="#2e1c10" stroke-width=".9"/><path d="${hide}" fill="none" stroke="#5a3a20" stroke-width=".5" transform="translate(${cx * .04} ${cy * .03}) scale(.96 .97)" opacity=".7"/>
+   <path d="${fur}" stroke="#5e3f24" stroke-width=".45"/><path d="${claws}" stroke="#e9dfc6" stroke-width=".6"/>
+   <path d="${ears}" fill="#2a190e" stroke-width=".7"/><path d="${head}" fill="#3a2414" stroke-width=".9"/>
+   <path d="M${cx - 3} ${cy + 13} C${cx - 3} ${cy + 18} ${cx + 3} ${cy + 18} ${cx + 3} ${cy + 13}Z" fill="#7a2a22" stroke-width=".5"/><path d="M${cx - 2.4} ${cy + 13.4} l.6 1.4 M${cx + 2.4} ${cy + 13.4} l-.6 1.4" stroke="#f4efe0" stroke-width=".5"/>
+   <path d="M${cx - 2} ${cy + 10} C${cx - 1} ${cy + 9} ${cx + 1} ${cy + 9} ${cx + 2} ${cy + 10} C${cx + 1} ${cy + 11.4} ${cx - 1} ${cy + 11.4} ${cx - 2} ${cy + 10}Z" fill="#120a06" stroke-width=".4"/>
+   <circle cx="${cx - 4.2}" cy="${cy + 6.6}" r=".9" fill="#120a06" stroke="none"/><circle cx="${cx + 4.2}" cy="${cy + 6.6}" r=".9" fill="#120a06" stroke="none"/>
+   <circle cx="${cx - 3.9}" cy="${cy + 6.3}" r=".25" fill="#ffd88a" stroke="none"/><circle cx="${cx + 4.5}" cy="${cy + 6.3}" r=".25" fill="#ffd88a" stroke="none"/>`; };
+
 function room() {
   const r = rng(41);
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-linecap="round" stroke-linejoin="round" fill="none">
   <defs>
-   <radialGradient id="glow" cx="50%" cy="76%" r="62%"><stop offset="0" stop-color="#ffb055" stop-opacity=".6"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".26"/><stop offset=".75" stop-color="#ff8a30" stop-opacity=".06"/><stop offset="1" stop-color="#ff8a30" stop-opacity="0"/></radialGradient>
-   <radialGradient id="dark" cx="50%" cy="74%" r="72%"><stop offset="0" stop-color="#0d0603" stop-opacity="0"/><stop offset=".32" stop-color="#0d0603" stop-opacity=".12"/><stop offset=".62" stop-color="#0d0603" stop-opacity=".42"/><stop offset="1" stop-color="#0d0603" stop-opacity=".72"/></radialGradient>
-   <radialGradient id="floorlight" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#ffb055" stop-opacity=".55"/><stop offset="1" stop-color="#ffb055" stop-opacity="0"/></radialGradient>
+   <radialGradient id="glow" cx="50%" cy="74%" r="64%"><stop offset="0" stop-color="#ffb055" stop-opacity=".62"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".3"/><stop offset=".75" stop-color="#ff8a30" stop-opacity=".08"/><stop offset="1" stop-color="#ff8a30" stop-opacity="0"/></radialGradient>
+   <radialGradient id="dark" cx="50%" cy="72%" r="72%"><stop offset="0" stop-color="#0d0603" stop-opacity="0"/><stop offset=".34" stop-color="#0d0603" stop-opacity=".1"/><stop offset=".64" stop-color="#0d0603" stop-opacity=".4"/><stop offset="1" stop-color="#0d0603" stop-opacity=".7"/></radialGradient>
+   <radialGradient id="floorlight" cx="50%" cy="15%" r="70%"><stop offset="0" stop-color="#ffb055" stop-opacity=".6"/><stop offset="1" stop-color="#ffb055" stop-opacity="0"/></radialGradient>
+   <radialGradient id="candle" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16223f"/><stop offset="1" stop-color="#2c3d60"/></linearGradient>
   </defs>`;
-  // back wall: dark stacked logs with deep chinking, a little uneven
-  s += `<rect x="0" y="0" width="${W}" height="182" fill="#4a2e19" stroke="none"/>`;
-  let logs = '', chink = '', grain = '';
-  for (let y = 10; y < 182; y += 11) {
-    logs += `<path d="${hl(r, 0, y, W, y + (r() - .5) * .6, .8)} L${W} ${y + 10} ${hl(r, W, y + 10, 0, y + 10, .8).slice(1)}Z" fill="${['#6a4426', '#5e3c21', '#704829'][Math.floor(r() * 3)]}" stroke="none"/>`;
-    logs += `<path d="${hl(r, 0, y + 8.6, W, y + 8.8, .6)}" stroke="#2b190c" stroke-width="1.6" opacity=".55"/>`;   // shadow under each log
-    chink += hl(r, 0, y + .3, W, y + .3, .7) + ' ';
-    for (let k = 0; k < 7; k++) { const x = r() * W, yy = y + 2.5 + r() * 6, L = 8 + r() * 18; grain += `M${f1(x)} ${f1(yy)} q${f1(L / 2)} ${f1((r() - .5) * 1.2)} ${f1(L)} ${f1((r() - .5) * .8)} `; }
+  // back wall: dark stacked logs with pale chinking between, a little uneven
+  s += `<rect x="0" y="0" width="${W}" height="182" fill="#7f6a4a" stroke="none"/>`;
+  let logs = '', grain = '';
+  for (let y = 12; y < 182; y += 11) {
+    const top = y + 1.4 + (r() - .5) * .6, bot = y + 9.4;
+    logs += `<path d="${hl(r, 0, top, W, top + (r() - .5) * .6, .8)} L${W} ${f1(bot)} ${hl(r, W, bot, 0, bot + (r() - .5) * .5, .8).slice(1)}Z" fill="${['#6a4426', '#5e3c21', '#704829', '#634024'][Math.floor(r() * 4)]}" stroke-width=".7"/>`;
+    logs += `<path d="${hl(r, 0, bot - 1.6, W, bot - 1.4, .6)}" stroke="#2b190c" stroke-width="1.4" opacity=".55"/>`;   // shadow under each log
+    for (let k = 0; k < 7; k++) { const x = r() * W, yy = y + 3 + r() * 5, L = 8 + r() * 18; grain += `M${f1(x)} ${f1(yy)} q${f1(L / 2)} ${f1((r() - .5) * 1.2)} ${f1(L)} ${f1((r() - .5) * .8)} `; }
   }
-  s += logs + `<path d="${chink}" stroke="#24150a" stroke-width="1.2"/><path d="${grain}" stroke="#3e2613" stroke-width=".45" opacity=".8"/>`;
-  // ceiling beam
-  s += `<path d="M0 0 H${W} V9 C150 10.5 50 8.6 0 9.6Z" fill="#3e2614" stroke-width=".8"/><path d="${hl(r, 4, 5, 196, 4.6, .6)}" stroke="#24150a" stroke-width=".5"/>`;
+  s += logs + `<path d="${grain}" stroke="#3e2613" stroke-width=".45" opacity=".8"/>`;
   // waist-high fieldstone wall along both sides, with a wooden cap
-  s += `<path d="M0 150 H72 V182 H0Z M128 150 H200 V182 H128Z" fill="#4e4943" stroke="none"/>` + stoneWall(r, 0, 72, 151, 182) + stoneWall(r, 128, 200, 151, 182);
-  s += `<path d="M0 147 H73 V151.5 H0Z M127 147 H200 V151.5 H127Z" fill="#5a3a20" stroke-width=".7"/>`;
-  // floor: dark planks; the firelight pooled on them; a braided rug
+  s += `<path d="M0 150 H70 V182 H0Z M130 150 H200 V182 H130Z" fill="#4e4943" stroke="none"/>` + fieldstone(r, 0, 70, 151, 182) + fieldstone(r, 130, 200, 151, 182);
+  s += `<path d="M0 147 H71 V151.5 H0Z M129 147 H200 V151.5 H129Z" fill="#5a3a20" stroke-width=".7"/>`;
+  // floor: dark planks, the firelight pooled on them
   s += `<path d="M0 182 H${W} V${H} H0Z" fill="#4e321c" stroke="none"/><path d="${hl(r, 0, 182, W, 182, .5)}" stroke-width="1.1"/>`;
   let planks = ''; for (let y = 189; y < H; y += 8) planks += hl(r, 0, y, W, y, .6) + ' ';
   for (let i = 0; i < 14; i++) { const y = 182 + Math.floor(r() * 6) * 8, x = r() * W; planks += `M${f1(x)} ${y} l${f1((r() - .5) * .8)} 8 `; }
-  s += `<path d="${planks}" stroke="#2b1a0d" stroke-width=".6"/><ellipse cx="100" cy="200" rx="90" ry="30" fill="url(#floorlight)" stroke="none"/>`;
-  s += `<ellipse cx="102" cy="212" rx="62" ry="13" fill="#7a3326" stroke-width=".9"/><ellipse cx="102" cy="212" rx="52" ry="10" fill="#a8873f" stroke-width=".6"/><ellipse cx="102" cy="212" rx="40" ry="7.4" fill="#34505f" stroke-width=".6"/><ellipse cx="102" cy="212" rx="27" ry="4.8" fill="#9c4a35" stroke-width=".6"/>`;
+  s += `<path d="${planks}" stroke="#2b1a0d" stroke-width=".6"/><ellipse cx="100" cy="198" rx="92" ry="30" fill="url(#floorlight)" stroke="none"/>`;
   // window on the right wall: the lake at night, a curtain
-  s += `<rect x="148" y="104" width="38" height="32" fill="url(#night)" stroke-width="1.1"/>
-   <path d="M148 124 C158 122 170 123 186 122 L186 136 L148 136Z" fill="#1f2c48" stroke="none"/><path d="M148 127 C160 125 172 126 186 125" stroke="#6d84aa" stroke-width=".4"/>
-   <circle cx="177" cy="111" r="2.4" fill="#f4efd8" stroke-width=".4"/><path d="M153 111 l.1 .1 M161 108 l.1 .1 M167 115 l.1 .1 M157 117 l.1 .1" stroke="#f4efd8" stroke-width="1"/>
-   <path d="M167 104 V136 M148 120 H186" stroke-width="1.4" stroke="#3a2412"/><rect x="145.5" y="101.5" width="43" height="37" fill="none" stroke="#3a2412" stroke-width="2.4"/><rect x="145.5" y="101.5" width="43" height="37" stroke-width=".6"/>
-   <path d="M143 100 C145 114 142 128 145 141 L151 141 C148 128 151 114 149 100Z" fill="#7e3328" stroke-width=".6"/><path d="M142 99 H192" stroke-width="1.2"/>`;
-  // a rack of three fishing rods on the left wall, on wooden pegs
-  s += `<path d="M5 118 v6 h3 v-6Z M62 118 v6 h3 v-6Z" fill="#3e2614" stroke-width=".5"/>`;
-  // (each rod drawn in ink, then its colour on top, catching the firelight)
+  s += `<rect x="150" y="104" width="36" height="32" fill="url(#night)" stroke-width="1.1"/>
+   <path d="M150 124 C160 122 172 123 186 122 L186 136 L150 136Z" fill="#1f2c48" stroke="none"/><path d="M150 127 C162 125 174 126 186 125" stroke="#6d84aa" stroke-width=".4"/>
+   <circle cx="177" cy="111" r="2.4" fill="#f4efd8" stroke-width=".4"/><path d="M155 111 l.1 .1 M162 108 l.1 .1 M168 115 l.1 .1 M158 117 l.1 .1" stroke="#f4efd8" stroke-width="1"/>
+   <path d="M168 104 V136 M150 120 H186" stroke-width="1.4" stroke="#3a2412"/><rect x="147.5" y="101.5" width="41" height="37" fill="none" stroke="#3a2412" stroke-width="2.4"/><rect x="147.5" y="101.5" width="41" height="37" stroke-width=".6"/>
+   <path d="M145 100 C147 114 144 128 147 141 L153 141 C150 128 153 114 151 100Z" fill="#7e3328" stroke-width=".6"/><path d="M144 99 H192" stroke-width="1.2"/>`;
+  // a rack of three fishing rods on the left wall, on wooden pegs (each rod in ink, then its colour on top)
+  s += `<path d="M5 118 v6 h3 v-6Z M60 118 v6 h3 v-6Z" fill="#3e2614" stroke-width=".5"/>`;
   [[119.5, '#c9b07a', '#a8483a'], [125, '#9fb2b8', '#3f6a86'], [130.5, '#d4a96a', '#c79a4a']].forEach(([y, rod, wrap], i) => {
-    s += `<path d="M1 ${y} L70 ${f1(y - 1.4)}" stroke="${K}" stroke-width="1.9"/><path d="M1 ${y} L70 ${f1(y - 1.4)}" stroke="${rod}" stroke-width="1"/><path d="M8 ${y} h7" stroke="${K}" stroke-width="3"/><path d="M8 ${y} h7" stroke="#b08a5a" stroke-width="2"/><path d="M${18 + i * 3} ${f1(y - .2)} h3" stroke="${wrap}" stroke-width="1.8"/>
+    s += `<path d="M1 ${y} L68 ${f1(y - 1.4)}" stroke="${K}" stroke-width="1.9"/><path d="M1 ${y} L68 ${f1(y - 1.4)}" stroke="${rod}" stroke-width="1"/><path d="M8 ${y} h7" stroke="${K}" stroke-width="3"/><path d="M8 ${y} h7" stroke="#b08a5a" stroke-width="2"/><path d="M${18 + i * 3} ${f1(y - .2)} h3" stroke="${wrap}" stroke-width="1.8"/>
       <circle cx="${16 + i * 2}" cy="${f1(y + 2.2)}" r="1.8" fill="#9a9a96" stroke-width=".45"/>`; });
   // two little framed pictures: a pine-and-mountain painting, and an old photo of a big fish held up
   s += `<rect x="44" y="70" width="22" height="17" fill="#3a2412" stroke-width=".6"/><rect x="46.5" y="72.5" width="17" height="12" fill="#c9b98f" stroke-width=".4"/>
    <path d="M46.5 82 L51 76 L54 79.5 L57.5 74 L63.5 82Z" fill="#6e7f86" stroke-width=".4"/><path d="M48.5 84.5 L50 80 L51.5 84.5Z M59 84.5 L60.5 80.5 L62 84.5Z" fill="#3f5a3a" stroke-width=".35"/>`;
-  s += `<rect x="134" y="66" width="18" height="22" fill="#2a1a0e" stroke-width=".6"/><rect x="136.5" y="68.5" width="13" height="17" fill="#d8ccb0" stroke-width=".4"/>
-   <circle cx="143" cy="72.6" r="1.6" fill="#7a6a58" stroke="none"/><path d="M140.6 84 V77 C140.6 75.4 145.4 75.4 145.4 77 V84Z" fill="#7a6a58" stroke="none"/><path d="M137.6 79 C140 78.2 146 78.2 148.6 79.4 C146 80.4 140 80.4 137.6 79Z" fill="#5e6a5a" stroke-width=".3"/>`;
-  // ---- the fireplace: a broad fieldstone chimney to the ceiling, a raised stone hearth, a wooden mantel ----
-  s += `<path d="M72 10 H128 V182 H72Z" fill="#4e4943" stroke="none"/>` + stoneWall(rng(9), 72, 128, 10, 182, (x, y) => y > 138 && x > 80 && x < 120);
-  // firebox: an arch, dark inside, with the fire
-  s += `<path d="M80 182 V152 C80 141 90 137 100 137 C110 137 120 141 120 152 V182Z" fill="#140d09" stroke-width="1"/>`;
-  s += `<path d="M82 180 C88 174 112 174 118 180Z" fill="#2a1d15" stroke="none"/>`;
+  s += `<rect x="135" y="66" width="18" height="22" fill="#2a1a0e" stroke-width=".6"/><rect x="137.5" y="68.5" width="13" height="17" fill="#d8ccb0" stroke-width=".4"/>
+   <circle cx="144" cy="72.6" r="1.6" fill="#7a6a58" stroke="none"/><path d="M141.6 84 V77 C141.6 75.4 146.4 75.4 146.4 77 V84Z" fill="#7a6a58" stroke="none"/><path d="M138.6 79 C141 78.2 147 78.2 149.6 79.4 C147 80.4 141 80.4 138.6 79Z" fill="#5e6a5a" stroke-width=".3"/>`;
+  // ---- the fireplace: rough-cut stone blocks to the ceiling, a stone arch over the fire ----
+  s += `<path d="M70 10 H130 V182 H70Z" fill="#5e4f3a" stroke="none"/>` + ashlar(rng(9), 70, 130, 10, 182, (x, y) => y > 132 && x > 76 && x < 124);
+  // the arch: wedge-shaped stones fanned over the opening
+  let arch = ''; const ar = rng(21);
+  for (let k = 0; k <= 8; k++) { const a0 = Math.PI * (1 - k / 9), a1 = Math.PI * (1 - (k + 1) / 9), R0 = 20, R1 = 28, ox = 100, oy = 150;
+    const p = (a, R) => `${f1(ox + Math.cos(a) * R + (ar() - .5) * .8)} ${f1(oy - Math.sin(a) * R + (ar() - .5) * .8)}`;
+    arch += `<path d="M${p(a0 + .01, R0)} L${p(a0 + .01, R1)} L${p(a1 - .01, R1)} L${p(a1 - .01, R0)}Z" fill="${TAN[Math.floor(ar() * TAN.length)]}" stroke-width=".6"/>`; }
+  s += `<path d="M72 182 V150 C72 128 128 128 128 150 V182Z" fill="#5e4f3a" stroke="none"/>` + ashlar(rng(31), 72, 128, 150, 182, (x, y) => x > 80 && x < 120) + arch;
+  // firebox: dark inside, sooty, with the fire
+  s += `<path d="M80 182 V150 C80 138 90 130 100 130 C110 130 120 138 120 150 V182Z" fill="#140d09" stroke-width="1"/>`;
+  s += `<path d="M82 180 C88 174 112 174 118 180Z" fill="#2a1d15" stroke="none"/><path d="M86 136 C94 132 106 132 114 136" stroke="#3a2a1e" stroke-width="2" opacity=".6"/>`;
   s += `<g id="fire"></g>`;
   // logs in the fire, andirons
   s += `<path d="M84 177 C92 172 104 171 116 175 L115 179 C104 176 93 177 85 180Z" fill="#4a2e18" stroke-width=".7"/><path d="M87 172 C96 175 106 176 114 172 L115 176 C105 179 95 178 86 176Z" fill="#5e3c21" stroke-width=".7"/>
-   <circle cx="85.5" cy="178.4" r="1.6" fill="#ff9a3c" stroke-width=".5"/><circle cx="114.2" cy="172.2" r="1.5" fill="#ff9a3c" stroke-width=".5"/>`;
-  // raised stone hearth, wide, and the mantel beam
-  s += `<path d="M58 182 H142 V190 H58Z" fill="#4e4943" stroke="none"/>` + stoneWall(rng(12), 58, 142, 182, 189);
-  s += `<path d="M57 181 H143 V183.5 H57Z" fill="#6d675e" stroke-width=".6"/>`;
-  s += `<path d="M64 124 H136 C137 126 137 129 136 131 H64 C63 129 63 126 64 124Z" fill="#5a3a20" stroke-width=".9"/><path d="${hl(r, 68, 127.5, 132, 127.2, .5)}" stroke="#2b190c" stroke-width=".45"/>`;
-  // on the mantel: a lit lantern, a little stack of books
-  s += `<path d="M68 124 V116 H75 V124 M69 116 C69 112 74 112 74 116 M71.5 112 V110" fill="#a8803a" stroke-width=".6"/><path d="M69.6 118 H73.4 V123 H69.6Z" fill="#ffd88a" stroke-width=".4"/>
-   <path d="M118 124 V119 H130 V124Z M119 119 V115 H129 V119" fill="#2f4654" stroke-width=".55"/><path d="M119 115 H129 V112 H120Z" fill="#7e3328" stroke-width=".55"/>`;
-  // a lantern hanging from the beam on the right
-  s += `<path d="M118 9 V20" stroke-width=".5"/><path d="M114.6 22 H121.4 L120.6 31 H115.4Z" fill="#a8803a" stroke-width=".55"/><path d="M116 23.6 H120 L119.6 29.6 H116.4Z" fill="#ffcf73" stroke-width=".35"/><path d="M115 20 H121 L120 22 H116Z" fill="#3a2412" stroke-width=".4"/>`;
-  // ---- the armchair, front right (catching the firelight on its near side) ----
-  s += `<path d="M150 214 C148 196 150 180 158 172 C168 164 186 166 192 176 C196 186 196 202 194 214Z" fill="#3e5531" stroke-width=".9"/>
-   <path d="M146 196 C146 190 152 188 156 190 L158 214 L148 214Z M190 190 C194 186 199 188 199 194 L198 214 L190 214Z" fill="#334728" stroke-width=".8"/>
-   <path d="M156 200 C166 197 180 197 190 200 L190 208 C180 206 166 206 156 208Z" fill="#4a6539" stroke-width=".6"/>
-   <path d="M150 214 L149 220 M195 214 L196 220" stroke-width="1.2"/><path d="M162 178 C168 175 178 175 184 179" stroke="#24331b" stroke-width=".5"/>
-   <path d="M168 186 C172 184 178 184 182 186 C180 192 170 192 168 186Z" fill="#a8873f" stroke-width=".5"/>
-   <path d="M150 196 C150 186 152 180 157 174" stroke="#c98a4a" stroke-width=".9" opacity=".7"/>`;
-  // a tackle box and a creel basket on the floor, left
-  s += `<path d="M14 196 H38 V209 H14Z" fill="#5a6a5a" stroke-width=".8"/><path d="M14 200 H38 M22 196 V193 H30 V196" stroke-width=".6"/><path d="M25 202 h2" stroke-width="1.2"/>
-   <path d="M42 196 C42 192 58 192 58 196 L56 210 H44Z" fill="#a8803a" stroke-width=".7"/><path d="M43 200 H57 M43.6 204 H56.4 M47 194 V210 M53 194 V210" stroke="#6e5024" stroke-width=".45"/><path d="M44 196 C44 186 56 186 56 196" stroke="#5a3a20" stroke-width=".8"/>`;
+   <circle cx="85.5" cy="178.4" r="1.6" fill="#ff9a3c" stroke-width=".5"/><circle cx="114.2" cy="172.2" r="1.5" fill="#ff9a3c" stroke-width=".5"/>
+   <path d="M83 181 V170 M117 181 V170 M81 170 h4 M115 170 h4" stroke="#1a1410" stroke-width="1.2"/>`;
+  // a raised stone hearth: a thick slab you could sit on
+  s += `<path d="M54 181 H146 L148 191 H52Z" fill="#9a7f55" stroke-width=".9"/><path d="M54 181 H146 V184 H54Z" fill="#b39a70" stroke-width=".6"/>`;
+  [62, 79, 98, 117, 134].forEach(x => s += `<path d="M${x} 184.4 l${f1((r() - .5) * 2)} 6.4" stroke-width=".5"/>`);
+  // the mantel: one thick hewn log, end grain showing, books at each end
+  s += `<path d="M56 116 H144 C146 118 146 125 144 127 H56 C54 125 54 118 56 116Z" fill="#6e4524" stroke-width=".9"/><path d="${hl(r, 60, 119.5, 140, 119.2, .5)} ${hl(r, 62, 123.4, 138, 123.6, .5)}" stroke="#3e2613" stroke-width=".45"/>
+   <ellipse cx="56.4" cy="121.5" rx="2.2" ry="5.4" fill="#a8783e" stroke-width=".6"/><ellipse cx="56.4" cy="121.5" rx="1" ry="2.8" stroke="#6e4524" stroke-width=".4"/>
+   <ellipse cx="143.6" cy="121.5" rx="2.2" ry="5.4" fill="#a8783e" stroke-width=".6"/><ellipse cx="143.6" cy="121.5" rx="1" ry="2.8" stroke="#6e4524" stroke-width=".4"/>`;
+  let books = ''; [[60, '#7e3328'], [63, '#2f4654'], [66, '#5a6a3a'], [69, '#a8803a'], [126, '#3a3a5a'], [129, '#7e3328'], [132, '#2f4654'], [135.5, '#6a5a3a'], [138.5, '#4a5a4a']].forEach(([x, c], i) => {
+    const h = 8 + (i * 7 % 4); books += `<path d="M${x} 116 V${116 - h} H${x + 2.8} V116Z" fill="${c}" stroke-width=".45"/><path d="M${x + .6} ${116 - h + 2} h1.6" stroke="#d9c79a" stroke-width=".35"/>`; });
+  s += books + `<path d="M141.6 116 L141 106.4 L144 104.6" stroke-width=".5"/>`;
+  // ---- heavy log beams overhead, braced into the walls, and a twig chandelier with candles ----
+  s += `<path d="M0 0 H${W} V7 H0Z" fill="#2e1d10" stroke="none"/>`;
+  s += `<path d="M-2 6 C60 4.6 140 4.6 202 6 L202 15 C140 16.6 60 16.6 -2 15Z" fill="#7a5030" stroke-width=".9"/><path d="${hl(r, 2, 9.6, 198, 9.4, .6)} ${hl(r, 4, 12.8, 196, 13, .6)}" stroke="#4b2f19" stroke-width=".45"/>`;
+  s += `<path d="M0 34 L24 15 L30 15 L4 38Z M200 34 L176 15 L170 15 L196 38Z" fill="#6e4524" stroke-width=".8"/>`;
+  // chandelier: a chain, a ring of bent branches and little antlers, five candles with small steady flames
+  s += `<path d="M100 15 V24" stroke-width=".6"/><ellipse cx="100" cy="31" rx="16" ry="3.4" stroke="#5a3a20" stroke-width="1.6"/><ellipse cx="100" cy="31" rx="16" ry="3.4" stroke-width=".5"/>
+   <path d="M100 24 L86 31 M100 24 L114 31 M100 24 L100 34 M100 24 L92 33 M100 24 L108 33" stroke="#5a3a20" stroke-width=".9"/>
+   <path d="M86 31 C83 28 82 26 84 24 M114 31 C117 28 118 26 116 24 M90 34 C88 36 88 38 90 39 M110 34 C112 36 112 38 110 39" stroke="#e9dfc6" stroke-width=".7"/>`;
+  [84, 92, 100, 108, 116].forEach((x, i) => { const y = i % 2 ? 29.4 : 30.2;
+    s += `<circle cx="${x}" cy="${y - 4}" r="5" fill="url(#candle)" stroke="none"/><path d="M${x - .9} ${y} V${y - 3} H${x + .9} V${y}Z" fill="#efe6cf" stroke-width=".35"/><path d="M${x} ${y - 3.2} C${x - .8} ${y - 4} ${x - .3} ${y - 5.4} ${x} ${y - 6} C${x + .3} ${y - 5.4} ${x + .8} ${y - 4} ${x} ${y - 3.2}Z" fill="#ffcf5a" stroke-width=".3"/>`; });
+  // ---- in front of the fire: the bear skin rug, and two red leather wingbacks turned toward it ----
+  s += bearRug(100, 206);
+  s += wingback(2, 1) + wingback(198, -1);
   return s;
 }
 
