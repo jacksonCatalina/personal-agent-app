@@ -131,11 +131,15 @@ const clubChair = (x, dir, plaid) => { const m = v => f1(x + v * dir), y = 228;
    <ellipse cx="${m(28)}" cy="${y + 5}" rx="30" ry="2.6" fill="#120a06" stroke="none" opacity=".35"/>`; };
 // a big black bear skin rug, laid flat with its head toward us: four legs spread out, a mounted head roaring
 const bearRug = (cx, cy) => { const r = rng(77);
-  const hide = `M${cx - 12} ${cy - 12} C${cx - 22} ${cy - 15} ${cx - 34} ${cy - 18} ${cx - 44} ${cy - 15} C${cx - 48} ${cy - 14} ${cx - 47} ${cy - 10} ${cx - 42} ${cy - 9} C${cx - 36} ${cy - 8} ${cx - 30} ${cy - 6} ${cx - 26} ${cy - 3}
-    C${cx - 30} ${cy + 1} ${cx - 40} ${cy + 3} ${cx - 46} ${cy + 7} C${cx - 49} ${cy + 10} ${cx - 45} ${cy + 13} ${cx - 40} ${cy + 11} C${cx - 32} ${cy + 8} ${cx - 22} ${cy + 6} ${cx - 14} ${cy + 6}
-    C${cx - 10} ${cy + 7} ${cx + 10} ${cy + 7} ${cx + 14} ${cy + 6} C${cx + 22} ${cy + 6} ${cx + 32} ${cy + 8} ${cx + 40} ${cy + 11} C${cx + 45} ${cy + 13} ${cx + 49} ${cy + 10} ${cx + 46} ${cy + 7}
-    C${cx + 40} ${cy + 3} ${cx + 30} ${cy + 1} ${cx + 26} ${cy - 3} C${cx + 30} ${cy - 6} ${cx + 36} ${cy - 8} ${cx + 42} ${cy - 9} C${cx + 47} ${cy - 10} ${cx + 48} ${cy - 14} ${cx + 44} ${cy - 15}
-    C${cx + 34} ${cy - 18} ${cx + 22} ${cy - 15} ${cx + 12} ${cy - 12} C${cx + 8} ${cy - 16} ${cx + 3} ${cy - 18} ${cx} ${cy - 19} C${cx - 3} ${cy - 18} ${cx - 8} ${cy - 16} ${cx - 12} ${cy - 12}Z`;
+  // a big, heavy bear: a broad body, and short thick legs ending in wide paws (the right half, from the rump round to
+  // the neck, as [control, control, end] offsets; the left half is its mirror)
+  const hs = [[[6, -20], [14, -19.4], [20, -17]], [[28, -21], [38, -22.4], [45, -19.6]], [[49.4, -17.6], [49.6, -11.6], [45.4, -9.6]], [[38, -8.6], [30, -7.6], [25.4, -4.6]],
+    [[26.6, -2], [26.6, 1], [24.6, 3]], [[30, 3.6], [38, 4.6], [45, 7.6]], [[49.4, 9.6], [48.6, 15.4], [44, 15.6]], [[36, 15.6], [28, 13], [20, 10.4]], [[16, 9], [12, 8], [8, 6.6]]];
+  const P2 = ([x, y]) => `${f1(cx + x)} ${f1(cy + y)}`, MX = ([x, y]) => [-x, y];
+  let hide = `M${P2([0, -20])}`; hs.forEach(([a, b, e]) => hide += ` C${P2(a)} ${P2(b)} ${P2(e)}`);
+  hide += ` C${P2([4, 5.6])} ${P2([-4, 5.6])} ${P2([-8, 6.6])}`;
+  for (let i = hs.length - 1; i >= 0; i--) { const [a, b] = hs[i], e = i ? hs[i - 1][2] : [0, -20]; hide += ` C${P2(MX(b))} ${P2(MX(a))} ${P2(MX(e))}`; }
+  hide += 'Z';
   // the hide: shaggy, with fur tufts sticking out all round its edge, on a scalloped red felt border like a real rug
   // (measured on a hidden path in the page: Safari only measures paths that are in the document)
   let tufts = ''; const NS = 'http://www.w3.org/2000/svg', tmp = document.createElementNS(NS, 'svg'), hp = document.createElementNS(NS, 'path');
@@ -143,9 +147,9 @@ const bearRug = (cx, cy) => { const r = rng(77);
   const HL = hp.getTotalLength(); for (let k = 0; k < 120; k++) { const p = hp.getPointAtLength(k / 120 * HL), q = hp.getPointAtLength(((k + .5) / 120) * HL), nx = q.y - p.y, ny = -(q.x - p.x), nl = Math.hypot(nx, ny) || 1, L = .8 + r() * 1.6;
     tufts += `M${f1(p.x)} ${f1(p.y)} l${f1(-nx / nl * L + (r() - .5) * .8)} ${f1(-ny / nl * L + (r() - .5) * .8)} `; }
   tmp.remove();
-  let fur = ''; for (let i = 0; i < 150; i++) { const a = r() * Math.PI * 2, rx = r() * 42, ry = r() * 13, x = cx + Math.cos(a) * rx, y = cy - 4 + Math.sin(a) * ry; fur += `M${f1(x)} ${f1(y)} l${f1((r() - .5) * 2.4)} ${f1(.8 + r() * 1.6)} `; }
+  let fur = ''; for (let i = 0; i < 150; i++) { const a = r() * Math.PI * 2, rx = r() * 44, ry = r() * 16, x = cx + Math.cos(a) * rx, y = cy - 4 + Math.sin(a) * ry; fur += `M${f1(x)} ${f1(y)} l${f1((r() - .5) * 2.4)} ${f1(.8 + r() * 1.6)} `; }
   // big hooked claws, five on each paw, ivory going dark at the root
-  let claws = ''; [[-46.6, -13.4, -1, -1], [-46.4, 9.6, -1, 1], [46.6, -13.4, 1, -1], [46.4, 9.6, 1, 1]].forEach(([dx, dy, sx, sy]) => { for (let k = 0; k < 4; k++) { const x0 = cx + dx + sx * .2, y0 = cy + dy - 2.7 + k * 1.8;
+  let claws = ''; [[-48.6, -14.6, -1, -1], [-47.8, 11.6, -1, 1], [48.6, -14.6, 1, -1], [47.8, 11.6, 1, 1]].forEach(([dx, dy, sx, sy]) => { for (let k = 0; k < 4; k++) { const x0 = cx + dx + sx * .2, y0 = cy + dy - 2.7 + k * 1.8;
     claws += `M${f1(x0)} ${f1(y0)} c${f1(sx * 1.8)} ${f1(-.5)} ${f1(sx * 3.6)} ${f1(.2)} ${f1(sx * 4.2)} ${f1(1.8)} `; } });
   // the head stands up off the floor, mouth wide open in a roar: heavy brow, pale muzzle, black nose, two pairs of
   // long fangs over a dark throat and tongue, small round ears laid back, eyes catching the firelight
@@ -157,12 +161,12 @@ const bearRug = (cx, cy) => { const r = rng(77);
   const fangs = `M${H(-4.2, 15.8)} L${H(-3.2, 20.6)} L${H(-2.2, 16.2)}Z M${H(4.2, 15.8)} L${H(3.2, 20.6)} L${H(2.2, 16.2)}Z M${H(-3.8, 23.4)} L${H(-3, 19.8)} L${H(-2, 23.9)}Z M${H(3.8, 23.4)} L${H(3, 19.8)} L${H(2, 23.9)}Z M${H(-1.4, 16.5)} l.4 1 l.4 -1 M${H(.6, 16.5)} l.4 1 l.4 -1`;
   const brows = `M${H(-7.6, 5)} C${H(-5.6, 4.2)} ${H(-3.6, 5)} ${H(-2.4, 6.6)} M${H(7.6, 5)} C${H(5.6, 4.2)} ${H(3.6, 5)} ${H(2.4, 6.6)}`;
   return `<g transform="translate(${f1(-cx * .14)} ${f1(-cy * .14)}) scale(1.14)">
-   <ellipse cx="${cx}" cy="${cy + 2}" rx="54" ry="15" fill="#0d0603" stroke="none" opacity=".35"/>
+   <path d="${hide}" fill="#0d0603" stroke="none" opacity=".3" transform="translate(1 1.6)"/>
    <path d="${hide}" stroke="#6e1c14" stroke-width="5"/><path d="${hide}" stroke="#a0322a" stroke-width="3.6" stroke-dasharray=".1 2.6"/>   <path d="${hide}" fill="#24150b" stroke-width=".9"/><path d="${tufts}" stroke="#24150b" stroke-width=".9"/><path d="${tufts}" stroke="#3e2816" stroke-width=".35"/>
    <path d="${hide}" fill="none" stroke="#4a3018" stroke-width=".5" transform="translate(${cx * .04} ${cy * .03}) scale(.96 .97)" opacity=".7"/>
-   <path d="M${H(-6, -14)} C${H(-2, -8)} ${H(2, -4)} ${H(0, 4)}" stroke="#1a0f07" stroke-width="2.2" opacity=".6"/>
-   <path d="${fur}" stroke="#4e3420" stroke-width=".45"/><path d="${claws}" stroke="${K}" stroke-width="1.5"/><path d="${claws}" stroke="#ece2c8" stroke-width=".9"/>
-   <ellipse cx="${cx}" cy="${cy + 13}" rx="13" ry="11" fill="#0d0603" stroke="none" opacity=".45" transform="translate(1 2)"/>
+   <path d="M${H(0, -19)} C${H(.6, -11)} ${H(-.6, -3)} ${H(0, 4)}" stroke="#1a0f07" stroke-width="3" opacity=".5"/>
+   <clipPath id="bearC"><path d="${hide}"/></clipPath><g clip-path="url(#bearC)"><path d="${fur}" stroke="#4e3420" stroke-width=".45"/></g><path d="${claws}" stroke="${K}" stroke-width="1.5"/><path d="${claws}" stroke="#ece2c8" stroke-width=".9"/>
+   <path d="${head}" fill="#0d0603" stroke="none" opacity=".4" transform="translate(.8 1.6)"/>
    <path d="${ears}" fill="#20120a" stroke-width=".7"/><path d="M${H(-11.4, 1.6)} C${H(-12.4, .2)} ${H(-11.6, -1.4)} ${H(-10, -.8)} M${H(11.4, 1.6)} C${H(12.4, .2)} ${H(11.6, -1.4)} ${H(10, -.8)}" stroke="#5a3a22" stroke-width=".5"/>
    <path d="${head}" fill="#2e1c0f" stroke-width=".9"/><path d="M${H(-9, 4)} C${H(-4, 1.6)} ${H(4, 1.6)} ${H(9, 4)}" stroke="#4a301a" stroke-width="1.4" opacity=".8"/>
    <path d="${muzzle}" fill="#6a4a2c" stroke-width=".6"/><path d="${mouth}" fill="#2a0c08" stroke-width=".7"/><path d="M${H(-2.6, 21)} C${H(-1, 19.6)} ${H(1, 19.6)} ${H(2.6, 21)} C${H(1.6, 23)} ${H(-1.6, 23)} ${H(-2.6, 21)}Z" fill="#8a3a34" stroke="none"/>
@@ -284,7 +288,9 @@ const LURE = { musky: 'bucktail', walleye: 'jig', bass: 'crank', trout: 'spoon' 
 // Everything is drawn around the hook point at the mouth (mx, my), in units of k.
 function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) return '';
   const [mx, my, dir, u] = m, k = u / 10 * 1.7;
-  const Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + dy * k)}`, C = (dx, dy) => { const [a, b] = Q(dx, dy).split(' '); return `cx="${a}" cy="${b}"`; };
+  // crank and spoon hang a little lower: their treble sits just under the jaw, with one prong going up into it
+  const oy = kind === 'crank' || kind === 'spoon' ? 2 : 0;
+  const Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + (dy + oy) * k)}`, C = (dx, dy) => { const [a, b] = Q(dx, dy).split(' '); return `cx="${a}" cy="${b}"`; };
   const steel = '#b9b9b3', wire = w => `stroke="${steel}" stroke-width="${f1(w * k)}" fill="none"`;
   const ink = w => `stroke="#1d1812" stroke-width="${f1(w * k)}" fill="none"`;
   // a treble hook hanging point-up from the jaw: the shank runs down to the eye at the bottom; at the top the three
@@ -301,6 +307,13 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
     const mid = `M${tq(0, .4)} C${tq(dir * .3, -1.9)} ${tq(dir * 1, -1.6)} ${tq(dir * .9, -.6)}`;
     if (hooked) back += `<path d="${pointIn}" ${ink(.65 * size)}/><path d="${pointIn}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point
     return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
+  // a treble caught by one prong: the eye at the bottom, two prongs curling up beside the jaw with their barbs showing,
+  // and the third prong rising into the jaw (the mouth is at dy = -oy); past the jaw line it's drawn behind the fish
+  const trebleIn = () => { const J = -oy, side = `M${Q(0, 2.2)} L${Q(0, .4)} ${prongAt(-1)} ${prongAt(1)}`;
+    const up = `M${Q(0, .4)} C${Q(0, -.4)} ${Q(dir * .2, J + .6)} ${Q(dir * .35, J - .15)}`, inJaw = `M${Q(dir * .35, J - .15)} C${Q(dir * .45, J - .8)} ${Q(dir * .4, J - 1.4)} ${Q(dir * .1, J - 1.6)}`;
+    back += `<path d="${inJaw}" ${ink(.65)}/><path d="${inJaw}" ${wire(.38)}/>`;
+    return `<path d="${side} ${up}" ${ink(.65)}/><path d="${side} ${up}" ${wire(.38)}/><circle ${C(0, 2.65)} r="${f1(.42 * k)}" ${ink(.45)}/><circle ${C(0, 2.65)} r="${f1(.42 * k)}" ${wire(.25)}/>`; };
+  const prongAt = s => `M${Q(0, .4)} C${Q(s * .2, -1.3)} ${Q(s * 1.7, -1.4)} ${Q(s * 1.8, -.2)} L${Q(s * 1.7, .9)} M${Q(s * 1.7, .9)} l${f1(-s * .45 * k)} ${f1(-.35 * k)}`;
   const ring = (x, y, r = .55) => `<circle ${C(x, y)} r="${f1(r * k)}" ${ink(.45)}/><circle ${C(x, y)} r="${f1(r * k)}" ${wire(.25)}/>`;
   let g = '', back = '';   // back: the part of the hook that's in the jaw, drawn behind the fish so only its start shows
   if (kind === 'bucktail') {
@@ -315,11 +328,12 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
     g += ring(0, 16.1, .6);
   }
   if (kind === 'jig') {
-    // a single jig hook through the lip: the bend over the jaw, the point back down with its barb; the soft twister
-    // tail threaded on the shank and the round jig head hanging at the bottom with its eye
-    const bend = `M${Q(dir * 1.8, .1)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}`;   // the point, into the lip
+    // a single jig hook through the lower jaw: the shank rises from the jig into the jaw and the jaw hides the rest (the
+    // bend and the point, curving up into the head, are drawn behind the fish); the soft twister tail on the shank and
+    // the round jig head hanging at the bottom with its eye
+    const bend = `M${Q(0, -.15)} L${Q(0, -1)} C${Q(0, -2.4)} ${Q(-dir * 1.6, -2.4)} ${Q(-dir * 1.6, -1.2)} l${f1(dir * .45 * k)} ${f1(-.35 * k)}`;
     back += `<path d="${bend}" ${ink(.7)}/><path d="${bend}" ${wire(.4)}/>`;
-    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)}" ${wire(.4)}/>`;
+    g += `<path d="M${Q(0, 7.4)} L${Q(0, -.15)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, -.15)}" ${wire(.4)}/>`;
     g += `<path d="M${Q(-.7, 7)} C${Q(-.9, 5)} ${Q(-.6, 3.2)} ${Q(0, 1.6)} C${Q(.6, 3.2)} ${Q(.9, 5)} ${Q(.7, 7)}Z" fill="#f2ece0" ${ink(.35).replace('fill="none"', '')}/>`;
     g += `<path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#1d1812" stroke-width="${f1(1.3 * k)}" fill="none"/><path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#f2ece0" stroke-width="${f1(.85 * k)}" fill="none"/>`;
     g += `<circle ${C(0, 8.7)} r="${f1(1.6 * k)}" fill="#cfd93a" ${ink(.4).replace('fill="none"', '')}/><circle ${C(dir * .5, 8.3)} r="${f1(.45 * k)}" fill="#1d1812" stroke="none"/>` + ring(0, 10.7, .45);
@@ -327,7 +341,7 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   if (kind === 'crank') {
     // hooked by its front treble: the treble's eye hangs on a split ring from the belly hanger; the hard body hangs at an
     // angle below, lip at the top, and the rear treble dangles from the tail
-    g += treble(0, 2.2, 2.2) + ring(0, 3.4);
+    g += trebleIn() + ring(0, 3.4);
     const B = (a, b) => Q(-dir * .4 + a, 6.2 + b);   // body centre
     g += `<path d="M${B(-1.4, -2.6)} C${B(-2.6, -1)} ${B(-1.6, 3.4)} ${B(.6, 4.8)} C${B(2.4, 5.8)} ${B(3.2, 3.4)} ${B(2.4, 1)} C${B(1.6, -1.6)} ${B(.2, -3.4)} ${B(-1.4, -2.6)}Z" fill="#e2b83a" ${ink(.4).replace('fill="none"', '')}/>`;
     g += `<path d="M${B(-1.4, -.6)} l${f1(2.6 * k)} ${f1(-.4 * k)} M${B(-1.2, 1.2)} l${f1(3.2 * k)} ${f1(-.2 * k)} M${B(-.4, 3)} l${f1(3 * k)} 0" stroke="#3f6a2a" stroke-width="${f1(.6 * k)}"/><circle ${C(-dir * .4 - .4, 5.2)} r="${f1(.5 * k)}" fill="#1d1812" stroke="none"/>`;
@@ -337,7 +351,7 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   if (kind === 'spoon') {
     // hooked by the treble at its wide end: the spoon hangs below it, wide end up, red and white, with the split ring
     // at its narrow end at the bottom
-    g += treble(0, 2.2, 2.2) + ring(0, 3.4);
+    g += trebleIn() + ring(0, 3.4);
     g += `<path d="M${Q(0, 3.9)} C${Q(-2.4, 4.6)} ${Q(-2.4, 8.6)} ${Q(0, 11.4)} C${Q(2.4, 8.6)} ${Q(2.4, 4.6)} ${Q(0, 3.9)}Z" fill="#c9442d" ${ink(.4).replace('fill="none"', '')}/>`;
     g += `<path d="M${Q(-.6, 5)} C${Q(-1.5, 6.8)} ${Q(-1.1, 8.8)} ${Q(0, 10.2)}" stroke="#f4efe0" stroke-width="${f1(.9 * k)}" fill="none"/>` + ring(0, 11.9, .5);
   }
@@ -345,7 +359,7 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
 function board(id, x, y, w, h, img, flip) {
   const r = rng(x * 7 + y), px = x + w / 2;
   const shape = `M${x} ${y + h / 2} C${x} ${y + 2} ${x + 6} ${y} ${x + w * .25} ${y} H${x + w * .75} C${x + w - 6} ${y} ${x + w} ${y + 2} ${x + w} ${y + h / 2} C${x + w} ${y + h - 2} ${x + w - 6} ${y + h} ${x + w * .75} ${y + h} H${x + w * .25} C${x + 6} ${y + h} ${x} ${y + h - 2} ${x} ${y + h / 2}Z`;
-  const fw = w * .88, fh = typeof img === 'function' ? h * .8 : fw * .49, fx = x + (w - fw) / 2, fy = y + (h - fh) / 2 - 1;
+  const fn = typeof img === 'function', fw = w * (fn ? .97 : .88), fh = fn ? h * .97 : fw * .49, fx = x + (w - fw) / 2, fy = y + (h - fh) / 2 - 1;
   // where the fish's mouth is, for hanging the lure from in the close-up: the drawn musky's mouth tip (in its 100 x 36
   // box), or the nose end of a pond-fish picture (they face left; flipped ones face right)
   // (a drawn fish notes its own mouth; for a picture, measured: the nose is 16% in from the picture's edge, about halfway down)
@@ -373,7 +387,7 @@ const SPECIES = {
     over: '<path d="M50.6 9.6 C51 6.6 53.4 5.6 55 6.4 C55.4 8 54 9.6 50.6 9.6Z" fill="#14100a" stroke="none"/><path d="M1 35 C2 32.6 3 31 4.4 30 C4.8 31.6 3.4 33.6 1 35Z" fill="#f4efe0" stroke="none"/>',
     finSpots: [[34, 8, 5], [58, 4.4, 6], [8, 12, 5], [8, 26, 5]],
     gill: 'M83 12.2 C87.6 17 87.6 23 82.6 27', mouthLine: 'M100 19.6 C96.6 20.6 93 21 89.4 20.4',
-    eye: [92, 15.6, 2.6, '#cfc8a0', '#3a3a2a'], teeth: 'M96 20.6 l.4 1.4 l.5 -1.3 M93.4 20.9 l.4 1.2 l.5 -1.1', mouth: [96.2, 21.6],
+    eye: [92, 15.6, 2.6, '#cfc8a0', '#3a3a2a'], teeth: 'M96 20.6 l.4 1.4 l.5 -1.3 M93.4 20.9 l.4 1.2 l.5 -1.1', mouth: [95.2, 22.9],
   },
   bass: {   // a deep, heavy smallmouth: bronze with faint dark vertical bars, a long jaw back under the eye, red eye, dark streaks back from it
     body: 'M14 16 C24 10 38 5.4 54 5 C66 4.8 78 7.2 86 10.8 C92 13.2 97 16 99.4 19 C98 21.4 95 23.2 91 24.8 C82 28.4 70 32 56 32.4 C40 32.6 26 28 14 23Z',
@@ -386,7 +400,7 @@ const SPECIES = {
       return g + '<path d="M20 25 C40 31 64 32 88 25" stroke="#f6efd8" stroke-width="1.6" opacity=".45"/><path d="M22 10.6 C40 6 62 5.6 80 9" stroke="#20180a" stroke-width="2" opacity=".35"/><path d="M89.6 14.6 L82.4 16.6 M90 17 L83 21.4 M90.4 12.4 L84.4 11.6" stroke="#2a1e0e" stroke-width="1.1" opacity=".6"/>'; },
     over: '', finSpots: [[44, 3, 4], [9, 12, 3], [9, 26, 3]],
     gill: 'M84.4 10.6 C89 16 89 23 83.4 28.4', mouthLine: 'M99.4 19 C95 19.6 90 19.8 86.4 18.6',
-    eye: [92.4, 13.6, 2.1, '#b8422a', '#120a06'], teeth: '', mouth: [97.2, 20.4],
+    eye: [92.4, 13.6, 2.1, '#b8422a', '#120a06'], teeth: '', mouth: [95.3, 22.6],
   },
   trout: {   // a rainbow: green-olive back peppered with black spots (spots on the dorsal and tail too), a pink stripe down the side and a pink cheek, silver belly, the little adipose fin
     body: 'M14 16.6 C24 12.6 40 10 56 9.4 C70 9 82 10.4 90 13 C95 14.6 98.6 17 100 19.4 C98.4 21.8 95 23.4 90 25 C80 28 66 29.8 52 29.6 C36 29.4 24 26.4 14 23Z',
@@ -403,7 +417,7 @@ const SPECIES = {
       return g + '<circle cx="28.4" cy="11" r=".4" fill="#14100a" stroke="none"/><path d="M33.8 33.2 C35.4 33.6 36.6 33.4 37 33.4 M60.4 35.4 C61.6 35.6 62.4 35.6 63 35.6" stroke="#f4f0e2" stroke-width="1.1"/>'; })(),
     finSpots: [],
     gill: 'M83 12.4 C87.6 17 87.6 23 82.6 27', mouthLine: 'M100 19.4 C96.6 20.4 93.4 20.8 90.4 20.2',
-    eye: [92.2, 15.8, 2, '#c9c4ae', '#120a06'], teeth: '', mouth: [96.6, 21.4],
+    eye: [92.2, 15.8, 2, '#c9c4ae', '#120a06'], teeth: '', mouth: [95.2, 22.8],
   },
 };
 // the picture function a board takes: fits the fish into the board, facing right (or left with flip), and notes
@@ -531,9 +545,9 @@ function mounts() {
   // sized like the real fish next to each other: the musky (about 50") is the big one, the walleye (about 30") next,
   // then the trout and the smallmouth
   return `<g filter="url(#mix)">` + skinMusky('musky', XL + 1, 16, 84) +
-    board('walleye', 144, 18, 64, 28, fishArt('walleye')) +
-    board('bass', -22, 66, 48, 22, fishArt('bass')) +
-    board('trout', 160, 66, 52, 22, fishArt('trout', true)) +
+    board('walleye', 147, 21, 58, 21, fishArt('walleye')) +
+    board('bass', -20, 68, 44, 17, fishArt('bass')) +
+    board('trout', 162, 68, 48, 18, fishArt('trout', true)) +
     deer('deer', 100, 73) + '</g>';
 }
 
