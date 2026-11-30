@@ -29,9 +29,11 @@ body{opacity:1!important}
 .c-family{background-image:linear-gradient(100deg,rgba(232,150,176,0),rgba(232,150,176,.55) 5%,rgba(232,150,176,.5) 95%,rgba(232,150,176,0))}
 .c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
 /* to-dos: a hand-drawn box; checking it draws the tick and the strike-through in 3 steps (no filters on the moving bits) */
-.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.home .cb{position:relative;flex:0 0 auto;width:17px;height:17px;transform:translateY(3px)}
-.home .cb svg{position:absolute;left:-3px;top:-6px;width:26px;height:26px;overflow:visible}
+.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:28px;gap:14px;margin:0;padding:10px 6px 8px;border-bottom:1px dashed rgba(29,24,18,.4)}
+.home .todo .col{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;min-width:0}
+.home .todo .note{font-size:18px;margin-left:0;white-space:nowrap}
+.home .cb{position:relative;flex:0 0 auto;width:23px;height:23px;transform:translateY(3px)}
+.home .cb svg{position:absolute;left:-4px;top:-8px;width:35px;height:35px;overflow:visible}
 .home .tick{stroke-dasharray:40;stroke-dashoffset:40}
 .home .todo.s1 .tick{stroke-dashoffset:26} .home .todo.s2 .tick{stroke-dashoffset:12} .home .todo.s3 .tick{stroke-dashoffset:0}
 .home .strike{position:absolute;left:-3px;right:-3px;top:52%;height:6px;pointer-events:none;clip-path:inset(0 100% 0 0)}
@@ -82,6 +84,20 @@ const SOON = [
   [1, '7:00 Midweek meeting'], [2, 'Rent due'], [2, '6:00 Dinner with Mom & Dad'], [4, '2:00 Dentist'],
 ];
 
+// checked-off to-dos stay checked (and can be un-checked) for the rest of the day. At midnight they're locked in as
+// done and leave Home. (Test only: when every sample to-do is done, the sample list comes back.)
+const KEY = 'fn.homeTest', dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = dayKey(now);
+let st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
+st = st || { date: today, checked: [], done: [] };
+if (st.date !== today) { st.done.push(...st.checked); st.checked = []; st.date = today; }
+let todos = TODOS.filter(t => !st.done.includes(t.what));
+if (!todos.length) { st.done = []; todos = TODOS.slice(); }
+const checked = st.checked, saveSt = () => localStorage.setItem(KEY, JSON.stringify(st)); saveSt();
+// left open past midnight: lock today's checks and start the new day
+const midnight = new Date(now); midnight.setHours(24, 0, 1, 0);
+setTimeout(() => location.reload(), midnight - now);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && dayKey(new Date()) !== today) location.reload(); });
+
 const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
 const tickSVG = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3.4 6.2 C3 10.5 3.3 15 3.6 19.4 C8 19.8 12.6 19.6 17.3 19.9 C17.6 15.3 17.4 10.6 17.6 6 C13 5.6 8.1 6 3.4 6.2 Z" fill="none" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
   <path class="tick" d="M5.5 12.8 L9.6 17.4 L22.5 1.2" fill="none" stroke="#1d1812" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -92,10 +108,10 @@ const el = document.getElementById('page');
 el.innerHTML = `<figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
     <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin" decoding="async">
     <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>
+  <h2 class="sec">To do <small id="left"></small></h2>
+  ${todos.length ? todos.map(t => { const on = checked.includes(t.what); return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${t.what}" aria-pressed="${on}"><span class="cb">${tickSVG}</span><span class="col">${word(t.what, t.cat)}${t.note ? `<span class="note${t.late ? ' late' : ''}">${t.note}</span>` : ''}</span></button>`; }).join('') : '<p class="empty">Nothing to do today.</p>'}
   <h2 class="sec">Today</h2>
   ${TODAY.length ? TODAY.map(e => `<div class="it"><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${e.what}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
-  <h2 class="sec">To do <small id="left"></small></h2>
-  ${TODOS.map((t, i) => `<button type="button" class="it todo" data-i="${i}" aria-pressed="false"><span class="cb">${tickSVG}</span>${word(t.what, t.cat)}${t.note ? `<span class="note${t.late ? ' late' : ''}">${t.note}</span>` : ''}</button>`).join('')}
   <button type="button" class="soon"><b>Coming up <span class="go">›</span></b>${[...new Set(SOON.map(s => s[0]))].map(n =>
     `<span class="row"><span class="d">${SHORT[T(n).getDay()]}</span><span>${SOON.filter(s => s[0] === n).map(s => s[1]).join(' · ')}</span></span>`).join('')}</button>`;
 mountScene(el.querySelector('.scene'), { season, time, guy });
@@ -109,6 +125,7 @@ const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 el.addEventListener('click', async e => {
   const b = e.target.closest('.todo'); if (b) { if (b.dataset.busy) return; b.dataset.busy = 1;
     const on = !b.classList.contains('s3'); b.setAttribute('aria-pressed', on);
+    const w = b.dataset.w; st.checked = st.checked.filter(x => x !== w); if (on) st.checked.push(w); saveSt();
     if (on) { for (const s of ['s1', 's2', 's3']) { b.classList.remove('s1', 's2', 's3'); b.classList.add(s); await wait(TICK); } window.fieldScene?.checkOff(); }
     else { for (const s of ['s2', 's1', '']) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); } window.fieldScene?.addTodo(); }
     delete b.dataset.busy; left(); return; }
