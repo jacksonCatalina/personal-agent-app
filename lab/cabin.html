@@ -541,7 +541,11 @@ function deer(id, cx, y) {
 // (grin: teeth showing, as on the trail). q thins the lines when it's scaled up.
 const hisHead = (grin, q) => { const w = v => f1(v * q);
   let s = `<ellipse cx="61.6" cy="18.4" rx="6" ry="7.6" fill="#e6aa88" stroke-width="${w(.6)}"/>`;
-  // (his hair is each painting's own, drawn over the head)
+  // his hair, after the photos: short on the sides, pushed up and back on top with some volume, swept a little to
+  // one side, the forehead showing; strands drawn light and dark so it reads as hair, not a cap
+  s += `<path d="M55.6 16.4 C55 13 55.4 10.6 56.6 9 C57.4 6.6 59.6 4.4 62.6 4.2 C65.6 4 68 5.6 68.4 8.4 C69 10.6 68.8 13.6 67.8 16.4 C67.6 14.4 67 13 66.2 12.4 C64.8 11.8 63 12.2 61.6 11.8 C60 11.4 58.4 11.8 57.4 12.6 C56.6 13.4 56 14.8 55.6 16.4Z" fill="#7e5434" stroke-width="${w(.5)}"/>`;
+  s += `<path d="M58 11.6 C58.4 8.6 60.4 6.2 63.4 5.4 M60.6 11.6 C61.2 8.6 63.2 6.6 66.2 6.4 M63.6 12 C64.6 9.6 66.2 8.4 68.2 8.8" stroke="#b08452" stroke-width="${w(.45)}"/><path d="M59.2 11.6 C59.8 9 61.6 7 64.4 6 M62.2 11.8 C63 9.2 64.8 7.6 67.4 7.4 M56.6 12.6 C56.8 10.6 57.6 8.8 59 7.6" stroke="#5a3820" stroke-width="${w(.4)}"/>`;
+  s += `<path d="M55.7 15 C55.5 16.4 55.6 17.6 55.9 18.6 M67.7 15 C67.9 16.4 67.8 17.6 67.5 18.6" stroke="#6e4428" stroke-width="${w(.7)}"/>`;
   // the beard: from the sideburns down round the jaw to the chin, open over the cheeks, up to the moustache
   s += `<path d="M55.6 16.6 C55.2 23 57.6 27.9 61.6 27.9 C65.6 27.9 68 23 67.6 16.6 L66.8 17.2 C66.8 20.4 66 22.4 64.4 23 C63.8 22.1 62.7 21.6 61.6 21.6 C60.5 21.6 59.4 22.1 58.8 23 C57.2 22.4 56.4 20.4 56.4 17.2Z" fill="#8a5a36" stroke="none" opacity=".88"/>`;
   s += `<path d="M57 22 l.4 1.2 M58.4 25.4 l.4 .8 M61.6 26.6 v.8 M64.6 25.4 l-.4 .8 M66.2 22 l-.4 1.2" stroke="#5e3a20" stroke-width="${w(.35)}"/>`;
@@ -579,7 +583,7 @@ const hisHead = (grin, q) => { const w = v => f1(v * q);
     s += `<path d="M46 68 L47.4 40 C48 33.6 52.6 30.4 58 29.6 L66 29.6 C72 30.4 76.4 33.6 77.6 40 L80 68Z" fill="#cdb48f" stroke-width=".7"/>`;
     s += `<path d="M57 29.8 L61.6 45 L66.4 29.8Z" fill="#f6f2e8" stroke-width=".5"/><path d="M57 29.8 L60 38 L56.4 35Z M66.4 29.8 L63.4 38 L67 35Z" fill="#b89e78" stroke-width=".45"/>`;
     s += `<path d="M70 40 l4 -6" stroke="#6e8a5a" stroke-width=".8"/><circle cx="71" cy="39.6" r="2" fill="#e8763a" stroke-width=".45"/><path d="M70 39.4 q1 -.8 2 0" stroke="#b84a1e" stroke-width=".4"/>`;
-    s += `<path d="M59.6 25 h4 v5.4 h-4Z" fill="#e0a283" stroke="none"/>${hisHead(false, 1)}<path d="M55.4 17.6 L55.6 13 C56 8 60 5.8 63.6 6.2 C67.6 6.6 69.6 9.6 68.6 14.4 L68 17.4 L67.2 13.6 L65.6 12.4 L64.4 13.4 L62.6 11.4 L60.8 12.6 L59.2 11.6 L57.8 13.4 L56.6 13.2Z" fill="#7a5232" stroke-width=".5"/><path d="M58 8.6 C60 7.4 63 7.4 66 8.6 M59 10 C61 9.2 63.6 9.2 66.4 10.4" stroke="#a8784a" stroke-width=".5"/>`;
+    s += `<path d="M59.6 25 h4 v5.4 h-4Z" fill="#e0a283" stroke="none"/>${hisHead(false, 1)}`;
     // the certificate held up between them (blank lines only), and their hands on it
     s += `<g transform="rotate(-3 48 51)"><rect x="37.6" y="41" width="21" height="19" fill="#f8f6ee" stroke-width=".55"/><path d="M41 43.6 h8 M39.6 46.4 h18 M39.6 48.8 h18 M39.6 51.2 h18 M39.6 53.6 h18 M39.6 56.4 h9 M50 57 c1 -1 2 1 3 0 s2 -1 3 0" stroke="#9a948a" stroke-width=".4"/><circle cx="41" cy="51" r="1.1" fill="none" stroke="#9a948a" stroke-width=".35"/></g>`;
     s += `<ellipse cx="38.6" cy="56" rx="2.2" ry="2.8" fill="#ebb896" stroke-width=".45"/><ellipse cx="57.6" cy="45.6" rx="2.6" ry="3" fill="#e6aa88" stroke-width=".45"/><path d="M56.4 46.8 h2" stroke="#d9a63e" stroke-width=".6"/>`;
@@ -606,7 +610,7 @@ const hisHead = (grin, q) => { const w = v => f1(v * q);
     // him: up close on the left, dark green tee, the red-brown pack strap, short beard, big grin
     s += `<path d="M0 68 V50 C4 45 12 43.4 22 44 C31 44.6 38 47 41 53 L43 68Z" fill="#2e4a3a" stroke-width=".7"/>`;
     s += `<path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="${K}" stroke-width="3.6"/><path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="#a8482a" stroke-width="2.6"/>`;
-    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><g transform="translate(22 27.4) scale(2.16) translate(-61.6 -18.4)">${hisHead(true, 1 / 2.16)}</g><path d="M9 24 L9.4 17 C10.8 10.4 16 7.2 22 7.2 C29 7.2 34.8 10.4 35.8 17.6 L35.4 24 L33.6 18.6 L31.6 17.2 L29.8 18.4 L27.6 15.8 L25.2 17.2 L22.6 15.2 L20.2 16.8 L17.6 15.6 L15.4 17.8 L13.2 17 L11.4 19.6Z" fill="#7a5232" stroke-width=".55"/><path d="M14 11 C17 8.6 24 8 30 10.4 M13 13.6 C17 11.6 24 11 31.6 13.4 M24 7.4 l1.6 -2 M27 7.8 l2.2 -1.4" stroke="#a8784a" stroke-width=".6"/>`;
+    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><g transform="translate(22 27.4) scale(2.16) translate(-61.6 -18.4)">${hisHead(true, 1 / 2.16)}</g>`;
     s += `<rect x="0" y="0" width="100" height="68" fill="#fff4d0" stroke="none" opacity=".08"/>`;   // the sun washing over it all
     return s; } },
 };
