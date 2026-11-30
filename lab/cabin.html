@@ -254,9 +254,16 @@ const MOUTH = {};   // id -> [x, y, which way the fish faces (-1 left, 1 right),
 // the lure each fish was caught on, hanging from its mouth on a short leader (only in the close-up)
 const LURE = { musky: 'bucktail', walleye: 'jig', bass: 'crank', trout: 'spoon' };
 function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) return '';
-  const [mx, my, dir, u] = m, k = u / 10 * 1.7, lx = mx + dir * .5 * k, ly = my + 5 * k;   // where the lure hangs: just below and in front of the mouth
-  const P = (dx, dy) => `${f1(lx + dx * k)} ${f1(ly + dy * k)}`;
-  let g = `<path d="M${f1(mx)} ${f1(my)} C${P(dir * .6, -3)} ${P(0, -2)} ${P(0, 0)}" stroke="#d8d4c8" stroke-width="${f1(.35 * k)}" fill="none"/>`;   // the leader
+  const [mx, my, dir, u] = m, k = u / 10 * 1.7, lx = mx, ly = my + 5.4 * k;   // the lure hangs straight down from the jaw
+  const P = (dx, dy) => `${f1(lx + dx * k)} ${f1(ly + dy * k)}`, Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + dy * k)}`;
+  // the treble hook, stuck through the jaw: one point comes out through the lip (barb showing), its bend hooked round
+  // the jaw; the shank drops straight down to its eye and a split ring, and the lure hangs from that. The other two
+  // points of the treble stick out to either side at the top.
+  const hookW = f1(.42 * k);
+  let g = `<path d="M${Q(dir * .9, -1.6)} l${f1(dir * -.35 * k)} ${f1(.5 * k)} M${Q(dir * .9, -1.6)} C${Q(dir * .4, -2.4)} ${Q(-dir * .9, -1.4)} ${Q(-dir * .6, .4)} C${Q(-dir * .4, 1.2)} ${Q(0, 1.4)} ${Q(0, 2)} L${Q(0, 4.2)}" stroke="#a9a9a4" stroke-width="${hookW}" fill="none"/>
+    <path d="M${Q(0, 1.6)} C${Q(-1.6, 1.8)} ${Q(-2, .4)} ${Q(-1.6, -.4)} l${f1(.3 * k)} ${f1(.4 * k)} M${Q(0, 1.6)} C${Q(1.6, 1.8)} ${Q(2, .4)} ${Q(1.6, -.4)} l${f1(-.3 * k)} ${f1(.4 * k)}" stroke="#a9a9a4" stroke-width="${hookW}" fill="none"/>
+    <circle cx="${Q(0, 4.6).split(' ')[0]}" cy="${Q(0, 4.6).split(' ')[1]}" r="${f1(.45 * k)}" stroke="#a9a9a4" stroke-width="${f1(.3 * k)}" fill="none"/>
+    <circle cx="${Q(0, 5.2).split(' ')[0]}" cy="${Q(0, 5.2).split(' ')[1]}" r="${f1(.55 * k)}" stroke="#8a8a86" stroke-width="${f1(.3 * k)}" fill="none"/>`;
   if (kind === 'bucktail') g += `<path d="M${P(0, 0)} L${P(0, 9)}" stroke="#9a9a96" stroke-width="${f1(.5 * k)}"/>
      <path d="M${P(0, 1)} C${P(-2.8, 1.6)} ${P(-2.8, 5.4)} ${P(0, 6)} C${P(2.8, 5.4)} ${P(2.8, 1.6)} ${P(0, 1)}Z" fill="#e2bf55" stroke-width="${f1(.4 * k)}"/><path d="M${P(-.8, 2.4)} L${P(.6, 4.8)}" stroke="#fff3c2" stroke-width="${f1(.4 * k)}"/>
      <circle cx="${P(0, 7).split(' ')[0]}" cy="${P(0, 7).split(' ')[1]}" r="${f1(.9 * k)}" fill="#c9442d" stroke-width="${f1(.3 * k)}"/>
