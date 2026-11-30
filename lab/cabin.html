@@ -271,10 +271,10 @@ function room() {
    <path d="M86 31 C83 28 82 26 84 24 M114 31 C117 28 118 26 116 24 M90 34 C88 36 88 38 90 39 M110 34 C112 36 112 38 110 39" stroke="#e9dfc6" stroke-width=".7"/>`;
   [84, 92, 100, 108, 116].forEach((x, i) => { const y = i % 2 ? 29.4 : 30.2;
     s += `<circle cx="${x}" cy="${y - 4}" r="5" fill="url(#candle)" stroke="none"/><path d="M${x - .9} ${y} V${y - 3} H${x + .9} V${y}Z" fill="#efe6cf" stroke-width=".35"/><path d="M${x} ${y - 3.2} C${x - .8} ${y - 4} ${x - .3} ${y - 5.4} ${x} ${y - 6} C${x + .3} ${y - 5.4} ${x + .8} ${y - 4} ${x} ${y - 3.2}Z" fill="#ffcf5a" stroke-width=".3"/>`; });
-  // two little framed pictures: a pine-and-mountain painting, and an old photo of a big fish held up
-  s += `<g transform="translate(-14 0)"><rect x="44" y="70" width="22" height="17" fill="#3a2412" stroke-width=".6"/><rect x="46.5" y="72.5" width="17" height="12" fill="#c9b98f" stroke-width=".4"/>
+  // two little framed pictures: a pine-and-mountain painting, and an old photo of a big fish held up (hung a little off-line from the paintings above them, like a gallery wall)
+  s += `<g transform="translate(-17 -1)"><rect x="44" y="70" width="22" height="17" fill="#3a2412" stroke-width=".6"/><rect x="46.5" y="72.5" width="17" height="12" fill="#c9b98f" stroke-width=".4"/>
    <path d="M46.5 82 L51 76 L54 79.5 L57.5 74 L63.5 82Z" fill="#6e7f86" stroke-width=".4"/><path d="M48.5 84.5 L50 80 L51.5 84.5Z M59 84.5 L60.5 80.5 L62 84.5Z" fill="#3f5a3a" stroke-width=".35"/></g>`;
-  s += `<g transform="translate(6 0)"><rect x="135" y="66" width="18" height="22" fill="#2a1a0e" stroke-width=".6"/><rect x="137.5" y="68.5" width="13" height="17" fill="#d8ccb0" stroke-width=".4"/>
+  s += `<g transform="translate(4 -1)"><rect x="135" y="66" width="18" height="22" fill="#2a1a0e" stroke-width=".6"/><rect x="137.5" y="68.5" width="13" height="17" fill="#d8ccb0" stroke-width=".4"/>
    <circle cx="144" cy="72.6" r="1.6" fill="#7a6a58" stroke="none"/><path d="M141.6 84 V77 C141.6 75.4 146.4 75.4 146.4 77 V84Z" fill="#7a6a58" stroke="none"/><path d="M138.6 79 C141 78.2 147 78.2 149.6 79.4 C147 80.4 141 80.4 138.6 79Z" fill="#5e6a5a" stroke-width=".3"/></g>`;
   // on the far walls: an old canoe paddle hung low on the left, a crossed pair of snowshoes on the right
   s += `<path d="M${XL + 8} 90 L${XL + 9} 112 C${XL + 2} 117 ${XL + 2} 134 ${XL + 9.4} 145 C${XL + 17} 134 ${XL + 17} 117 ${XL + 10.6} 112 L${XL + 11} 90Z" fill="#b08a5a" stroke-width=".8"/>
@@ -658,7 +658,7 @@ function mounts() {
     board('walleye', 147, 21, 58, 21, fishArt('walleye')) +
     board('bass', -20, 68, 44, 17, fishArt('bass')) +
     board('trout', 162, 68, 48, 18, fishArt('trout', true)) +
-    deer('deer', 100, 73) + painting('wed', 32, 52.6, 19, 14) + painting('trail', 141, 50.4, 19, 14) + '</g>';
+    deer('deer', 100, 73) + painting('wed', 34.4, 50.4, 19, 14) + painting('trail', 146, 47.2, 19, 14) + '</g>';
 }
 
 // ---- the fire: four drawings of the flames, swapped on the app's beat ----
