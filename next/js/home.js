@@ -64,6 +64,23 @@ const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
   return ` style="translate:${((r() - .4) * 6).toFixed(1)}px ${((r() - .5) * 1.6).toFixed(1)}px;rotate:${((r() - .5) * rot * 2).toFixed(2)}deg"`; };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// ---- TEST (2026-11-29, open the app with ?tape): after the cover opens, the picture drops onto the page (a little
+// crooked, settling straight) and two strips of tape press on, then the fisherman casts. The tape baked into the
+// picture is trimmed off (just above the photo's border) and drawn as separate strips so they can go on last.
+const TAPE_TEST = new URLSearchParams(location.search).has('tape');
+let firstRender = true, taping = null;   // taping: { fig, done } while the first Home waits to be taped in
+const TAPES = '<i class="tape tl" aria-hidden="true"></i><i class="tape tr" aria-hidden="true"></i>';
+// play it (main.js calls this once the cover is open); resolves when the fisherman can cast
+export async function tapeIn() {
+  if (!taping) return; const { fig, done } = taping; taping = null;
+  const steps = async (el, names) => { for (const n of names) { el.dataset.s = n; await wait(TICK); } };
+  await wait(TICK);
+  await steps(fig, ['d1', 'd2', 'd3', 'd4']);
+  await wait(TICK);
+  for (const t of fig.querySelectorAll('.tape')) await steps(t, ['t1', 't2', 't3']);
+  done();
+}
+
 // draw Home into el. onCalendar: open the Calendar (from "Coming up").
 export function renderHome(el, { onCalendar } = {}) {
   const now = new Date(), today = dayKey(now), st = loadState(today), save = () => localStorage.setItem(KEY, JSON.stringify(st));
@@ -76,9 +93,10 @@ export function renderHome(el, { onCalendar } = {}) {
       `${t.note ? `<span class="note${t.late ? ' late' : ''}">${esc(t.note)}</span>` : ''}</span></button>`; };
   const days = [...new Set(SOON.map(s => s[0]))];
 
-  el.innerHTML = `<div class="home"><figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
+  const tapeNow = TAPE_TEST && firstRender; firstRender = false;
+  el.innerHTML = `<div class="home"><figure class="scene ${time}${TAPE_TEST ? ' taped' : ''}" data-scene="${season}-${time}-${guy}"${tapeNow ? ' data-s="d0"' : ''}>
       <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="async">
-      <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>
+      <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption>${TAPE_TEST ? TAPES.replace(/<i /g, tapeNow ? '<i data-s="t0" ' : '<i ') : ''}</figure>
     <div class="ink"><h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
     ${todos.length ? todos.map(todoHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
@@ -87,7 +105,8 @@ export function renderHome(el, { onCalendar } = {}) {
       `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
-  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
+  let start; if (tapeNow) start = new Promise(done => { taping = { fig: home.querySelector('.scene'), done }; });
+  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
   count();

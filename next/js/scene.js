@@ -58,7 +58,8 @@ const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none
 let live = null;   // the scene currently on screen
 
 // fish: how many fish the pond opens with (Home passes the to-dos still to do)
-export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS }) {
+// start: optional promise; he waits for it before his first cast (Home's tape-in test)
+export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS, start }) {
   live?.destroy();
   if (!document.getElementById('sc-style')) { const s = document.createElement('style'); s.id = 'sc-style'; s.textContent = STYLE; document.head.appendChild(s); }
   const root = document.createElement('div'); root.className = `sc ${season} ${time}`;
@@ -192,7 +193,7 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   for (const f of fish) await addEl(f);
   for (const i of day.grown) q('.sc-plants').appendChild(await plantEl(i, 4));
   await drawPile();
-  run(); queue.push(() => play(REOPEN[guy] || OPEN[season])); go();
+  run(); queue.push(async () => { await start; return play(REOPEN[guy] || OPEN[season]); }); go();
 
   live = { destroy() { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); queue.length = 0; root.remove(); if (live === this) live = null; },
     addTodo: size => { queue.push(() => addTodo(size)); go(); }, checkOff: () => { if (fish.length) { queue.push(checkOff); go(); } }, count: () => ({ left: fish.length, done: day.done }) };
