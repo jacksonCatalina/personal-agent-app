@@ -62,18 +62,20 @@ export function renderCalendar(root) {
 
   // ---- the month page ----
   function monthHTML() { const y = month.getFullYear(), m = month.getMonth(), start = addDays(month, -month.getDay());
+    let rows = 0; for (let w = 0; w < 6; w++) { if (w > 3 && addDays(start, w * 7).getMonth() !== m) break; rows++; }
+    // the weeks stretch to fill the screen, so a 5-week month has room for a third item in each day
+    const fit = rows <= 5 ? 3 : 2;
     let cells = '';
-    for (let w = 0; w < 6; w++) { const ws = addDays(start, w * 7); if (w > 3 && ws.getMonth() !== m) break;
+    for (let w = 0; w < rows; w++) { const ws = addDays(start, w * 7);
       cells += `<button class="wk" data-week="${iso(ws)}" aria-label="Week of ${md(ws)}">&rsaquo;</button>`;
       for (let k = 0; k < 7; k++) { const d = addDays(ws, k), s = iso(d), o = onDay(s), all = [...o.cal, ...o.todo, ...o.due];
         cells += `<button class="day${d.getMonth() !== m ? ' other' : ''}${s === iso(today) ? ' today' : ''}" data-day="${s}"><span class="n">${d.getDate()}</span>` +
-          all.slice(0, 2).map(i => `<span class="e"><span class="hl c-${i.cat}">${i.what}</span></span>`).join('') +
-          (all.length > 2 ? `<span class="more">+${all.length - 2}</span>` : '') + `</button>`; } }
+          all.slice(0, fit).map(i => `<span class="e"><span class="hl c-${i.cat}">${i.what}</span></span>`).join('') +
+          (all.length > fit ? `<span class="more">+${all.length - fit}</span>` : '') + `</button>`; } }
     // the month name is the page's heading; the category filters sit under the grid like a key
     return `<div class="mhead"><button class="pg" data-mon="-1" aria-label="Last month">&lsaquo;</button><h1 class="name ink">${MONTHS[m]} ${y}</h1><button class="pg" data-mon="1" aria-label="Next month">&rsaquo;</button></div>
-      <div class="grid"><span class="wd"></span>${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('')}${cells}</div>
-      <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>
-      <p class="hint">Tap a day for its planner page, or › for the week. Tap a category to hide or show it.</p>`; }
+      <div class="grid" style="--rows:${rows}"><span class="wd"></span>${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('')}${cells}</div>
+      <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>`; }
 
   // ---- page turns, the same fold as the app's page: a corner lifts, the page folds back along a crease showing its back
   // (pen hatching along the fold, wobbly ink edge, a soft shadow), in 6 drawings at 8 a second. Forward (open a

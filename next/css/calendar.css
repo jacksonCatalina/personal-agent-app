@@ -33,7 +33,11 @@
 .cal .grid{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));border-top:1.6px solid rgba(29,24,18,.75)}
 .cal .wd{font:400 16px var(--list);text-align:center;color:#6b5f4a;-webkit-text-stroke:.45px currentColor;padding:2px 0;border-bottom:1.6px solid rgba(29,24,18,.75)}
 .cal .wk{all:unset;cursor:pointer;font:400 18px var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;text-align:center;border-bottom:1px solid rgba(29,24,18,.35);padding-top:4px}
-.cal .day{all:unset;cursor:pointer;min-height:78px;border-left:1px solid rgba(29,24,18,.35);border-bottom:1px solid rgba(29,24,18,.35);padding:2px 2px 3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent}
+/* on the Calendar the page keeps only a small margin at the bottom, so the month can use the room */
+.leaf:has(.cal){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--over,0px))}
+/* the weeks stretch to fill the screen: whatever height is left after the month name, weekday letters, the category
+   key and the page's margins, shared between the month's 4-6 weeks (--rows, set in calendar.js) */
+.cal .day{all:unset;cursor:pointer;min-height:max(78px,calc((var(--fullh,100vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--over,0px) - var(--cal-chrome,290px)) / var(--rows,6)));border-left:1px solid rgba(29,24,18,.35);border-bottom:1px solid rgba(29,24,18,.35);padding:2px 2px 3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent}
 .cal .day:nth-child(8n){border-right:1px solid rgba(29,24,18,.35)}
 .cal .day.other{opacity:.35}
 .cal .day .n{font:400 18px var(--list);line-height:1;color:var(--ink);-webkit-text-stroke:.6px currentColor;filter:url(#listpen)}
