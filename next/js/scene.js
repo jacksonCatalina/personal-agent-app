@@ -17,20 +17,30 @@ const json = u => fetch(u).then(r => r.json());
 // pictures, time-of-day colour baked in once per picture. Kept for the session, and the coloured copies are also saved
 // on the phone (Cache Storage, "tint-1"), so sunset and night only have to be coloured the first time, not every launch.
 // (Bump TINTS if the drawings or the colours change.)
-const cache = {}, TINTS = 'tint-1';
+// Every coloured copy is test-opened before it's used; one that won't open (iPhone has handed back unreadable saved
+// copies) is thrown away and made again, and if that fails too the plain drawing is used, never a broken picture.
+const cache = {}, TINTS = 'tint-2';
 const tintStore = () => ('caches' in self ? caches.open(TINTS) : Promise.reject());
+if ('caches' in self) caches.delete('tint-1').catch(() => {});   // the first version's copies (unreadable on iPhone)
+const opens = url => loadImg(url).then(() => url);
 function pic(src, t) { const key = src + '|' + t; if (cache[key]) return cache[key];
   if (t === 'midday') return cache[key] = loadImg(src).then(() => src).catch(() => src);
   const saved = `${new URL(src, location.href).href}?tint=${t}`;
   return cache[key] = (async () => {
-    try { const hit = await (await tintStore()).match(saved); if (hit) return URL.createObjectURL(await hit.blob()); } catch {}
+    try { const store = await tintStore(), hit = await store.match(saved);
+      if (hit) { const bytes = await hit.arrayBuffer(), type = hit.headers.get('Content-Type') || 'image/png';
+        if (bytes.byteLength) { const url = URL.createObjectURL(new Blob([bytes], { type }));
+          try { return await opens(url); } catch { URL.revokeObjectURL(url); } }
+        store.delete(saved).catch(() => {}); } } catch {}
     const im = await loadImg(src);
     const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), [r, gg, b] = TINT[t]; for (let i = 0; i < d.data.length; i += 4) { d.data[i] *= r; d.data[i + 1] *= gg; d.data[i + 2] *= b; }
     g.putImageData(d, 0, 0);
-    const blob = await new Promise(ok => c.toBlob(ok, 'image/webp', .9)); if (!blob) return src;
-    tintStore().then(s => s.put(saved, new Response(blob, { headers: { 'Content-Type': blob.type } }))).catch(() => {});
-    return URL.createObjectURL(blob); })().catch(() => src); }
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob || !blob.size) return src;
+    const bytes = await blob.arrayBuffer(), url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+    try { await opens(url); } catch { URL.revokeObjectURL(url); return src; }
+    tintStore().then(s => s.put(saved, new Response(bytes, { headers: { 'Content-Type': 'image/png' } }))).catch(() => {});
+    return url; })().catch(() => src); }
 
 const CATCH = [['swim0', 1], ['swim1', 1], ['swim2', 1], ['swim2b', 1], ['swim3', 2], ['bite', 2], ['biteB', 2],
   ['fightA', 1], ['fightC', 1], ['fightB', 1], ['fightC-b', 1], ['fightA-b', 1], ['fightC', 1], ['fightB-c', 1], ['fightC-b', 1], ['fightA', 1], ['fightB', 1],
@@ -210,7 +220,8 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   day.season = season; save();
   function spotSize(f) { const w = widthOf(f); return { w, h: w * (ASPECT[`${f.kind}-${f.size}`] || .45) }; }
   for (const f of fish) await addEl(f);
-  for (const i of day.grown) q('.sc-plants').appendChild(await plantEl(i, 4));
+  // today's plants; a spot grown in another season may have no plant in this one (e.g. switched to winter) — skip it
+  for (const i of day.grown) if (plantOf(i)) q('.sc-plants').appendChild(await plantEl(i, 4));
   await drawPile();
   run(); queue.push(async () => { await Promise.all([start, allPoses]); return play(OPENING); }); go();
 
