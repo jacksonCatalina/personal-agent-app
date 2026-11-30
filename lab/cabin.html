@@ -289,7 +289,7 @@ const LURE = { musky: 'bucktail', walleye: 'jig', bass: 'crank', trout: 'spoon' 
 function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) return '';
   const [mx, my, dir, u] = m, k = u / 10 * 1.7;
   // crank and spoon hang a little lower: their treble sits just under the jaw, with one prong going up into it
-  const oy = kind === 'crank' || kind === 'spoon' ? 2 : 0;
+  const oy = kind === 'crank' || kind === 'spoon' ? 1.7 : 0;
   const Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + (dy + oy) * k)}`, C = (dx, dy) => { const [a, b] = Q(dx, dy).split(' '); return `cx="${a}" cy="${b}"`; };
   const steel = '#b9b9b3', wire = w => `stroke="${steel}" stroke-width="${f1(w * k)}" fill="none"`;
   const ink = w => `stroke="#1d1812" stroke-width="${f1(w * k)}" fill="none"`;
