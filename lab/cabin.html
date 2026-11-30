@@ -382,7 +382,7 @@ const SPECIES = {
     over: '<path d="M50.6 9.6 C51 6.6 53.4 5.6 55 6.4 C55.4 8 54 9.6 50.6 9.6Z" fill="#14100a" stroke="none"/><path d="M1 35 C2 32.6 3 31 4.4 30 C4.8 31.6 3.4 33.6 1 35Z" fill="#f4efe0" stroke="none"/>',
     finSpots: [[34, 8, 5], [58, 4.4, 6], [8, 12, 5], [8, 26, 5]],
     gill: 'M83 12.2 C87.6 17 87.6 23 82.6 27', mouthLine: 'M100 19.6 C96.6 20.6 93 21 89.4 20.4',
-    eye: [92, 15.6, 2.6, '#cfc8a0', '#3a3a2a'], teeth: 'M96 20.6 l.4 1.4 l.5 -1.3 M93.4 20.9 l.4 1.2 l.5 -1.1', mouth: [95.2, 22.9],
+    eye: [92, 15.6, 2.6, '#cfc8a0', '#3a3a2a'], teeth: 'M96 20.6 l.4 1.4 l.5 -1.3 M93.4 20.9 l.4 1.2 l.5 -1.1', mouth: [95.2, 20.8],
   },
   bass: {   // a deep, heavy smallmouth: bronze with faint dark vertical bars, a long jaw back under the eye, red eye, dark streaks back from it
     body: 'M14 16 C24 10 38 5.4 54 5 C66 4.8 78 7.2 86 10.8 C92 13.2 97 16 99.4 19 C98 21.4 95 23.2 91 24.8 C82 28.4 70 32 56 32.4 C40 32.6 26 28 14 23Z',
@@ -395,7 +395,7 @@ const SPECIES = {
       return g + '<path d="M20 25 C40 31 64 32 88 25" stroke="#f6efd8" stroke-width="1.6" opacity=".45"/><path d="M22 10.6 C40 6 62 5.6 80 9" stroke="#20180a" stroke-width="2" opacity=".35"/><path d="M89.6 14.6 L82.4 16.6 M90 17 L83 21.4 M90.4 12.4 L84.4 11.6" stroke="#2a1e0e" stroke-width="1.1" opacity=".6"/>'; },
     over: '', finSpots: [[44, 3, 4], [9, 12, 3], [9, 26, 3]],
     gill: 'M84.4 10.6 C89 16 89 23 83.4 28.4', mouthLine: 'M99.4 19 C95 19.6 90 19.8 86.4 18.6',
-    eye: [92.4, 13.6, 2.1, '#b8422a', '#120a06'], teeth: '', mouth: [95.3, 22.6],
+    eye: [92.4, 13.6, 2.1, '#b8422a', '#120a06'], teeth: '', mouth: [95.3, 19.6],
   },
   trout: {   // a rainbow: green-olive back peppered with black spots (spots on the dorsal and tail too), a pink stripe down the side and a pink cheek, silver belly, the little adipose fin
     body: 'M14 16.6 C24 12.6 40 10 56 9.4 C70 9 82 10.4 90 13 C95 14.6 98.6 17 100 19.4 C98.4 21.8 95 23.4 90 25 C80 28 66 29.8 52 29.6 C36 29.4 24 26.4 14 23Z',
@@ -412,7 +412,7 @@ const SPECIES = {
       return g + '<circle cx="28.4" cy="11" r=".4" fill="#14100a" stroke="none"/><path d="M33.8 33.2 C35.4 33.6 36.6 33.4 37 33.4 M60.4 35.4 C61.6 35.6 62.4 35.6 63 35.6" stroke="#f4f0e2" stroke-width="1.1"/>'; })(),
     finSpots: [],
     gill: 'M83 12.4 C87.6 17 87.6 23 82.6 27', mouthLine: 'M100 19.4 C96.6 20.4 93.4 20.8 90.4 20.2',
-    eye: [92.2, 15.8, 2, '#c9c4ae', '#120a06'], teeth: '', mouth: [95.2, 22.8],
+    eye: [92.2, 15.8, 2, '#c9c4ae', '#120a06'], teeth: '', mouth: [95.2, 20.6],
   },
 };
 // the picture function a board takes: fits the fish into the board, facing right (or left with flip), and notes
@@ -537,7 +537,21 @@ function deer(id, cx, y) {
 }
 // ---- two little paintings of the two of them (loose painted takes on two photos: no names, no faces in detail) ----
 // Each is painted in a 100 x 68 box, then hung in a dark wooden frame; tap one to see it up close.
-const ART = {
+// his head, for both paintings (drawn where it sits in the wedding painting; the trail one scales it up): hair swept
+// up and back with a side part, a short full beard round the jaw that joins a moustache round the mouth, a warm smile
+// (grin: teeth showing, as on the trail). q thins the lines when it's scaled up.
+const hisHead = (grin, q) => { const w = v => f1(v * q);
+  let s = `<ellipse cx="61.6" cy="18.4" rx="6" ry="7.6" fill="#e6aa88" stroke-width="${w(.6)}"/>`;
+  s += `<path d="M55.2 17 C54.4 11 56.4 6.6 61 5.6 C65.6 4.8 69.4 7.4 68.6 13 C68.4 14.6 68.2 16 67.8 17.2 C67.4 14.4 66.4 12.6 64.6 12 C62.4 11.4 59.6 11.6 57.6 12.6 C56.4 13.6 55.6 15.2 55.2 17Z" fill="#7a5232" stroke-width="${w(.5)}"/>`;
+  s += `<path d="M57.4 9.6 C60 7.4 64 6.8 67.4 8.6 M58 11.2 C60.6 9.6 64.4 9.4 67.6 10.8 M59.4 6.4 C61 5.8 62.6 5.8 64 6.2" stroke="#a8784a" stroke-width="${w(.45)}"/>`;
+  // the beard: from the sideburns down round the jaw to the chin, open over the cheeks, up to the moustache
+  s += `<path d="M55.6 16.6 C55.2 23 57.6 27.9 61.6 27.9 C65.6 27.9 68 23 67.6 16.6 L66.8 17.2 C66.8 20.4 66 22.4 64.4 23 C63.8 22.1 62.7 21.6 61.6 21.6 C60.5 21.6 59.4 22.1 58.8 23 C57.2 22.4 56.4 20.4 56.4 17.2Z" fill="#8a5a36" stroke="none" opacity=".88"/>`;
+  s += `<path d="M57 22 l.4 1.2 M58.4 25.4 l.4 .8 M61.6 26.6 v.8 M64.6 25.4 l-.4 .8 M66.2 22 l-.4 1.2" stroke="#5e3a20" stroke-width="${w(.35)}"/>`;
+  s += grin ? `<path d="M59.2 23.6 C60.4 26 62.8 26 64 23.6Z" fill="#fbf6ea" stroke="#5a2a1a" stroke-width="${w(.35)}"/>`
+            : `<path d="M59.4 23.7 C60.6 25 62.6 25 63.8 23.7 C62.6 24.3 60.6 24.3 59.4 23.7Z" fill="#c07868" stroke="none"/><path d="M59.3 23.6 C60.5 25.2 62.7 25.2 63.9 23.6" stroke="#3a1a10" stroke-width="${w(.35)}"/>`;
+  s += `<path d="M58.5 23.4 C59.4 21.9 60.9 21.8 61.6 22.5 C62.3 21.8 63.8 21.9 64.7 23.4 C63.5 23 62.5 23.2 61.6 23.7 C60.7 23.2 59.7 23 58.5 23.4Z" fill="#6e4428" stroke="none"/>`;
+  s += `<path d="M57.6 15.6 q1.3 -.7 2.6 0 M62.8 15.6 q1.3 -.7 2.6 0" stroke="#5a3a20" stroke-width="${w(.5)}"/><path d="M58.4 17.8 q1 -.8 2 0 M62.8 17.8 q1 -.8 2 0" stroke="#2a1a12" stroke-width="${w(.5)}"/><path d="M61.9 18.6 q.6 1.8 -.4 2.2" stroke="#b07a5a" stroke-width="${w(.4)}"/>`;
+  return s; };const ART = {
   // the wedding day: a warm, dim hall, a lit doorway and black-framed glass doors behind, the red EXIT sign, a stone
   // column on the right; her in a white lace dress with long brown waves, him in a tan suit with an orange flower,
   // both smiling and holding up the signed certificate between them
@@ -554,17 +568,20 @@ const ART = {
     s += `<path d="M30 38.6 C31 37.6 41 37.6 42.6 38.6 L47 68 L25 68Z" fill="#f3eee2" stroke-width=".6"/>`;
     let lace = ''; const lr = rng(5150); for (let k = 0; k < 40; k++) lace += `M${f1(27 + lr() * 18)} ${f1(42 + lr() * 25)} l${f1((lr() - .5) * 1.6)} ${f1(.8 + lr())} `;
     s += `<path d="${lace}" stroke="#c9c0ac" stroke-width=".45"/>`;
-    s += `<path d="M34.6 27.6 h3.6 v4.6 h-3.6Z" fill="#e4ad8c" stroke="none"/><ellipse cx="36.4" cy="21.6" rx="5.2" ry="6.4" fill="#ebb896" stroke-width=".6"/>`;
-    s += `<path d="M30.8 20 C31 13.6 34 12 37 12.4 C40.6 12.8 42 15.6 42 20 C41 16.4 38 15 35 15.6 C33 16 31.6 17.6 30.8 20Z" fill="#5a3820" stroke="none"/><path d="M31 18 C29.6 24 30 30 31.6 34 M41.8 18 C43.4 24 43 30 41.6 34" stroke="#5a3820" stroke-width="2"/>`;
-    s += `<path d="M33.4 20.6 q1 -.8 2 0 M37.6 20.6 q1 -.8 2 0" stroke="#2a1a12" stroke-width=".55"/><path d="M33.6 24 C35 26.4 38 26.4 39.4 24Z" fill="#fbf6ea" stroke="#7a3a2a" stroke-width=".45"/>`;
+    s += `<path d="M35 27.4 h2.8 v4.8 h-2.8Z" fill="#e8b493" stroke="none"/><path d="M34.8 31 C35.6 33.2 37.2 33.2 38 31" stroke="#d9b24a" stroke-width=".3"/>`;
+    s += `<path d="M31.4 20.4 C31.4 15.6 33.6 14.2 36.4 14.2 C39.2 14.2 41.4 15.6 41.4 20.4 C41.4 24.6 39 28.2 36.4 28.2 C33.8 28.2 31.4 24.6 31.4 20.4Z" fill="#f0c2a2" stroke-width=".55"/>`;
+    // her hair: parted to one side, soft volume on top, long waves down past her shoulders
+    s += `<path d="M30.4 22 C29.4 14 32.6 10.4 37 10.6 C41.6 10.8 43.6 14.6 42.6 21 C41.6 17 39.6 15.2 37.4 15.2 C35.4 15.6 33.6 16.6 32.4 18.4 C31.6 19.4 31 20.6 30.4 22Z" fill="#5e3a22" stroke-width=".5"/>`;
+    s += `<path d="M31.2 18.6 C29.2 22.6 31.6 26 30 30 C29 33 30.6 35.4 29.6 38.6 M41.8 18.6 C43.8 22.6 41.6 26 43.2 30 C44.2 33 42.6 35.4 43.6 38.6" stroke="#5e3a22" stroke-width="2.3"/><path d="M33.4 12.6 C35.6 11.6 38.4 11.6 40.6 13 M30.6 24 C30 27 31.2 29 30.4 32 M42.4 24 C43 27 41.8 29 42.6 32" stroke="#9a6a40" stroke-width=".45"/>`;
+    // a soft, pretty face: brows, dark eyes with a flick of lashes, a touch of blush, a closed smile
+    s += `<path d="M33 18.6 q1.2 -.7 2.4 -.2 M37.6 18.4 q1.2 -.5 2.4 .2" stroke="#5e3a22" stroke-width=".4"/><ellipse cx="34.3" cy="20.6" rx=".55" ry=".72" fill="#2a1a12" stroke="none"/><ellipse cx="38.5" cy="20.6" rx=".55" ry=".72" fill="#2a1a12" stroke="none"/><path d="M33.6 20.2 l-.5 -.4 M39.2 20.2 l.5 -.4" stroke="#2a1a12" stroke-width=".3"/>`;
+    s += `<circle cx="33.6" cy="23.2" r="1.1" fill="#e8907a" stroke="none" opacity=".45"/><circle cx="39.2" cy="23.2" r="1.1" fill="#e8907a" stroke="none" opacity=".45"/><path d="M36.6 21.4 q.4 1.2 -.3 1.6" stroke="#c48a6a" stroke-width=".3"/>`;
+    s += `<path d="M34.8 24.7 C35.8 25.9 37.1 25.9 38.1 24.7 C37.1 25.1 35.8 25.1 34.8 24.7Z" fill="#c8606a" stroke="none"/><path d="M34.5 24.6 C35.6 26.1 37.3 26.1 38.4 24.6" stroke="#8a3a3a" stroke-width=".3"/>`;
     // him: jacket, open white collar, the flower, head and hair, short beard
     s += `<path d="M46 68 L47.4 40 C48 33.6 52.6 30.4 58 29.6 L66 29.6 C72 30.4 76.4 33.6 77.6 40 L80 68Z" fill="#cdb48f" stroke-width=".7"/>`;
     s += `<path d="M57 29.8 L61.6 45 L66.4 29.8Z" fill="#f6f2e8" stroke-width=".5"/><path d="M57 29.8 L60 38 L56.4 35Z M66.4 29.8 L63.4 38 L67 35Z" fill="#b89e78" stroke-width=".45"/>`;
     s += `<path d="M70 40 l4 -6" stroke="#6e8a5a" stroke-width=".8"/><circle cx="71" cy="39.6" r="2" fill="#e8763a" stroke-width=".45"/><path d="M70 39.4 q1 -.8 2 0" stroke="#b84a1e" stroke-width=".4"/>`;
-    s += `<path d="M59.6 25 h4 v5.4 h-4Z" fill="#e0a283" stroke="none"/><ellipse cx="61.6" cy="18.4" rx="6" ry="7.6" fill="#e6aa88" stroke-width=".6"/>`;
-    s += `<path d="M55.4 17.6 L55.6 13 C56 8 60 5.8 63.6 6.2 C67.6 6.6 69.6 9.6 68.6 14.4 L68 17.4 L67.2 13.6 L65.6 12.4 L64.4 13.4 L62.6 11.4 L60.8 12.6 L59.2 11.6 L57.8 13.4 L56.6 13.2Z" fill="#7a5232" stroke-width=".5"/><path d="M58 8.6 C60 7.4 63 7.4 66 8.6 M59 10 C61 9.2 63.6 9.2 66.4 10.4" stroke="#a8784a" stroke-width=".5"/>`;
-    s += `<path d="M55.8 20.4 C56 26.4 59 28.4 61.6 28.4 C64.4 28.4 67.4 26.4 67.4 20.4 C66 23.4 64 24.6 61.6 24.6 C59.2 24.6 57.2 23.4 55.8 20.4Z" fill="#8a5a36" stroke="none" opacity=".75"/>`;
-    s += `<path d="M58.4 17.6 q1 -.8 2 0 M62.8 17.6 q1 -.8 2 0" stroke="#2a1a12" stroke-width=".55"/><path d="M58.4 21.8 C60 24.2 63.4 24.2 65 21.8Z" fill="#fbf6ea" stroke="#5a2a1a" stroke-width=".45"/>`;
+    s += `<path d="M59.6 25 h4 v5.4 h-4Z" fill="#e0a283" stroke="none"/>${hisHead(false, 1)}`;
     // the certificate held up between them (blank lines only), and their hands on it
     s += `<g transform="rotate(-3 48 51)"><rect x="37.6" y="41" width="21" height="19" fill="#f8f6ee" stroke-width=".55"/><path d="M41 43.6 h8 M39.6 46.4 h18 M39.6 48.8 h18 M39.6 51.2 h18 M39.6 53.6 h18 M39.6 56.4 h9 M50 57 c1 -1 2 1 3 0 s2 -1 3 0" stroke="#9a948a" stroke-width=".4"/><circle cx="41" cy="51" r="1.1" fill="none" stroke="#9a948a" stroke-width=".35"/></g>`;
     s += `<ellipse cx="38.6" cy="56" rx="2.2" ry="2.8" fill="#ebb896" stroke-width=".45"/><ellipse cx="57.6" cy="45.6" rx="2.6" ry="3" fill="#e6aa88" stroke-width=".45"/><path d="M56.4 46.8 h2" stroke="#d9a63e" stroke-width=".6"/>`;
@@ -591,10 +608,7 @@ const ART = {
     // him: up close on the left, dark green tee, the red-brown pack strap, short beard, big grin
     s += `<path d="M0 68 V50 C4 45 12 43.4 22 44 C31 44.6 38 47 41 53 L43 68Z" fill="#2e4a3a" stroke-width=".7"/>`;
     s += `<path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="${K}" stroke-width="3.6"/><path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="#a8482a" stroke-width="2.6"/>`;
-    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><ellipse cx="22" cy="27" rx="13" ry="15.4" fill="#e2a280" stroke-width=".7"/>`;
-    s += `<path d="M9 24 L9.4 17 C10.8 10.4 16 7.2 22 7.2 C29 7.2 34.8 10.4 35.8 17.6 L35.4 24 L33.6 18.6 L31.6 17.2 L29.8 18.4 L27.6 15.8 L25.2 17.2 L22.6 15.2 L20.2 16.8 L17.6 15.6 L15.4 17.8 L13.2 17 L11.4 19.6Z" fill="#7a5232" stroke-width=".55"/><path d="M14 11 C17 8.6 24 8 30 10.4 M13 13.6 C17 11.6 24 11 31.6 13.4 M24 7.4 l1.6 -2 M27 7.8 l2.2 -1.4" stroke="#a8784a" stroke-width=".6"/>`;
-    s += `<path d="M10 29 C10.6 38 16 42.6 22 42.6 C28 42.6 33.4 38 34 29 C31.6 33.4 27 35.4 22 35.4 C17 35.4 12.4 33.4 10 29Z" fill="#8a5a36" stroke="none" opacity=".75"/>`;
-    s += `<path d="M15 25.6 q1.6 -1.2 3.2 0 M25.8 25.6 q1.6 -1.2 3.2 0" stroke="#2a1a12" stroke-width=".65"/><path d="M15.4 31 C18 35.6 26 35.6 28.6 31Z" fill="#fbf6ea" stroke="#5a2a1a" stroke-width=".5"/>`;
+    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><g transform="translate(22 27.4) scale(2.16) translate(-61.6 -18.4)">${hisHead(true, 1 / 2.16)}</g>`;
     s += `<rect x="0" y="0" width="100" height="68" fill="#fff4d0" stroke="none" opacity=".08"/>`;   // the sun washing over it all
     return s; } },
 };
