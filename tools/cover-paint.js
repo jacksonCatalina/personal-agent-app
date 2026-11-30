@@ -1,0 +1,80 @@
+// Paints the front cover's leather on a canvas (rough, mottled brown like the app icon; cream saddle stitching along
+// the top, right and bottom like Jackson's real journal; no monogram). Used only by bake-cover.html to bake
+// next/assets/cover-front.jpg; the app itself just shows that image.
+
+// ---- painting the leather ----
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function valueNoise(seed) { const r = rng(seed), P = new Float32Array(256 * 256); for (let i = 0; i < P.length; i++) P[i] = r();
+  const g = (x, y) => P[(y & 255) * 256 + (x & 255)], sm = t => t * t * (3 - 2 * t);
+  return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
+    const a = g(xi, yi), b = g(xi + 1, yi), c = g(xi, yi + 1), d = g(xi + 1, yi + 1); return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; }; }
+
+export function paintCover(cv, W, H, scale) {
+  const dpr = scale || Math.min(2, devicePixelRatio || 1), CW = Math.round(W * dpr), CH = Math.round(H * dpr);
+  cv.width = CW; cv.height = CH; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'), r = rng(11);
+
+  // 1. mottled leather like the icon: red-brown lights, deep brown mids and near-black stains with an olive cast,
+  //    in soft painterly blotches
+  const sw = Math.ceil(W / 4), sh = Math.ceil(H / 4), small = document.createElement('canvas'); small.width = sw; small.height = sh;
+  const sg = small.getContext('2d'), img = sg.createImageData(sw, sh), n1 = valueNoise(3), n2 = valueNoise(7), n3 = valueNoise(19);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const v = n1(x / 30, y / 30) * .5 + n1(x / 13 + 40, y / 13) * .32 + n1(x / 5 + 90, y / 5) * .18;    // 0..1 blotches
+    const red = n2(x / 34, y / 34), dark = Math.max(0, n3(x / 20, y / 20) - .55) * 2.2;                   // reddish wash, dark stains
+    const t = Math.min(1, Math.max(0, (v - .28) / .44)), e = t * t * (3 - 2 * t);
+    let R = 32 + e * 44, G = 19 + e * 23, B = 12 + e * 15;          // near-black brown #20130c .. dark red-brown #4c2a1b
+    R += (red - .5) * 14; G -= (red - .5) * 2;
+    const k = Math.min(1, dark); R += (27 - R) * k * .75; G += (25 - G) * k * .7; B += (16 - B) * k * .7;   // olive-black stains
+    const i = (y * sw + x) * 4; img.data[i] = R; img.data[i + 1] = G; img.data[i + 2] = B; img.data[i + 3] = 255; }
+  sg.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, CW, CH);
+  g.scale(dpr, dpr);
+
+  // 2. rough grain: a fine speckle over everything (soft light), plus pores
+  const tile = document.createElement('canvas'); tile.width = tile.height = 96; const tg = tile.getContext('2d'), ti = tg.createImageData(96, 96);
+  for (let i = 0; i < ti.data.length; i += 4) { const v = 128 + (r() - .5) * 160; ti.data[i] = ti.data[i + 1] = ti.data[i + 2] = v; ti.data[i + 3] = 255; }
+  tg.putImageData(ti, 0, 0);
+  g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .55; g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, W, H); g.restore();
+  g.fillStyle = 'rgba(16,8,4,.35)'; for (let i = 0; i < W * H / 240; i++) { g.fillRect(r() * W, r() * H, .8, .8); }
+
+  // 3. wear: light scuffs and fine scratches, a few darker creases
+  g.lineCap = 'round';
+  for (let i = 0; i < 50; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, L = 6 + r() * 26;
+    g.strokeStyle = `rgba(235,195,160,${(.04 + r() * .10).toFixed(2)})`; g.lineWidth = .5 + r() * .8;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * .5 + (r() - .5) * 6, y + Math.sin(a) * L * .5 + (r() - .5) * 6, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+  for (let i = 0; i < 10; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, L = 20 + r() * 50;
+    g.strokeStyle = 'rgba(16,8,4,.22)'; g.lineWidth = .8 + r() * .8;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * .5 + (r() - .5) * 10, y + Math.sin(a) * L * .5 + (r() - .5) * 10, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+
+  // 4. light and shade: a dull shine, and the edges darken into a band outside the stitching like the icon's
+  let gr = g.createRadialGradient(W * .35, H * .5, 0, W * .35, H * .5, W * .75);
+  gr.addColorStop(0, 'rgba(255,215,185,.05)'); gr.addColorStop(1, 'rgba(255,215,185,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const m = Math.round(Math.min(W, H) * .065), rad = 34;
+  const band = (w, a) => { g.strokeStyle = `rgba(14,7,3,${a})`; g.lineWidth = w; g.beginPath(); g.roundRect(0, 0, W, H, rad + m); g.stroke(); };
+  band(m * 2.4, .16); band(m * 1.7, .18); band(m * 1.1, .22);
+  gr = g.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .5, W * .5, H * .5, Math.hypot(W, H) * .62);
+  gr.addColorStop(0, 'rgba(14,7,3,0)'); gr.addColorStop(1, 'rgba(14,7,3,.45)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+
+  // (no JH on the front: plain leather, like the real journal)
+
+  // the spine: a little darker down the left where the cover folds
+  gr = g.createLinearGradient(0, 0, 30, 0); gr.addColorStop(0, 'rgba(12,6,3,.45)'); gr.addColorStop(1, 'rgba(12,6,3,0)'); g.fillStyle = gr; g.fillRect(0, 0, 30, H);
+
+  // 5. stitching like the icon: thick rough cream dashes along a rounded line
+  const pts = [], x0 = m, x1 = W - m, y0 = m, y1 = H - m;
+  const seg = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); for (let t = 0; t < L; t += 1) pts.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); };
+  const arc = (cx, cy, a0) => { const n = Math.ceil(rad * Math.PI / 2); for (let i = 0; i < n; i++) { const a = a0 + Math.PI / 2 * i / n; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
+  // like the real book: along the top, down the right and back along the bottom; the spine side (left) has none,
+  // the rows just run off into the fold
+  const xs = 8;
+  seg(xs, y0, x1 - rad, y0); arc(x1 - rad, y0 + rad, -Math.PI / 2); seg(x1, y0 + rad, x1, y1 - rad); arc(x1 - rad, y1 - rad, 0); seg(x1 - rad, y1, xs, y1);
+  const ST = 9, GAP = 5.5;
+  for (let p = 0; p + ST < pts.length; p += Math.round(ST + GAP + (r() - .5) * 1.5)) {
+    const len = ST + (r() - .5) * 2, [ax, ay] = pts[p], [bx, by] = pts[Math.min(pts.length - 1, p + Math.round(len))];
+    const tw = (r() - .5) * .25, cx = (ax + bx) / 2, cy = (ay + by) / 2, dx = (bx - ax) / 2, dy = (by - ay) / 2;   // a slight twist
+    const sx = cx - dx * Math.cos(tw) + dy * Math.sin(tw), sy = cy - dy * Math.cos(tw) - dx * Math.sin(tw), ex = cx + dx * Math.cos(tw) - dy * Math.sin(tw), ey = cy + dy * Math.cos(tw) + dx * Math.sin(tw);
+    g.strokeStyle = 'rgba(10,5,2,.5)'; g.lineWidth = 3.8; g.beginPath(); g.moveTo(sx + .7, sy + 1.2); g.lineTo(ex + .7, ey + 1.2); g.stroke();   // shadow
+    const c = `${214 + (r() * 16 | 0)},${196 + (r() * 14 | 0)},${158 + (r() * 14 | 0)}`;
+    for (let k = 0; k < 3; k++) { const j1 = (r() - .5) * .9, j2 = (r() - .5) * .9;
+      g.strokeStyle = `rgba(${c},${k ? .55 : .9})`; g.lineWidth = 2.4 + r() * 1.2; g.beginPath(); g.moveTo(sx + j1, sy + j2); g.lineTo(ex + j2, ey + j1); g.stroke(); } }
+}

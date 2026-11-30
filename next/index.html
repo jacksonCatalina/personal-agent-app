@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Field Notes">
 <!-- start fetching what the first screen needs right away -->
+<link rel="preload" href="assets/cover-front.jpg" as="image">
 <link rel="preload" href="assets/paper.jpg" as="image">
 <link rel="preload" href="assets/paper-scroll.jpg" as="image">
 <link rel="preload" href="assets/cover.jpg" as="image">
@@ -84,6 +85,6 @@
 <div class="veil" id="veil"></div>
 <div class="big out" id="big" role="dialog" aria-label="Inbox note"></div>
 <!-- the front cover: shut while Home gets ready, then it swings open (js/book.js) -->
-<div class="book" id="book" aria-hidden="true"><div class="book-shade"></div></div>
+<div class="book" id="book" aria-hidden="true"></div>
 </body>
 </html>

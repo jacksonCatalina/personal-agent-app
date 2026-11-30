@@ -1,114 +1,68 @@
 // The front cover: when the app opens, it starts on the closed journal (rough, mottled brown leather like the app
-// icon, rough cream stitching along the top, right and bottom like the real book, no monogram) and the
-// cover swings open on its spine onto Home. It shows from the very first moment and stays shut until Home is ready
-// (picture and fisherman loaded), so nothing pops in late.
-// STYLE MOCKUP (2026-11-29): the leather is painted on a canvas at startup so the look can be tuned; once it's settled
-// it gets baked into an image like the paper.
-// The swing: 8 drawings at 8 a second, slow to lift, quicker through the middle, easing flat. As it lifts, light
-// spills onto the page and the cover's shadow sweeps across it. Only finished layers move (no redrawing).
-const TURN = 125, ANGLES = [5, 13, 26, 43, 60, 74, 84, 90];
+// icon, cream saddle stitching along the top, right and bottom like the real book) and the cover bends open onto
+// Home, the way the menu's page turns: the top-right corner lifts and folds back along a crease that sweeps left,
+// showing the inside of the cover (the yellow card) on the part that's turned over, with the same ink edge, pen
+// hatching and soft shadow as the page turn.
+// It shows from the very first moment and stays shut until Home is ready (picture and fisherman loaded), so nothing
+// pops in late. The leather is baked into assets/cover-front.jpg (tools/bake-cover.ps1).
+// 9 drawings at 8 a second (like the Calendar's page turns), slow to lift and easing off. Only clip-paths and a
+// transform change per drawing; the images are never redrawn.
+const TURN = 125, STEPS = [.05, .12, .21, .32, .45, .59, .73, .87, 1];
 
-// ---- painting the leather ----
-function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
-function valueNoise(seed) { const r = rng(seed), P = new Float32Array(256 * 256); for (let i = 0; i < P.length; i++) P[i] = r();
-  const g = (x, y) => P[(y & 255) * 256 + (x & 255)], sm = t => t * t * (3 - 2 * t);
-  return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
-    const a = g(xi, yi), b = g(xi + 1, yi), c = g(xi, yi + 1), d = g(xi + 1, yi + 1); return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; }; }
-
-function paintCover(cv, W, H) {
-  const dpr = Math.min(2, devicePixelRatio || 1), CW = Math.round(W * dpr), CH = Math.round(H * dpr);
-  cv.width = CW; cv.height = CH; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  const g = cv.getContext('2d'), r = rng(11);
-
-  // 1. mottled leather like the icon: red-brown lights, deep brown mids and near-black stains with an olive cast,
-  //    in soft painterly blotches
-  const sw = Math.ceil(W / 4), sh = Math.ceil(H / 4), small = document.createElement('canvas'); small.width = sw; small.height = sh;
-  const sg = small.getContext('2d'), img = sg.createImageData(sw, sh), n1 = valueNoise(3), n2 = valueNoise(7), n3 = valueNoise(19);
-  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-    const v = n1(x / 30, y / 30) * .5 + n1(x / 13 + 40, y / 13) * .32 + n1(x / 5 + 90, y / 5) * .18;    // 0..1 blotches
-    const red = n2(x / 34, y / 34), dark = Math.max(0, n3(x / 20, y / 20) - .55) * 2.2;                   // reddish wash, dark stains
-    const t = Math.min(1, Math.max(0, (v - .28) / .44)), e = t * t * (3 - 2 * t);
-    let R = 32 + e * 44, G = 19 + e * 23, B = 12 + e * 15;          // near-black brown #20130c .. dark red-brown #4c2a1b
-    R += (red - .5) * 14; G -= (red - .5) * 2;
-    const k = Math.min(1, dark); R += (27 - R) * k * .75; G += (25 - G) * k * .7; B += (16 - B) * k * .7;   // olive-black stains
-    const i = (y * sw + x) * 4; img.data[i] = R; img.data[i + 1] = G; img.data[i + 2] = B; img.data[i + 3] = 255; }
-  sg.putImageData(img, 0, 0);
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, CW, CH);
-  g.scale(dpr, dpr);
-
-  // 2. rough grain: a fine speckle over everything (soft light), plus pores
-  const tile = document.createElement('canvas'); tile.width = tile.height = 96; const tg = tile.getContext('2d'), ti = tg.createImageData(96, 96);
-  for (let i = 0; i < ti.data.length; i += 4) { const v = 128 + (r() - .5) * 160; ti.data[i] = ti.data[i + 1] = ti.data[i + 2] = v; ti.data[i + 3] = 255; }
-  tg.putImageData(ti, 0, 0);
-  g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .55; g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, W, H); g.restore();
-  g.fillStyle = 'rgba(16,8,4,.35)'; for (let i = 0; i < W * H / 240; i++) { g.fillRect(r() * W, r() * H, .8, .8); }
-
-  // 3. wear: light scuffs and fine scratches, a few darker creases
-  g.lineCap = 'round';
-  for (let i = 0; i < 50; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, L = 6 + r() * 26;
-    g.strokeStyle = `rgba(235,195,160,${(.04 + r() * .10).toFixed(2)})`; g.lineWidth = .5 + r() * .8;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * .5 + (r() - .5) * 6, y + Math.sin(a) * L * .5 + (r() - .5) * 6, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
-  for (let i = 0; i < 10; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, L = 20 + r() * 50;
-    g.strokeStyle = 'rgba(16,8,4,.22)'; g.lineWidth = .8 + r() * .8;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * .5 + (r() - .5) * 10, y + Math.sin(a) * L * .5 + (r() - .5) * 10, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
-
-  // 4. light and shade: a dull shine, and the edges darken into a band outside the stitching like the icon's
-  let gr = g.createRadialGradient(W * .35, H * .5, 0, W * .35, H * .5, W * .75);
-  gr.addColorStop(0, 'rgba(255,215,185,.05)'); gr.addColorStop(1, 'rgba(255,215,185,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const m = Math.round(Math.min(W, H) * .065), rad = 34;
-  const band = (w, a) => { g.strokeStyle = `rgba(14,7,3,${a})`; g.lineWidth = w; g.beginPath(); g.roundRect(0, 0, W, H, rad + m); g.stroke(); };
-  band(m * 2.4, .16); band(m * 1.7, .18); band(m * 1.1, .22);
-  gr = g.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .5, W * .5, H * .5, Math.hypot(W, H) * .62);
-  gr.addColorStop(0, 'rgba(14,7,3,0)'); gr.addColorStop(1, 'rgba(14,7,3,.45)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-
-  // (no JH on the front: plain leather, like the real journal)
-
-  // the spine: a little darker down the left where the cover folds
-  gr = g.createLinearGradient(0, 0, 30, 0); gr.addColorStop(0, 'rgba(12,6,3,.45)'); gr.addColorStop(1, 'rgba(12,6,3,0)'); g.fillStyle = gr; g.fillRect(0, 0, 30, H);
-
-  // 5. stitching like the icon: thick rough cream dashes along a rounded line
-  const pts = [], x0 = m, x1 = W - m, y0 = m, y1 = H - m;
-  const seg = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); for (let t = 0; t < L; t += 1) pts.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); };
-  const arc = (cx, cy, a0) => { const n = Math.ceil(rad * Math.PI / 2); for (let i = 0; i < n; i++) { const a = a0 + Math.PI / 2 * i / n; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
-  // like the real book: along the top, down the right and back along the bottom; the spine side (left) has none,
-  // the rows just run off into the fold
-  const xs = 8;
-  seg(xs, y0, x1 - rad, y0); arc(x1 - rad, y0 + rad, -Math.PI / 2); seg(x1, y0 + rad, x1, y1 - rad); arc(x1 - rad, y1 - rad, 0); seg(x1 - rad, y1, xs, y1);
-  const ST = 9, GAP = 5.5;
-  for (let p = 0; p + ST < pts.length; p += Math.round(ST + GAP + (r() - .5) * 1.5)) {
-    const len = ST + (r() - .5) * 2, [ax, ay] = pts[p], [bx, by] = pts[Math.min(pts.length - 1, p + Math.round(len))];
-    const tw = (r() - .5) * .25, cx = (ax + bx) / 2, cy = (ay + by) / 2, dx = (bx - ax) / 2, dy = (by - ay) / 2;   // a slight twist
-    const sx = cx - dx * Math.cos(tw) + dy * Math.sin(tw), sy = cy - dy * Math.cos(tw) - dx * Math.sin(tw), ex = cx + dx * Math.cos(tw) - dy * Math.sin(tw), ey = cy + dy * Math.cos(tw) + dx * Math.sin(tw);
-    g.strokeStyle = 'rgba(10,5,2,.5)'; g.lineWidth = 3.8; g.beginPath(); g.moveTo(sx + .7, sy + 1.2); g.lineTo(ex + .7, ey + 1.2); g.stroke();   // shadow
-    const c = `${214 + (r() * 16 | 0)},${196 + (r() * 14 | 0)},${158 + (r() * 14 | 0)}`;
-    for (let k = 0; k < 3; k++) { const j1 = (r() - .5) * .9, j2 = (r() - .5) * .9;
-      g.strokeStyle = `rgba(${c},${k ? .55 : .9})`; g.lineWidth = 2.4 + r() * 1.2; g.beginPath(); g.moveTo(sx + j1, sy + j2); g.lineTo(ex + j2, ey + j1); g.stroke(); } }
-}
+const clipPoly = (poly, keep) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ka = keep(a), kb = keep(b);
+    if (ka) out.push(a); if (ka !== kb) { const fa = keep.f(a), fb = keep.f(b), t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+const pts = p => p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+const poly = p => 'polygon(' + (p.length ? p : [[0, 0], [0, 0], [0, 0]]).map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
+// the hand-drawn wobble on the ink edge (same as the page turn)
+const nz = (x, y, sd) => Math.sin(x * .11 + y * .07 + sd) * .6 + Math.sin(x * .031 - y * .045 + sd * 1.7) * .9 + Math.sin(x * .27 + y * .19 + sd * 2.3) * .25;
+const wob = (p, sd, amp) => { const out = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / 9)), ux = -dy / L, uy = dx / L;
+    for (let j = 0; j < n; j++) { const t = j / n, x = a[0] + dx * t, y = a[1] + dy * t, o = j ? nz(x, y, sd) * amp : 0; out.push([x + ux * o, y + uy * o]); } } return out; };
 
 export function initBook() {
   const book = document.getElementById('book'); if (!book) return { open: () => Promise.resolve() };
-  // under the cover: the page starts in its shade, and a shadow that sweeps across as the cover lifts
+  // the pieces: the page in the cover's shade, the shadow the turned part throws, the turned part (inside of the
+  // cover) and its ink edge and hatching
   const light = document.createElement('div'); light.className = 'book-light';
-  const shadow = document.createElement('div'); shadow.className = 'book-shadow';
-  book.before(light, shadow);
-  const skin = document.createElement('canvas'); skin.className = 'book-skin'; book.prepend(skin);
-  const draw = () => paintCover(skin, innerWidth, book.offsetHeight || innerHeight);
-  draw(); addEventListener('resize', draw);
+  const shadows = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); shadows.setAttribute('class', 'book-svg'); shadows.style.zIndex = 101;
+  shadows.innerHTML = '<g fill="#1d1208"><polygon opacity=".07"/><polygon opacity=".07"/><polygon opacity=".08"/></g>';
+  const flap = document.createElement('div'); flap.className = 'book-flap';
+  const ink = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ink.setAttribute('class', 'book-svg'); ink.style.zIndex = 103;
+  ink.innerHTML = '<defs><clipPath id="bk-clip"><polygon/></clipPath></defs><g clip-path="url(#bk-clip)"><path stroke="#5a4526" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/></g>' +
+    '<g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round"><polygon stroke-width=".7" opacity=".35"/><polygon stroke-width="1.5"/></g>';
+  book.before(light); book.after(shadows, flap, ink);
+  const [sh1, sh2, sh3] = shadows.querySelectorAll('polygon'), clipP = ink.querySelector('clipPath polygon'), hatch = ink.querySelector('path'), [edge2, edge] = ink.querySelectorAll('g:last-child polygon');
+
+  // turn the cover by k (0 shut .. 1 folded off the left edge)
+  function fold(k) {
+    const W = innerWidth, H = book.offsetHeight || innerHeight, C = [W, 0];
+    const P = [W - k * 2.1 * W, H * .3 * k * (1 - k)];                       // where the top-right corner is now
+    const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy), nx = vx / len, ny = vy / len, M = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2], md = M[0] * nx + M[1] * ny;
+    const f = X => X[0] * nx + X[1] * ny - md, rect = [[0, 0], [W, 0], [W, H], [0, H]];
+    const keepFront = X => f(X) >= 0; keepFront.f = f; const keepFlap = X => f(X) < 0; keepFlap.f = X => -f(X);
+    const fr = clipPoly(rect, keepFront), fl = clipPoly(rect, keepFlap);
+    const a = 1 - 2 * nx * nx, b = -2 * nx * ny, d = 1 - 2 * ny * ny, e = 2 * md * nx, g = 2 * md * ny;
+    const mir = fl.map(([x, y]) => [a * x + b * y + e, b * x + d * y + g]);
+    book.style.clipPath = poly(fr);
+    flap.style.display = 'block'; flap.style.transform = `matrix(${a},${b},${b},${d},${e},${g})`; flap.style.clipPath = poly(fl);
+    [[-2, 3, sh1], [-4, 6, sh2], [-8, 11, sh3]].forEach(([ox, oy, el]) => el.setAttribute('points', pts(mir.map(([x, y]) => [x + ox, y + oy]))));
+    edge.setAttribute('points', pts(wob(mir, 0, 1.3))); edge2.setAttribute('points', pts(wob(mir.map(([x, y]) => [x - 1.4, y + 1.1]), 4, 1.6)));
+    clipP.setAttribute('points', pts(mir));
+    // pen hatching along the crease on the turned part, short uneven strokes
+    const tx = -ny, ty = nx, reach = Math.hypot(W, H); let h = '', s = 0;
+    for (let q = -reach; q < reach; q += 3.5 + ((s % 7) * .6)) { s = (s * 9301 + 49297) % 233280; const r = s / 233280;
+      const x0 = M[0] + tx * q, y0 = M[1] + ty * q, L = 5 + r * r * 22, lean = (r - .5) * 6 + 3;
+      h += `M${x0.toFixed(1)} ${y0.toFixed(1)} l${(nx * L + tx * lean).toFixed(1)} ${(ny * L + ty * lean).toFixed(1)} `; }
+    hatch.setAttribute('d', h);
+    light.style.opacity = (.8 * (1 - k) * (1 - k)).toFixed(2);              // light spills onto the page as it opens
+  }
+
   let opened = false;
   return {
-    // swing the cover open (once), then take it all away
-    open: () => new Promise(done => { if (opened) return done(); opened = true; removeEventListener('resize', draw);
-      const shade = book.querySelector('.book-shade'), W = innerWidth; let i = -1;
+    open: () => new Promise(done => { if (opened) return done(); opened = true; let i = -1;
       const step = () => {
-        if (i >= ANGLES.length) { book.remove(); light.remove(); shadow.remove(); return done(); }
-        if (i >= 0) { const a = ANGLES[i], k = a / 90;
-          book.style.transform = `perspective(1100px) rotateY(${-a}deg)`;
-          shade.style.opacity = (k * .72).toFixed(2);                                    // the cover darkens as it turns away
-          light.style.opacity = (.85 * (1 - k) * (1 - k)).toFixed(2);                        // light spills onto the page
-          const edge = Math.max(0, book.getBoundingClientRect().right);                  // the cover's edge, as seen
-          shadow.style.transform = `translateX(${edge.toFixed(0)}px)`; shadow.style.width = (W * .45).toFixed(0) + 'px';
-          shadow.style.opacity = (Math.sin(k * Math.PI) * (1 - k * .5)).toFixed(2); }
-        i++; setTimeout(step, i === 0 ? TURN * 2 : TURN); };
+        if (i >= STEPS.length) { [light, shadows, flap, ink, book].forEach(el => el.remove()); return done(); }
+        if (i >= 0) fold(STEPS[i]);
+        i++; setTimeout(step, i === 0 ? TURN * 2 : TURN); };   // a beat shut, then it bends open
       step(); }),
   };
 }
