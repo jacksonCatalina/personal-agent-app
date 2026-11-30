@@ -585,7 +585,11 @@ const NAMES = { musky: 'Tiger musky', walleye: 'Walleye', deer: 'Whitetail, Euro
 // its mouth, then its brass plaque big enough to read
 async function show(id) { const a = ACH[id], m = page.querySelector(`.mount[data-a="${id}"]`), bb = m.getBBox(), L = lure(id);
   const padX = bb.width * .08, padT = bb.height * .1, padB = L ? bb.height * .3 : bb.height * .1;
-  const vb = [bb.x - padX, bb.y - padT, bb.width + padX * 2, bb.height + padT + padB].map(v => v.toFixed(1)).join(' ');
+  // every close-up shows at least 74 units of wall across, so the mounts all come up at about the same zoom: the lines,
+  // ink texture and detail read the same weight on each, and the smaller fish look smaller, as they are (only the big
+  // musky needs a wider frame)
+  const fw = Math.max(bb.width + padX * 2, 74), ex = (fw - bb.width) / 2;
+  const vb = [bb.x - ex, bb.y - padT, fw, bb.height + padT + padB].map(v => v.toFixed(1)).join(' ');
   plq.innerHTML = `<div class="zoom"><svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-linecap="round" stroke-linejoin="round" fill="none">
       ${L ? L.back : ''}<g filter="url(#mix)">${m.innerHTML}</g>${L ? L.front : ''}</svg></div>
     <div class="brass"><div class="what">${a.what}</div><div class="num">${a.num}</div><div class="sub">${a.sub}</div></div><div class="mt">${NAMES[id]}</div>`;
