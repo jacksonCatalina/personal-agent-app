@@ -5,7 +5,7 @@ import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
 import { initInbox } from './inbox.js';
 import { initBook } from './book.js';
-import { tapeIn } from './home.js';
+import { coverOpen } from './home.js';
 
 const $ = id => document.getElementById(id);
 
@@ -48,7 +48,7 @@ initInbox();
 // open the cover once the fonts are in, the screen size has settled (re-measure first) and Home's scene is in;
 // never wait more than 2.5 seconds
 let shown = false;
-const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); book.open().then(tapeIn); };
+const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); book.open().then(coverOpen); };
 Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
 setTimeout(show, 2500);
 

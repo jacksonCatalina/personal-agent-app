@@ -58,7 +58,7 @@ const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none
 let live = null;   // the scene currently on screen
 
 // fish: how many fish the pond opens with (Home passes the to-dos still to do)
-// start: optional promise; he waits for it before his first cast (Home's tape-in test)
+// start: optional promise; he holds his ready-to-cast pose until it resolves (the app's first open: the cover)
 export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS, start }) {
   live?.destroy();
   if (!document.getElementById('sc-style')) { const s = document.createElement('style'); s.id = 'sc-style'; s.textContent = STYLE; document.head.appendChild(s); }
@@ -98,7 +98,9 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   await Promise.race([Promise.all([...guyEl.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), new Promise(r => setTimeout(r, 1500))]);
   const frameFile = n => season === 'summer' && /^swim/.test(n) ? 'rest' : n;
   const showFrame = n => { const f = frameFile(n); guyEl.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.n === f)); };
-  showFrame('rest');
+  // he starts in the first pose of his cast (ready to cast) and holds it until it's time to cast
+  const OPENING = REOPEN[guy] || OPEN[season];
+  showFrame(OPENING[0][0]);
   async function play(seq, perFrame) { for (const [n, k] of seq) { if (!alive) return; if (n === 'grow') { await perFrame?.(n); continue; } showFrame(n); await perFrame?.(n); await onBeats(k); } }
 
   // ---- the pile ----
@@ -193,7 +195,7 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   for (const f of fish) await addEl(f);
   for (const i of day.grown) q('.sc-plants').appendChild(await plantEl(i, 4));
   await drawPile();
-  run(); queue.push(async () => { await start; return play(REOPEN[guy] || OPEN[season]); }); go();
+  run(); queue.push(async () => { await start; return play(OPENING); }); go();
 
   live = { destroy() { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); queue.length = 0; root.remove(); if (live === this) live = null; },
     addTodo: size => { queue.push(() => addTodo(size)); go(); }, checkOff: () => { if (fish.length) { queue.push(checkOff); go(); } }, count: () => ({ left: fish.length, done: day.done }) };
