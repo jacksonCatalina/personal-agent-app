@@ -267,10 +267,13 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   const treble = (ex, ey, len, size = 1, hooked = len > 0) => { const sg = len > 0 ? 1 : -1, top = ey - len;
     const tq = (dx, dy) => Q(ex + dx * size, top + dy * size * sg);
     const prong = s => `M${tq(0, .4)} C${tq(s * .2, -1.3)} ${tq(s * 1.7, -1.4)} ${tq(s * 1.8, -.2)} L${tq(s * 1.7, .9)} M${tq(s * 1.7, .9)} l${f1(-s * .45 * k * size)} ${f1(-.35 * k * size * sg)}`;
-    const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-dir)}` + (hooked ? '' : ` ${prong(dir)}`);
+    // hooked: the bend over the jaw shows, its point goes into the jaw (drawn behind the fish)
+    const bendIn = `M${tq(0, .4)} C${tq(dir * .2, -1.3)} ${tq(dir * 1.7, -1.4)} ${tq(dir * 1.8, -.2)} L${tq(dir * 1.78, .05)}`;
+    const pointIn = `M${tq(dir * 1.78, -.05)} L${tq(dir * 1.7, .9)} l${f1(-dir * .45 * k * size)} ${f1(-.35 * k * size * sg)}`;
+    const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-dir)} ` + (hooked ? bendIn : prong(dir));
     // the middle prong, coming toward us: a short curl over the top
     const mid = `M${tq(0, .4)} C${tq(dir * .3, -1.9)} ${tq(dir * 1, -1.6)} ${tq(dir * .9, -.6)}`;
-    if (hooked) back += `<path d="${prong(dir)}" ${ink(.65 * size)}/><path d="${prong(dir)}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point
+    if (hooked) back += `<path d="${pointIn}" ${ink(.65 * size)}/><path d="${pointIn}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point
     return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
   const ring = (x, y, r = .55) => `<circle ${C(x, y)} r="${f1(r * k)}" ${ink(.45)}/><circle ${C(x, y)} r="${f1(r * k)}" ${wire(.25)}/>`;
   let g = '', back = '';   // back: the part of the hook that's in the jaw, drawn behind the fish so only its start shows
@@ -288,9 +291,9 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   if (kind === 'jig') {
     // a single jig hook through the lip: the bend over the jaw, the point back down with its barb; the soft twister
     // tail threaded on the shank and the round jig head hanging at the bottom with its eye
-    const bend = `M${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}`;   // the bend and point, through the lip
+    const bend = `M${Q(dir * 1.8, .1)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}`;   // the point, into the lip
     back += `<path d="${bend}" ${ink(.7)}/><path d="${bend}" ${wire(.4)}/>`;
-    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -.4)} ${Q(dir * .3, -.9)} ${Q(dir * .7, -1)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -.4)} ${Q(dir * .3, -.9)} ${Q(dir * .7, -1)}" ${wire(.4)}/>`;
+    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)}" ${wire(.4)}/>`;
     g += `<path d="M${Q(-.7, 7)} C${Q(-.9, 5)} ${Q(-.6, 3.2)} ${Q(0, 1.6)} C${Q(.6, 3.2)} ${Q(.9, 5)} ${Q(.7, 7)}Z" fill="#f2ece0" ${ink(.35).replace('fill="none"', '')}/>`;
     g += `<path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#1d1812" stroke-width="${f1(1.3 * k)}" fill="none"/><path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#f2ece0" stroke-width="${f1(.85 * k)}" fill="none"/>`;
     g += `<circle ${C(0, 8.7)} r="${f1(1.6 * k)}" fill="#cfd93a" ${ink(.4).replace('fill="none"', '')}/><circle ${C(dir * .5, 8.3)} r="${f1(.45 * k)}" fill="#1d1812" stroke="none"/>` + ring(0, 10.7, .45);
