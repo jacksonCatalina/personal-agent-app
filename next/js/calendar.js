@@ -147,13 +147,13 @@ export function renderCalendar(root) {
   // month entries: keep only the whole words that fit in the day box (never cut a word in half). Measured off-screen
   // with the same pen (no layout per word), so the month draws quickly.
   const meas = document.createElement('canvas').getContext('2d');
-  function fitWords(root) { const es = root.querySelectorAll('.day .e'); if (!es.length) return; const room = es[0].clientWidth - 7;
+  function fitWords(root) { const es = root.querySelectorAll('.day .e'); if (!es.length) return; const room = es[0].clientWidth - 6;
     const w = (txt, fs) => { meas.font = `${fs}px "Shadows Into Light Two"`; return meas.measureText(txt).width; };
     es.forEach(e => { const hl = e.firstElementChild, words = (hl.dataset.full || hl.textContent).split(' '); hl.dataset.full = words.join(' ');
-      let n = words.length; while (n > 1 && w(words.slice(0, n).join(' '), 11.5) > room) n--;
+      let n = words.length; while (n > 1 && w(words.slice(0, n).join(' '), 13) > room) n--;
       hl.textContent = words.slice(0, n).join(' ');
       // a single word that's still too long gets written a little smaller instead of cut
-      let fs = 11.5; while (fs > 8 && w(hl.textContent, fs) > room) fs -= .5; e.style.fontSize = fs < 11.5 ? fs + 'px' : ''; }); }async function openDay(s, back) { view = { type: 'day', date: s }; const h = dayHTML(s);
+      let fs = 13; while (fs > 9 && w(hl.textContent, fs) > room) fs -= .5; e.style.fontSize = fs < 13 ? fs + 'px' : ''; }); }async function openDay(s, back) { view = { type: 'day', date: s }; const h = dayHTML(s);
     if (back) await turnTo(written(h), true); else { let w; await turnTo(h, false, (i, el) => { if (i === 3) w = writeIn(el); }); await w; } }
   async function openWeek(s, back) { view = { type: 'week', date: s }; await turnTo(weekHTML(s), back); }
   async function toMonth() { view = null; await turnTo(monthHTML(), true); }

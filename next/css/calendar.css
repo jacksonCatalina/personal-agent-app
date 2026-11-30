@@ -31,17 +31,17 @@
 .cal .c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
 /* the month grid: a week column ("›" opens the week planner) + 7 days */
 .cal .grid{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));border-top:1.6px solid rgba(29,24,18,.75)}
-.cal .wd{font:400 14px var(--list);text-align:center;color:#6b5f4a;-webkit-text-stroke:.3px currentColor;padding:2px 0;border-bottom:1.6px solid rgba(29,24,18,.75)}
+.cal .wd{font:400 16px var(--list);text-align:center;color:#6b5f4a;-webkit-text-stroke:.45px currentColor;padding:2px 0;border-bottom:1.6px solid rgba(29,24,18,.75)}
 .cal .wk{all:unset;cursor:pointer;font:400 18px var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;text-align:center;border-bottom:1px solid rgba(29,24,18,.35);padding-top:4px}
 .cal .day{all:unset;cursor:pointer;min-height:78px;border-left:1px solid rgba(29,24,18,.35);border-bottom:1px solid rgba(29,24,18,.35);padding:2px 2px 3px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;-webkit-tap-highlight-color:transparent}
 .cal .day:nth-child(8n){border-right:1px solid rgba(29,24,18,.35)}
 .cal .day.other{opacity:.35}
-.cal .day .n{font:400 16px var(--list);line-height:1;color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.cal .day .n{font:400 18px var(--list);line-height:1;color:var(--ink);-webkit-text-stroke:.6px currentColor;filter:url(#listpen)}
 .cal .day.today .n{color:#c9442d;-webkit-text-stroke:.6px #c9442d}
 .cal .day.today .n::after{content:"";display:block;width:16px;height:2px;background:#c9442d;margin-top:1px;transform:rotate(-4deg)}
-.cal .day .e{font:400 11.5px/1.15 var(--list);color:var(--ink);-webkit-text-stroke:.25px currentColor;filter:url(#listpen);white-space:nowrap;overflow:hidden;text-overflow:clip}
-.cal .day .more{font:400 11px var(--list);color:#6b5f4a;-webkit-text-stroke:.25px currentColor}
-.cal .hint{margin:12px 4px 0;font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor}
+.cal .day .e{font:400 13px/1.15 var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cal .day .more{font:400 12.5px var(--list);color:#6b5f4a;-webkit-text-stroke:.4px currentColor}
+.cal .hint{margin:12px 4px 0;font:400 17px var(--list);color:#6b5f4a;-webkit-text-stroke:.45px currentColor}
 
 /* the turned page (week rundown / day planner) */
 .cal .ink-layer,.cal .tfoot{will-change:transform}
@@ -52,11 +52,11 @@
 .cal .dtitle{margin:2px 0 10px;text-align:center;font:400 34px var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink);clip-path:inset(0 100% 0 0)}
 .cal .dtitle.w1{clip-path:inset(0 66% 0 0)} .cal .dtitle.w2{clip-path:inset(0 33% 0 0)} .cal .dtitle.w3{clip-path:inset(0 0 0 0)}
 .cal .sec{font:400 28px var(--head);color:var(--ink);-webkit-text-stroke:.45px var(--ink);margin:16px 4px 4px}
-.cal .it{display:flex;gap:10px;align-items:baseline;font:400 21px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen);margin:4px 6px}
-.cal .it .tm{min-width:72px;color:#6b5f4a;font-size:18px;-webkit-text-stroke:.35px currentColor}
+.cal .it{display:flex;gap:10px;align-items:baseline;font:400 22px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.65px currentColor;filter:url(#listpen);margin:4px 6px}
+.cal .it .tm{min-width:76px;color:#6b5f4a;font-size:19px;-webkit-text-stroke:.5px currentColor}
 .cal .it .cb{width:14px;height:14px;border:1.6px solid var(--ink);border-radius:2px 3px 2px 3px;transform:translateY(2px) rotate(-3deg);flex:0 0 auto}
 .cal .it .tag{font-size:15px;color:#6b5f4a}
-.cal .empty{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:4px 8px}
+.cal .empty{font:400 17px var(--list);color:#6b5f4a;-webkit-text-stroke:.45px currentColor;margin:4px 8px}
 .cal .items-in{opacity:0} .cal .items-in.s1{opacity:.5} .cal .items-in.s2{opacity:1}
 .cal .u1{text-decoration:underline;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
 .cal .u2{text-decoration:underline double;text-decoration-color:#c9442d;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -66,7 +66,7 @@
 .cal .strip{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:6px;border-bottom:1px dashed rgba(29,24,18,.45);padding:6px 4px;box-sizing:border-box;width:100%}
 .cal .strip .dn{font:400 24px/1 var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
 .cal .strip .dn small{display:block;font:400 15px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin-top:3px}
-.cal .strip .es{display:flex;flex-direction:column;gap:2px;font:400 17px/1.25 var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.cal .strip .es{display:flex;flex-direction:column;gap:2px;font:400 18px/1.25 var(--list);color:var(--ink);-webkit-text-stroke:.6px currentColor;filter:url(#listpen)}
 .cal .strip.today .dn{color:#c9442d;-webkit-text-stroke:.48px #c9442d}
 
 /* the month name is the page's heading (same pen and size as the other pages' titles), with the arrows beside it */
