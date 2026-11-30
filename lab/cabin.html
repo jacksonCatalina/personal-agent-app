@@ -289,6 +289,34 @@ const plaque = (cx, y) => `<rect x="${f1(cx - 9)}" y="${f1(y)}" width="18" heigh
 // a big, heavy tiger musky, drawn here rather than borrowed from the pond: a deep, full belly, a broad head with the
 // long duck-bill jaw, dorsal and anal fins set far back by the tail, reddish fins, dark tiger bars down olive sides
 // and a pale belly. Drawn in a 100 x 36 box, facing left, then fitted to (x, y, w, h).
+// the tiger musky as a skin mount, hung straight on the logs (no board), like a real trophy: a long, powerful body with
+// a gentle curve (tail lifted, head raised), facing right, the jaw open on a row of teeth, the fins set far back and
+// orange, soft tiger bars over an olive back and a pale belly, a soft shadow on the wall behind. Drawn in a 120 x 44
+// box, then scaled to width w at (x, y).
+function skinMusky(id, x, y, w) { const s = w / 120, G = 'smk';
+  const body = 'M16 12 C30 12 45 10.4 60 9.6 C78 8.8 92 8.6 102 9.2 C108 9.6 114 10.4 118.6 12.4 L106.6 16.4 L117.4 19.6 C108 24 100 30 86 32.6 C70 35 52 35.6 38 31.6 C28 28.6 20 23.6 16 20.6Z';
+  const tail = 'M16.4 12 C12 9 6 4 1.6 .4 C3.6 6 5.8 11.6 7.4 16.2 C5.8 21 3.8 26.6 2.2 32.4 C7 28.4 12 23.6 16.4 20.6Z';
+  const fins = 'M30 11.6 C31 6 33 2 35.4 .6 C40.4 4 43.4 8 45.4 10.8Z M32 29.8 C32.4 34.6 33.6 38 35.6 39.6 C40.4 36.4 43.2 33.4 45.2 31.8Z M58 35 C57.6 38.4 58.4 41.4 60.6 43 C63.4 40.6 64.4 38 64.6 35.2Z M94 27.6 C90.4 30.6 88 34 87.6 37.2 C91.6 36 95 33 97.4 29.4Z';
+  let bars = ''; for (let bx = 22; bx < 96; bx += 6.2) bars += `M${f1(bx)} 7 C${f1(bx + 2.4)} 15 ${f1(bx - 1.4)} 23 ${f1(bx + 1.6)} 36 `;
+  let rays = ''; [[33, 2, 39, 11.4], [37, 2.8, 42, 11], [34, 38.4, 38, 30.6], [38, 37.4, 41.6, 31.4], [6, 5, 13, 13.6], [5, 28, 13, 19.6], [90, 35, 94, 29], [59.6, 41, 61, 35.4]].forEach(([a, b, c, d]) => rays += `M${a} ${b} L${c} ${d} `);
+  let teeth = ''; for (let tx = 108; tx < 117; tx += 1.6) { teeth += `M${f1(tx)} ${f1(16.4 - (tx - 106.6) / 3 + .2)} l.5 1.1 l.5 -1.1 `; teeth += `M${f1(tx)} ${f1(16.4 + (tx - 106.6) * .3 - .2)} l.5 -1 l.5 1 `; }
+  MOUTH[id] = [x + 111 * s, y + 17.8 * s, 1, s * 9];   // the lure hangs from the open jaw
+  return `<g class="mount" data-a="${id}">
+   <defs><clipPath id="${G}c"><path d="${body}"/></clipPath>
+    <linearGradient id="${G}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5428"/><stop offset=".38" stop-color="#7f8c48"/><stop offset=".62" stop-color="#b3ad6c"/><stop offset=".82" stop-color="#e4dab4"/><stop offset="1" stop-color="#f2ead0"/></linearGradient></defs>
+   <g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(3)})" stroke-width="${f1(.85 / s)}">
+    <g transform="translate(3 4)" fill="#0d0603" opacity=".38" stroke="none"><path d="${body}"/><path d="${tail}"/><path d="${fins}"/></g>
+    <path d="${fins}" fill="#d9773a"/><path d="${tail}" fill="#d9773a"/><path d="${rays}" stroke="#9a4520" stroke-width="${f1(.45 / s)}"/>
+    <path d="M1.6 .4 C3.6 6 5.8 11.6 7.4 16.2 C5.8 21 3.8 26.6 2.2 32.4" stroke="#6e2a14" stroke-width="${f1(1.1 / s)}"/>
+    <path d="${body}" fill="url(#${G}g)"/>
+    <g clip-path="url(#${G}c)"><path d="${bars}" stroke="#2f3a1a" stroke-width="${f1(2.2 / s)}" opacity=".55"/>
+     <path d="M20 27 C40 34 66 35 92 28" stroke="#f7f0da" stroke-width="${f1(1.4 / s)}" opacity=".5"/><path d="M24 13 C46 11 74 9.6 100 10.4" stroke="#2a3214" stroke-width="${f1(1.2 / s)}" opacity=".4"/>
+     <path d="M60 16 C70 15.6 82 14.6 92 13.6" stroke="#f4efd8" stroke-width="${f1(.6 / s)}" opacity=".35"/></g>
+    <path d="M106.6 16.4 L117.4 19.6 L118.6 12.4Z" fill="#c9776e" stroke="none"/><path d="${teeth}" fill="#f4efe0" stroke="#f4efe0" stroke-width="${f1(.25 / s)}"/>
+    <path d="M118.6 12.4 L106.6 16.4 L117.4 19.6" stroke-width="${f1(.7 / s)}"/>
+    <path d="M97.4 10 C101.6 16 101.4 23 96.4 29" stroke-width="${f1(.75 / s)}"/><path d="M94.2 11.4 C97 17 96.8 23 93.8 27.4" stroke="#3f4a22" stroke-width="${f1(.4 / s)}"/>
+    <circle cx="105" cy="12.8" r="1.8" fill="#e8d27a"/><circle cx="105.2" cy="12.9" r="1" fill="#120a06" stroke="none"/><circle cx="104.7" cy="12.4" r=".32" fill="#fff" stroke="none"/>
+   </g>${plaque(x + w * .52, y + 44 * s + 2)}</g>`; }
 let muskyN = 0;
 function heavyMusky(x, y, w, h) { const id = 'mk' + (muskyN++), s = Math.min(w / 100, h / 36), ox = x + (w - 100 * s) / 2, oy = y + (h - 36 * s) / 2;
   const body = 'M1 15.6 C5 11.6 13 8.4 24 6.6 C40 3.8 58 3.6 72 6.8 C78 8.4 82 10.6 85 13 L97 3.6 C98.6 9 97 13.4 93.6 16.4 C97 19.4 98.6 23.6 97 29 L85 19.6 C80 24 70 31 56 33 C40 34.6 25 32.4 15 26.4 C9 23 4.4 19.2 1 15.6Z';
@@ -325,7 +353,7 @@ function deer(id, cx, y) {
 }
 function mounts() {
   // the tiger musky is the big one, the walleye next; the bass and trout smaller
-  return `<g filter="url(#mix)">` + board('musky', XL + 2, 11, 82, 46, heavyMusky) +
+  return `<g filter="url(#mix)">` + skinMusky('musky', XL + 1, 16, 84) +
     board('walleye', 142, 18, 60, 32, 'assets/scene/fish/walleye-medium.webp', true) +
     board('bass', -4, 68, 32, 21, 'assets/scene/fish/bass-medium.webp', true) +
     board('trout', 160, 67, 36, 20, 'assets/scene/fish/trout-medium.webp') +
