@@ -542,8 +542,8 @@ function deer(id, cx, y) {
 // (grin: teeth showing, as on the trail). q thins the lines when it's scaled up.
 const hisHead = (grin, q) => { const w = v => f1(v * q);
   let s = `<ellipse cx="61.6" cy="18.4" rx="6" ry="7.6" fill="#e6aa88" stroke-width="${w(.6)}"/>`;
-  s += `<path d="M55.2 17 C54.4 11 56.4 6.6 61 5.6 C65.6 4.8 69.4 7.4 68.6 13 C68.4 14.6 68.2 16 67.8 17.2 C67.4 14.4 66.4 12.6 64.6 12 C62.4 11.4 59.6 11.6 57.6 12.6 C56.4 13.6 55.6 15.2 55.2 17Z" fill="#7a5232" stroke-width="${w(.5)}"/>`;
-  s += `<path d="M57.4 9.6 C60 7.4 64 6.8 67.4 8.6 M58 11.2 C60.6 9.6 64.4 9.4 67.6 10.8 M59.4 6.4 C61 5.8 62.6 5.8 64 6.2" stroke="#a8784a" stroke-width="${w(.45)}"/>`;
+  s += `<path d="M55.3 16.6 C54.4 11.4 55.8 7.4 59.6 6 C63.6 4.6 67.8 6 68.7 9.8 C69.1 12.4 68.7 14.8 67.9 16.8 C67.7 14.6 67.1 13 66 12.2 C64.8 11.4 63.6 11.8 62.6 10.6 C61.6 11.6 60 10.2 58.6 11.4 C57.2 12.4 56.2 14 55.3 16.6Z" fill="#84593a" stroke-width="${w(.5)}"/>`;
+  s += `<path d="M57.8 9.8 C59.8 7.6 63.4 6.8 67 8.4 M63.4 10.6 C64.6 9.2 66.4 9 67.8 9.8" stroke="#b08452" stroke-width="${w(.45)}"/>`;
   // the beard: from the sideburns down round the jaw to the chin, open over the cheeks, up to the moustache
   s += `<path d="M55.6 16.6 C55.2 23 57.6 27.9 61.6 27.9 C65.6 27.9 68 23 67.6 16.6 L66.8 17.2 C66.8 20.4 66 22.4 64.4 23 C63.8 22.1 62.7 21.6 61.6 21.6 C60.5 21.6 59.4 22.1 58.8 23 C57.2 22.4 56.4 20.4 56.4 17.2Z" fill="#8a5a36" stroke="none" opacity=".88"/>`;
   s += `<path d="M57 22 l.4 1.2 M58.4 25.4 l.4 .8 M61.6 26.6 v.8 M64.6 25.4 l-.4 .8 M66.2 22 l-.4 1.2" stroke="#5e3a20" stroke-width="${w(.35)}"/>`;
