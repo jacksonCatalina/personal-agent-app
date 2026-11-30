@@ -79,12 +79,12 @@ export function renderHome(el, { onCalendar } = {}) {
   el.innerHTML = `<div class="home"><figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
       <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="async">
       <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>
-    <h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
+    <div class="ink"><h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
     ${todos.length ? todos.map(todoHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
     <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.map(n =>
-      `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div>`;
+      `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
   mountScene(home.querySelector('.scene'), { season, time, guy, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });

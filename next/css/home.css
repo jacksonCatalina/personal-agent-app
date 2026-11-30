@@ -1,6 +1,12 @@
 /* Home: under the scene, today's to-dos (checking one off makes the fisherman catch a fish), today's schedule, and the
    next few days. Everything is scoped to .home. The category highlighter swipes are shared with the Calendar
    (calendar.css). Sample items only for now. */
+/* speed: the writing's dry-ink filters are costly, so they're drawn once and kept. The scene (redrawn on every beat)
+   and the writing each get their own layer, so the fisherman and fish never make the writing redraw, and scrolling
+   just slides the finished layers. Each to-do is its own small layer, so checking one off only redraws that line. */
+.home .scene{will-change:transform}
+.home .ink{will-change:transform}
+.home .todo{will-change:transform}
 /* headings: bigger and heavier than the list writing; everything under the scene lines up with the picture's left
    edge (about 8px in from the page margin), give or take a hand-placed wobble on each line (js/home.js) */
 .home .sec{margin:20px 2px 6px 8px;font:400 37px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}

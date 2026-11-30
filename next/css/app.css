@@ -57,7 +57,10 @@ html,body{min-height:var(--fullh,100%)}
  padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 70px);
  background:
   linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local,
-  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local}
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell) local,
+  url(../assets/paper-scroll.jpg) 0 0/100% auto repeat-y local}
+/* ^ the paper's texture scrolls with the writing too: paper-scroll.jpg is the page's paper with a mirrored copy under it,
+   so it repeats down a long page without a seam */
 .content::-webkit-scrollbar{display:none}
 body.open .content{pointer-events:none}
 /* the grab area (top-left corner and down the left edge): starting a drag here turns the page instead of scrolling it */
