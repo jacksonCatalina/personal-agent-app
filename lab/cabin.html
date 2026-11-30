@@ -76,8 +76,11 @@ const ACH = {
 const TAN = ['#a88d62', '#9a7f55', '#b39a70', '#8c744d', '#a38660', '#94795a'], GREYS = ['#8e887d', '#7c776d', '#9b9589', '#857868', '#918a7d'];
 // rough-cut stone blocks laid in courses (rectangles with chipped edges), for the chimney
 const ashlar = (r, x0, x1, y0, y1, skip) => { let st = '';
-  for (let y = y0; y < y1; ) { const h = 8 + r() * 4; let x = x0 - r() * 8;
-    while (x < x1) { const w = 10 + r() * 9, cx = x + w / 2, cy = y + h / 2; if (!(skip && skip(cx, cy))) {
+  // each row starts a little past the left edge and its last block ends a little past the right edge (0-5 either
+  // side), so both sides of the chimney are uneven by about the same amount
+  for (let y = y0; y < y1; ) { const h = 8 + r() * 4; let x = x0 - r() * 5;
+    while (x < x1) { let w = 10 + r() * 9; if (x1 - x - w < 7) w = x1 - x + r() * 5;
+      const cx = x + w / 2, cy = y + h / 2; if (!(skip && skip(cx, cy))) {
         const j = () => (r() - .5) * 1.4, a = [x + .6 + j(), y + .6 + j()], b = [x + w - .6 + j(), y + .5 + j()], c = [x + w - .5 + j(), y + h - .6 + j()], d = [x + .5 + j(), y + h - .5 + j()];
         st += `<path d="M${f1(a[0])} ${f1(a[1])} L${f1((a[0] + b[0]) / 2)} ${f1(a[1] - .4 + j() * .4)} L${f1(b[0])} ${f1(b[1])} L${f1(b[0] + .3)} ${f1((b[1] + c[1]) / 2)} L${f1(c[0])} ${f1(c[1])} L${f1((c[0] + d[0]) / 2)} ${f1(c[1] + .3)} L${f1(d[0])} ${f1(d[1])} L${f1(d[0] - .3)} ${f1((d[1] + a[1]) / 2)}Z" fill="${TAN[Math.floor(r() * TAN.length)]}" stroke-width=".55"/>`;
         if (r() < .5) st += `<path d="M${f1(x + 2 + r() * (w - 6))} ${f1(y + 2 + r() * (h - 4))} l${f1(2 + r() * 3)} ${f1((r() - .5) * 2)}" stroke="#6e5a3a" stroke-width=".4"/>`; }   // a chip or crack
@@ -182,16 +185,13 @@ function room() {
   s += `<rect x="135" y="66" width="18" height="22" fill="#2a1a0e" stroke-width=".6"/><rect x="137.5" y="68.5" width="13" height="17" fill="#d8ccb0" stroke-width=".4"/>
    <circle cx="144" cy="72.6" r="1.6" fill="#7a6a58" stroke="none"/><path d="M141.6 84 V77 C141.6 75.4 146.4 75.4 146.4 77 V84Z" fill="#7a6a58" stroke="none"/><path d="M138.6 79 C141 78.2 147 78.2 149.6 79.4 C147 80.4 141 80.4 138.6 79Z" fill="#5e6a5a" stroke-width=".3"/>`;
   // ---- the fireplace: rough-cut stone blocks to the ceiling, a stone arch over the fire ----
-  // (the stones are trimmed to the chimney's outline, so both sides end in the same clean, straight edge)
-  s += `<clipPath id="chim"><path d="M70 10 H130 V182 H70Z"/></clipPath>`;
-  s += `<path d="M70 10 H130 V182 H70Z" fill="#5e4f3a" stroke="none"/><g clip-path="url(#chim)">` + rubble(rng(9), 64, 136, 10, 182, (x, y) => y > 132 && x > 76 && x < 124) + `</g>`;
-  s += `<path d="${hl(r, 70, 10, 70, 182, .5)} ${hl(r, 130, 10, 130, 182, .5)}" stroke-width=".9"/>`;
+  s += `<path d="M70 10 H130 V182 H70Z" fill="#5e4f3a" stroke="none"/>` + ashlar(rng(9), 70, 130, 10, 182, (x, y) => y > 132 && x > 76 && x < 124);
   // the arch: wedge-shaped stones fanned over the opening
   let arch = ''; const ar = rng(21);
   for (let k = 0; k <= 8; k++) { const a0 = Math.PI * (1 - k / 9), a1 = Math.PI * (1 - (k + 1) / 9), R0 = 20, R1 = 28, ox = 100, oy = 150;
     const p = (a, R) => `${f1(ox + Math.cos(a) * R + (ar() - .5) * .8)} ${f1(oy - Math.sin(a) * R + (ar() - .5) * .8)}`;
     arch += `<path d="M${p(a0 + .01, R0)} L${p(a0 + .01, R1)} L${p(a1 - .01, R1)} L${p(a1 - .01, R0)}Z" fill="${TAN[Math.floor(ar() * TAN.length)]}" stroke-width=".6"/>`; }
-  s += `<path d="M72 182 V150 C72 128 128 128 128 150 V182Z" fill="#5e4f3a" stroke="none"/><g clip-path="url(#chim)">` + rubble(rng(31), 66, 134, 150, 182, (x, y) => x > 80 && x < 120) + `</g>` + arch;
+  s += `<path d="M72 182 V150 C72 128 128 128 128 150 V182Z" fill="#5e4f3a" stroke="none"/>` + ashlar(rng(31), 72, 128, 150, 182, (x, y) => x > 80 && x < 120) + arch;
   // firebox: dark inside, sooty, with the fire
   s += `<path d="M80 182 V150 C80 138 90 130 100 130 C110 130 120 138 120 150 V182Z" fill="#140d09" stroke-width="1"/>`;
   s += `<path d="M82 180 C88 174 112 174 118 180Z" fill="#2a1d15" stroke="none"/><path d="M86 136 C94 132 106 132 114 136" stroke="#3a2a1e" stroke-width="2" opacity=".6"/>`;
