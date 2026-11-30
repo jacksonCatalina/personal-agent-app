@@ -126,8 +126,9 @@ const scribbleSVG = txt => { let s = [...txt].reduce((a, c) => a * 31 + c.charCo
     if (i < n - 1) { const fx = x + (right ? -2 - r() * 3 : 2 + r() * 3), fy = y + (y < 10 ? 2 + r() * 4 : -2 - r() * 4); d += ` Q${(x + (right ? 3 : -3)).toFixed(1)} ${((y + fy) / 2).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`; x = fx; y = fy; } }   // a slightly rounded turn
   // the ends trail off: the same line drawn three times, the full length faint and thin, then fuller and darker only
   // away from the two ends, so the pen seems to land softly and lift off with a little smudge
-  const p = (w, o, dash) => `<path d="${d}" pathLength="100" fill="none" stroke="#1d1812" stroke-width="${w}" opacity="${o}"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true" style="overflow:visible">${p(1, .25)}${p(1.3, .45, '0 1.2 97.6 1.2')}${p(1.6, .72, '0 2.6 94.8 2.6')}</svg>`; };
+  // solid ink (no see-through), in the same dark brown the writing shows; the trailing ends are just lighter ink
+  const p = (w, c, dash) => `<path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true" style="overflow:visible">${p(1, '#9a8f78')}${p(1.3, '#5e5546', '0 1.2 97.6 1.2')}${p(1.6, '#2e271e', '0 2.6 94.8 2.6')}</svg>`; };
 const word = (txt, cat) => `<span class="w"><span class="tx${cat ? ` hl c-${cat}` : ''}">${txt}</span><span class="strike">${scribbleSVG(txt)}</span></span>`;
 
 // hand-placed: every line sits a touch left or right of the margin and tilts a hair, like writing down a page by hand
