@@ -111,16 +111,15 @@ const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(
 const tickSVG = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3.4 6.2 C3 10.5 3.3 15 3.6 19.4 C8 19.8 12.6 19.6 17.3 19.9 C17.6 15.3 17.4 10.6 17.6 6 C13 5.6 8.1 6 3.4 6.2 Z" fill="none" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
   <path class="x1" d="M5.6 8.3 C8.6 11.2 12.4 14.8 15.6 17.9" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/>
   <path class="x2" d="M15.4 7.9 C12.6 11.4 9 14.6 5.9 18.1" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/></svg>`;
-// a scribble-out: the pen runs end to end in tangled loops (like scribbling out a word in a notebook), then loops back
-// the other way so the words are covered. Uneven loop sizes, a bit different for every item.
+// a scribble-out: the pen goes end to end, left to right and back a couple of times, each pass a little higher or
+// lower and slightly wavy, so the words are covered. A bit different for every item.
 const scribbleSVG = txt => { let s = [...txt].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0; const r = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
-  const W = Math.max(40, txt.length * 11), pts = [];
-  const pass = (dir, ph, step) => { const turns = W / step; let rx = 6, ry = 7, cy = 10;
-    for (let a = 0; a <= turns * 2 * Math.PI; a += .35) { if (a % (2 * Math.PI) < .35) { rx = 5 + r() * 4; ry = 6 + r() * 3; cy = 9.5 + (r() - .5) * 3; }
-      const p = a / (2 * Math.PI) * step, x = dir > 0 ? p : W - p; pts.push([x + rx * Math.cos(a * dir + ph), cy + ry * Math.sin(a + ph)]); } };
-  pass(1, 0, 10 + r() * 2); pass(-1, 1.7, 14 + r() * 3);
-  const d = 'M' + pts.map(([x, y]) => `${Math.max(-2, Math.min(W + 2, x)).toFixed(1)} ${y.toFixed(1)}`).join(' L');
-  return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1812" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+  const W = Math.max(40, txt.length * 11), ys = [8, 15, 4.5, 12.5, 9].map(y => y + (r() - .5) * 2);
+  let d = `M${(-1 + r() * 3).toFixed(1)} ${ys[0].toFixed(1)}`;
+  ys.forEach((y, i) => { const right = i % 2 === 0, x1 = right ? W - r() * 4 : r() * 4, x0 = right ? 0 : W, wob = () => (r() - .5) * 2.4;
+    d += ` C${(x0 + (x1 - x0) * .33).toFixed(1)} ${(y + wob()).toFixed(1)} ${(x0 + (x1 - x0) * .66).toFixed(1)} ${(y + wob()).toFixed(1)} ${x1.toFixed(1)} ${y.toFixed(1)}`;
+    const ny = ys[i + 1]; if (ny !== undefined) d += ` Q${(right ? x1 + 3 : x1 - 3).toFixed(1)} ${((y + ny) / 2).toFixed(1)} ${(right ? x1 - 1 : x1 + 1).toFixed(1)} ${ny.toFixed(1)}`; });
+  return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1812" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 const word = (txt, cat) => `<span class="w"><span class="tx${cat ? ` hl c-${cat}` : ''}">${txt}</span><span class="strike">${scribbleSVG(txt)}</span></span>`;
 
 const el = document.getElementById('page');
