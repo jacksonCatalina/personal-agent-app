@@ -24,7 +24,7 @@ body{opacity:1!important}
 .tabs button{all:unset;cursor:pointer;font:400 19px var(--list);color:var(--ink);padding:4px 12px 2px;border:1.6px solid var(--ink);border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
 .tabs button.on{background:rgba(29,24,18,.88);color:#f1ead2}
 .note{font:400 16px/1.3 var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 4px 0;filter:url(#listpen)}
-.view{display:none}.view.on{display:block}
+.view{display:none}.view.on{display:flow-root}   /* flow-root: the grid's snap margin isn't merged with the tabs' margin */
 .pen{font-family:var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
 .x{display:block;width:100%;height:100%;filter:url(#strokepen)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 2px 0;font:400 17px var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen)}
@@ -38,18 +38,24 @@ body{opacity:1!important}
 .ga .c{height:24px;border-left:1px solid rgba(29,24,18,.25);border-bottom:1px solid rgba(29,24,18,.3);padding:3px 1px;box-sizing:border-box}
 .ga .c.fut{background:rgba(29,24,18,.04)}
 
-/* B: days down, habits across */
-.gb{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr)) 0;border-top:1.4px solid rgba(29,24,18,.7)}
-.gb .hd{text-align:center;padding:4px 0 2px;border-bottom:1.4px solid rgba(29,24,18,.7);font:400 15px/1.05 var(--list);-webkit-text-stroke:.4px currentColor}
-.gb .hd svg{display:block;margin:0 auto 1px}
-.gb .dl{font:400 16px/23px var(--list);-webkit-text-stroke:.4px currentColor;border-bottom:1px solid rgba(29,24,18,.22);padding-left:2px;white-space:nowrap}
-.gb .dl small{font-size:13px;color:#6b5f4a;margin-left:4px}
+/* B: days down, habits across, drawn right on the paper's grid: every day is one square tall, the day column is four
+   squares wide, each habit two. The tracker's ink lines sit on the paper's own lines (they start 10px/12px into the
+   page and repeat every 19.5px), so the grid is snapped onto them in the script. Habit names go on a slant above. */
+.gb{--c:19.5px;display:grid;grid-template-columns:calc(var(--c) * 4) repeat(var(--h),calc(var(--c) * 2));grid-auto-rows:var(--c);width:max-content}
+.gb>*{box-sizing:border-box;border-top:1px solid rgba(29,24,18,.42);border-left:1px solid rgba(29,24,18,.42);min-width:0}
+.gb .hd{grid-row:span 3;border-top:0;border-left:0;position:relative}
+.gb .hd span{position:absolute;left:calc(var(--c) * .55);bottom:5px;transform-origin:0 100%;transform:rotate(-52deg);white-space:nowrap;font:400 16px/1 var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.gb .ic{border-top:1.6px solid rgba(29,24,18,.8);display:flex;align-items:center;justify-content:center}
+.gb .ic svg{width:15px;height:15px}
+.gb .dl{font:400 15px/calc(var(--c) - 1px) var(--list);-webkit-text-stroke:.4px currentColor;padding-left:4px;white-space:nowrap;border-left:0;filter:url(#listpen)}
+.gb .dl small{font-size:12px;color:#6b5f4a;margin-left:5px}
 .gb .dl.today{color:#c9442d}
-.gb .c{height:23px;border-left:1px solid rgba(29,24,18,.22);border-bottom:1px solid rgba(29,24,18,.22);padding:2px 12px;box-sizing:border-box}
+.gb .c{padding:2px 9px 2px 10px}
 .gb .c.fut,.gb .dl.fut{opacity:.35}
-.gb .row-today{background:linear-gradient(transparent 82%,rgba(201,68,45,.55) 82%,rgba(201,68,45,.55) 90%,transparent 90%)}
-.gb .tot{text-align:center;font:400 16px/1.1 var(--list);-webkit-text-stroke:.4px currentColor;padding:6px 0 2px;border-top:1.4px solid rgba(29,24,18,.7)}
-.gb .tot small{display:block;font-size:13px;color:#6b5f4a}
+.gb .row-today{background:linear-gradient(transparent 86%,rgba(201,68,45,.6) 86%,rgba(201,68,45,.6) 96%,transparent 96%)}
+.gb .tot{border-top:1.6px solid rgba(29,24,18,.8);text-align:center;font:400 14px/calc(var(--c) - 2px) var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen);white-space:nowrap}
+.gb .tot.lab{text-align:left;padding-left:4px;color:#6b5f4a;border-left:0}
+.gb .tot.st{border-top:1px solid rgba(29,24,18,.42);color:#6b5f4a}
 
 /* C: a small calendar per habit */
 .gc{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
@@ -113,11 +119,14 @@ const viewA = half(1, 15) + half(16, DAYS) +
    <p class="note">The classic bullet-journal tracker. A whole month across is too tight on a phone, so it's split into two halves.</p>`;
 
 // ---- B: turned sideways, days down the page, habits across (recommended) ----
-let b = `<div class="gb"><span class="hd"></span>${HABITS.map(([nm]) => `<span class="hd">${icon(nm)}${nm}</span>`).join('')}<span></span>`;
+// names on a slant above their columns, then a row of icons, then a row per day, then totals and streaks
+let b = `<div class="gb" style="--h:${HABITS.length}"><span class="hd"></span>${HABITS.map(([nm]) => `<span class="hd"><span>${nm}</span></span>`).join('')}`;
+b += `<span class="ic" style="border-left:0"></span>${HABITS.map(([nm]) => `<span class="ic">${icon(nm)}</span>`).join('')}`;
 for (let d = 1; d <= DAYS; d++) { const wd = WD[(first + d - 1) % 7], fut = d > TODAY ? ' fut' : '', t = d === TODAY ? ' today row-today' : '';
-  b += `<span class="dl${fut}${t}">${d}<small>${wd}</small></span>` + HABITS.map((_, i) => `<span class="c${fut}${d === TODAY ? ' row-today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`).join('') + '<span></span>'; }
-b += `<span class="tot"></span>${HABITS.map((_, i) => `<span class="tot">${count(i)}/${TODAY - 1}<small>${streak(i) ? streak(i) + ' in a row' : '&nbsp;'}</small></span>`).join('')}<span></span></div>`;
-const viewB = b + `<p class="note">Days run down the page, one narrow column per habit. Fits 4 to 6 habits; today underlined in red; totals and streaks along the bottom.</p>`;
+  b += `<span class="dl${fut}${t}">${d}<small>${wd}</small></span>` + HABITS.map((_, i) => `<span class="c${fut}${d === TODAY ? ' row-today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`).join(''); }
+b += `<span class="tot lab">done</span>${HABITS.map((_, i) => `<span class="tot">${count(i)}/${TODAY - 1}</span>`).join('')}`;
+b += `<span class="tot lab st">in a row</span>${HABITS.map((_, i) => `<span class="tot st">${streak(i) || '–'}</span>`).join('')}</div>`;
+const viewB = b + `<p class="note">Days run down the page, one narrow column per habit, drawn right on the paper's grid. Fits 4 to 6 habits; today underlined in red; totals and streaks along the bottom.</p>`;
 
 // ---- C: a small calendar per habit ----
 const viewC = `<div class="gc">${HABITS.map(([, full], i) => { let c = '';
@@ -140,10 +149,20 @@ page.innerHTML = `<h1 class="title">Habits</h1>
   <div class="mhead">‹ November 2026 ›</div>
   <div class="tabs">${['A', 'B', 'C', 'D'].map((k, i) => `<button type="button" data-v="${k}" class="${k === 'B' ? 'on' : ''}">${k}</button>`).join('')}</div>
   <div class="view" data-v="A">${viewA}</div><div class="view on" data-v="B">${viewB}</div><div class="view" data-v="C">${viewC}</div><div class="view" data-v="D">${viewD}</div>`;
-const pick = v => { page.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); page.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.dataset.v === v)); };
+// snap B's grid onto the paper's lines: they start 10px across and 12px down the page and repeat every 19.5px; the
+// grid sits on the nearest lines that keep it centred
+const CELL = 19.5, OX = 10, OY = 12;
+const snap = () => { const g = page.querySelector('.gb'), leaf = document.querySelector('.leaf'); if (!g || !g.offsetWidth) return;
+  g.style.marginLeft = g.style.marginTop = '0px';
+  const r = g.getBoundingClientRect(), l = leaf.getBoundingClientRect(), x = r.left - l.left, y = r.top - l.top;
+  const k = Math.round(((l.width - r.width) / 2 - OX) / CELL);
+  g.style.marginLeft = (OX + k * CELL - x).toFixed(2) + 'px';
+  g.style.marginTop = ((((OY - y) % CELL) + CELL) % CELL).toFixed(2) + 'px'; };
+addEventListener('resize', snap); document.fonts.ready.then(snap);
+const pick = v => { page.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); page.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.dataset.v === v)); snap(); };
 page.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.v); });
 const fromHash = () => { const want = location.hash.slice(1).toUpperCase(); if (/^[ABCD]$/.test(want)) pick(want); };
-fromHash(); addEventListener('hashchange', fromHash);
+fromHash(); addEventListener('hashchange', fromHash); snap();
 </script>
 </body>
 </html>
