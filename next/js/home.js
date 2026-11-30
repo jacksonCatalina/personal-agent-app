@@ -64,11 +64,11 @@ const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
   return ` style="translate:${((r() - .4) * 6).toFixed(1)}px ${((r() - .5) * 1.6).toFixed(1)}px;rotate:${((r() - .5) * rot * 2).toFixed(2)}deg"`; };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// when the app opens, the fisherman holds his ready-to-cast pose under the cover; once the cover is open (main.js
-// calls coverOpen) he waits a moment, then casts
+// when the app opens, the fisherman holds his ready-to-cast pose while the page loads and inks in; once it's shown
+// (main.js calls pageShown) he waits a moment, then casts
 let opened; const coverOpened = new Promise(r => { opened = r; });
-export const coverOpen = () => opened();
-const CAST_WAIT = 4 * TICK;   // the moment he waits after the cover opens
+export const pageShown = () => opened();
+const CAST_WAIT = 4 * TICK;   // the moment he waits after the page is in
 let firstRender = true;
 
 // draw Home into el. onCalendar: open the Calendar (from "Coming up").
@@ -95,7 +95,7 @@ export function renderHome(el, { onCalendar } = {}) {
       `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
-  const start = first ? coverOpened.then(() => wait(CAST_WAIT)) : null;   // first open: cast once the cover is open
+  const start = first ? coverOpened.then(() => wait(CAST_WAIT)) : null;   // first open: cast once the page is in
   const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
@@ -111,5 +111,5 @@ export function renderHome(el, { onCalendar } = {}) {
       delete b.dataset.busy; count(); return; }
     if (e.target.closest('.soon')) onCalendar?.();
   });
-  return ready;   // done once the picture, fisherman and fish are in (the front cover waits for this)
+  return ready;   // done once the picture, fisherman and fish are in (the page waits for this before inking in)
 }

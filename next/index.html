@@ -14,7 +14,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Field Notes">
 <!-- start fetching what the first screen needs right away -->
-<link rel="preload" href="assets/cover-front.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="assets/paper.jpg" as="image">
 <link rel="preload" href="assets/paper-scroll.jpg" as="image">
 <link rel="preload" href="assets/cover.jpg" as="image">
@@ -23,7 +22,7 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/scene.js">
-<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/book.js">
+<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,13 +32,10 @@
 <link rel="stylesheet" href="css/inbox.css">
 <link rel="stylesheet" href="css/home.css">
 <!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
-<!-- ...and set the true screen height now (same as main.js does later), so the cover and page are their final size on
-     the first frame and never visibly stretch when the app finishes starting -->
+<!-- ...and set the true screen height now (same as main.js does later), so the page is its final size on the first
+     frame and never visibly stretches when the app finishes starting -->
 <script>(() => { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, de = document.documentElement;
-  if (sa) de.classList.add('standalone');
-  // the cover is up: dark leather behind the status bar and round the edges too (back to paper once it's open, book.js)
-  de.classList.add('cover-up'); document.querySelector('meta[name="theme-color"]').content = '#1e1009';
-  const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  if (sa) de.classList.add('standalone');  const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   de.style.setProperty('--fullh', (sa ? Math.max(innerHeight, sh) : innerHeight) + 'px'); })();</script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -90,8 +86,5 @@
 <div class="grab" aria-hidden="true"></div>
 <!-- an inbox note, opened big over everything -->
 <div class="veil" id="veil"></div>
-<div class="big out" id="big" role="dialog" aria-label="Inbox note"></div>
-<!-- the front cover: shut while Home gets ready, then it swings open (js/book.js) -->
-<div class="book" id="book" aria-hidden="true"></div>
-</body>
+<div class="big out" id="big" role="dialog" aria-label="Inbox note"></div></body>
 </html>

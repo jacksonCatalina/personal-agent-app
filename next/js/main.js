@@ -4,8 +4,7 @@ import { initMenu } from './menu.js';
 import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
 import { initInbox } from './inbox.js';
-import { initBook } from './book.js';
-import { coverOpen } from './home.js';
+import { pageShown } from './home.js';
 
 const $ = id => document.getElementById(id);
 
@@ -33,8 +32,6 @@ const flip = initFlip({ onChange: open => {
   $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
 } });
 
-// the front cover: shut until Home is ready, then it swings open
-const book = initBook();
 // every section is a page in the same frame; picking one in the menu turns the page back down onto it
 const homeReady = showPage('today');
 const menu = initMenu($('items'), key => { showPage(key); flip.close(); });
@@ -45,10 +42,13 @@ $('vol').addEventListener('click', () => { menu.mark('settings'); showPage('sett
 // the inbox: sticky notes on the inside cover, and the pen for writing a new one
 initInbox();
 
-// open the cover once the fonts are in, the screen size has settled (re-measure first) and Home's scene is in;
-// never wait more than 2.5 seconds
+// the blank page shows at once; once the fonts are in, the screen size has settled (re-measure first) and Home's
+// scene is in, the writing inks in over 3 steps on the beat, then the fisherman gets his cue. Never waits more than
+// 2.5 seconds.
 let shown = false;
-const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); book.open().then(coverOpen); };
+const show = async () => { if (shown) return; shown = true; flip.relayout(); const b = document.body.classList;
+  for (const c of ['in1', 'in2', 'ready']) { b.add(c); await new Promise(r => setTimeout(r, 125)); }
+  b.remove('in1', 'in2'); pageShown(); };
 Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
 setTimeout(show, 2500);
 

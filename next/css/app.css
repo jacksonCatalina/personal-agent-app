@@ -7,7 +7,9 @@
  --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-/* the front cover (.book) is the first thing you see; the page gets ready under it, then the cover swings open */
+/* opening: the blank page shows straight away; its writing stays hidden until everything is in (fonts, picture,
+   fisherman), then inks in over 3 steps on the beat (main.js), so nothing pops in on its own */
+.leaf>*{opacity:0} body.in1 .leaf>*{opacity:.33} body.in2 .leaf>*{opacity:.66} body.ready .leaf>*{opacity:1}
 /* full-screen layers; 100lvh covers the screen from the first frame, before the phone settles its height */
 /* --fullh is the true screen height, set in main.js: as a home-screen app, iPhone reports the window about one
    status bar short, which left a strip at the bottom */
@@ -75,20 +77,6 @@ body.open .grab{display:none}
   linear-gradient(90deg,var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
   #e3d5b0 url(../assets/back.jpg) 0 0/100% 100% no-repeat}
 .layer{pointer-events:none;display:block;overflow:visible}
-
-/* ---- the front cover (js/book.js): the baked leather (tools/bake-cover.ps1), shut while Home gets ready, then it
-   bends open like the menu's page turn. The turned part (.book-flap) shows the inside of the cover. Under the full
-   picture sits a tiny blurry copy written right into this file (from tools/bake-cover.ps1), so the very first frame
-   is already the cover and the full one just sharpens it a moment later. ---- */
-/* the cover fills exactly what's visible (as a home-screen app that's about a status bar shorter than the screen), so all
-   three rows of stitching show. The picture starts just under the status bar (the phone blurs and darkens what's behind
-   it), with the leather's dark edge colour above; while it's up the app's own background and status bar are dark too */
-.book,.book-flap,.book-light,.book-svg{position:fixed;left:0;top:0;width:100%;bottom:0;pointer-events:none}
-html.cover-up,html.cover-up body{background:#1e1009}
-.book{z-index:100;pointer-events:auto;will-change:clip-path;background:url(../assets/cover-front.jpg) 0 env(safe-area-inset-top,0px)/100% calc(100% - env(safe-area-inset-top,0px)) no-repeat,url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA0JCgsKCA0LCwsPDg0QFCEVFBISFCgdHhghMCoyMS8qLi00O0tANDhHOS0uQllCR05QVFVUMz9dY1xSYktTVFH/2wBDAQ4PDxQRFCcVFSdRNi42UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVH/wAARCABOACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDz+ILtGYgffJqTagX/AFQ/M0sQAiBNPZ1YAYNZXNrBiIDmMfmacEix/qh+ZprAbQakA4GKQ0V5kCONucEZ57UU66IDqP8AZFFMQRg+SMDihR1wKSF8R4qWMDdmgS1I3cEYHUU3zGFOYfOaYRTBjbl8shP9wUU24HKf7oopgSwxnys1NGCM4qOBiEUE4FXU2kZFS2NRuVHUjJqPr0FTSEbiCKdGgBHFFxW1KdwpynH8NFWrv/WL/uiincdiC3IKjdVguUPynINVIF3LUzIVxzmhiTsiVVLtuIqTBXpSRnCc00yqM1JRHckl1z/dFFQ3Mm5kOf4aKqxNxsJIXIp+Sw5qKN0Qcls+wpwkj9X/ACFAkW0Pyio5gNvpTBcRgfx/kKQzoR/H+QpWLurEVwpzH/uCinO/mkHGABgD2oqiLH//2Q==) 0 env(safe-area-inset-top,0px)/100% calc(100% - env(safe-area-inset-top,0px)) no-repeat,#1e1009}
-.book-flap{display:none;z-index:102;transform-origin:0 0;will-change:clip-path,transform;background:#e9c64a url(../assets/cover.jpg) 0 0/100% 100% no-repeat}
-.book-light{z-index:99;background:#1a0d05;opacity:.8;will-change:opacity}
-.book-svg{overflow:visible}
 
 /* ---- page content ---- */
 .where{margin:0;text-align:center;font-weight:400;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}

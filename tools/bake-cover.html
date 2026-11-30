@@ -1,9 +1,0 @@
-<!doctype html>
-<!-- Bakes the front cover's leather into next/assets/cover-front.jpg. Rendered with headless Chrome at 390x845 and
-     3x scale (tools/bake-cover.ps1), which screenshots it; the app then just shows the image. -->
-<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
-<body><canvas id="c"></canvas>
-<script type="module">
-import { paintCover } from './cover-paint.js';
-paintCover(document.getElementById('c'), 390, 845, 2);
-</script></body></html>
