@@ -1,5 +1,5 @@
 // The front cover: when the app opens, it starts on the closed journal (rough, mottled brown leather like the app
-// icon, rough cream stitching all the way round, no monogram) and the
+// icon, rough cream stitching along the top, right and bottom like the real book, no monogram) and the
 // cover swings open on its spine onto Home. It shows from the very first moment and stays shut until Home is ready
 // (picture and fisherman loaded), so nothing pops in late.
 // STYLE MOCKUP (2026-11-29): the leather is painted on a canvas at startup so the look can be tuned; once it's settled
@@ -63,12 +63,17 @@ function paintCover(cv, W, H) {
 
   // (no JH on the front: plain leather, like the real journal)
 
-  // 5. stitching like the icon: thick rough cream dashes running along a rounded line all the way round
+  // the spine: a little darker down the left where the cover folds
+  gr = g.createLinearGradient(0, 0, 30, 0); gr.addColorStop(0, 'rgba(12,6,3,.45)'); gr.addColorStop(1, 'rgba(12,6,3,0)'); g.fillStyle = gr; g.fillRect(0, 0, 30, H);
+
+  // 5. stitching like the icon: thick rough cream dashes along a rounded line
   const pts = [], x0 = m, x1 = W - m, y0 = m, y1 = H - m;
   const seg = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); for (let t = 0; t < L; t += 1) pts.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); };
   const arc = (cx, cy, a0) => { const n = Math.ceil(rad * Math.PI / 2); for (let i = 0; i < n; i++) { const a = a0 + Math.PI / 2 * i / n; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
-  seg(x0 + rad, y0, x1 - rad, y0); arc(x1 - rad, y0 + rad, -Math.PI / 2); seg(x1, y0 + rad, x1, y1 - rad); arc(x1 - rad, y1 - rad, 0);
-  seg(x1 - rad, y1, x0 + rad, y1); arc(x0 + rad, y1 - rad, Math.PI / 2); seg(x0, y1 - rad, x0, y0 + rad); arc(x0 + rad, y0 + rad, Math.PI);
+  // like the real book: along the top, down the right and back along the bottom; the spine side (left) has none,
+  // the rows just run off into the fold
+  const xs = 8;
+  seg(xs, y0, x1 - rad, y0); arc(x1 - rad, y0 + rad, -Math.PI / 2); seg(x1, y0 + rad, x1, y1 - rad); arc(x1 - rad, y1 - rad, 0); seg(x1 - rad, y1, xs, y1);
   const ST = 9, GAP = 5.5;
   for (let p = 0; p + ST < pts.length; p += Math.round(ST + GAP + (r() - .5) * 1.5)) {
     const len = ST + (r() - .5) * 2, [ax, ay] = pts[p], [bx, by] = pts[Math.min(pts.length - 1, p + Math.round(len))];
