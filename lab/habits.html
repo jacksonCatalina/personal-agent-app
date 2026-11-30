@@ -10,73 +10,63 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/home.css">
 <style>
-/* TEST (2026-11-29): four ways to show a month of habits. Sample habits and a made-up November, today the 29th.
-   A: one grid, habits down the side, days across (split in two halves so it fits a phone)
-   B: one grid turned sideways, days down the page, habits across (the recommended one)
-   C: a small calendar for each habit, with its streak
-   D: a heat map: one calendar, darker days = more habits done */
+/* TEST (2026-11-29): the Habits page. A month tracker drawn on the paper's grid: days down the page, one column per
+   habit (picked: option B). Habits are added by hand with "+" (a name and one of 16 little ink icons); tap a habit's
+   name to rename it, change its icon or remove it. Up to 6 habits. Saved on this phone (test only). X's are sample. */
 body{opacity:1!important}
 .h{color:var(--ink)}
 .h .title{margin:6px 0 4px;text-align:center;font:400 37px/1.15 var(--head);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
-.h .mhead{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 10px;font:400 30px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix)}
-.h .mhead span{font:400 26px var(--list);color:#6b5f4a}
-.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
-.tabs button{all:unset;cursor:pointer;font:400 19px var(--list);color:var(--ink);padding:4px 12px 2px;border:1.6px solid var(--ink);border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
-.tabs button.on{background:rgba(29,24,18,.88);color:#f1ead2}
+.h .mhead{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 6px;font:400 30px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix)}
+.view{display:flow-root}   /* flow-root: the grid's snap margin isn't merged with the heading's margin */
 .note{font:400 16px/1.3 var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 4px 0;filter:url(#listpen)}
-.view{display:none}.view.on{display:flow-root}   /* flow-root: the grid's snap margin isn't merged with the tabs' margin */
-.pen{font-family:var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
 .x{display:block;width:100%;height:100%;filter:url(#strokepen)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 2px 0;font:400 17px var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen)}
-.legend b{font-weight:400;color:#6b5f4a}
+.ink-ic{display:block;filter:url(#listpen)}
 
-/* A: habits down the side, days across, two halves */
-.ga{display:grid;grid-template-columns:58px repeat(var(--n),minmax(0,1fr));border-top:1.4px solid rgba(29,24,18,.7);margin-bottom:14px}
-.ga .d{font:400 12px var(--list);color:#6b5f4a;text-align:center;padding:2px 0;border-bottom:1.4px solid rgba(29,24,18,.7)}
-.ga .d.today{color:#c9442d}
-.ga .nm{font:400 16px/24px var(--list);-webkit-text-stroke:.4px currentColor;border-bottom:1px solid rgba(29,24,18,.3);white-space:nowrap;overflow:hidden}
-.ga .c{height:24px;border-left:1px solid rgba(29,24,18,.25);border-bottom:1px solid rgba(29,24,18,.3);padding:3px 1px;box-sizing:border-box}
-.ga .c.fut{background:rgba(29,24,18,.04)}
-
-/* B: days down, habits across, drawn right on the paper's grid: every day is one square tall, the day column is four
-   squares wide, each habit two. The tracker's ink lines sit on the paper's own lines (they start 10px/12px into the
-   page and repeat every 19.5px), so the grid is snapped onto them in the script. Habit names go on a slant above. */
+/* the tracker, drawn right on the paper's grid: every day is one square tall, the day column four squares wide, each
+   habit two. Its ink lines sit on the paper's own lines (10px across and 12px down the page, every 19.5px); the
+   script snaps it onto them. Habit names go on a slant above their columns. */
 .gb{--c:19.5px;display:grid;grid-template-columns:calc(var(--c) * 4) repeat(var(--h),calc(var(--c) * 2));grid-auto-rows:var(--c);width:max-content}
 .gb>*{box-sizing:border-box;border-top:1px solid rgba(29,24,18,.42);border-left:1px solid rgba(29,24,18,.42);min-width:0}
-.gb .hd{grid-row:span 3;border-top:0;border-left:0;position:relative}
-.gb .hd span{position:absolute;left:calc(var(--c) * .55);bottom:5px;transform-origin:0 100%;transform:rotate(-52deg);white-space:nowrap;font:400 16px/1 var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.gb .hd{grid-row:span 4;border-top:0;border-left:0;position:relative}
+.gb .hd button{all:unset;cursor:pointer;position:absolute;left:calc(var(--c) * .5);bottom:4px;transform-origin:0 100%;transform:rotate(-52deg);white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis;
+ font:400 16px/1.1 var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen);-webkit-tap-highlight-color:transparent}
+.gb .hd.add button{color:var(--ink);font:400 30px/1 var(--list);-webkit-text-stroke:.9px currentColor;transform:none;left:calc(var(--c) * .5 - 2px);bottom:-1px;padding:6px 4px 0}
 .gb .ic{border-top:1.6px solid rgba(29,24,18,.8);display:flex;align-items:center;justify-content:center}
-.gb .ic svg{width:15px;height:15px}
+.gb .ic svg{width:16px;height:16px}
 .gb .dl{font:400 15px/calc(var(--c) - 1px) var(--list);-webkit-text-stroke:.4px currentColor;padding-left:4px;white-space:nowrap;border-left:0;filter:url(#listpen)}
 .gb .dl small{font-size:12px;color:#6b5f4a;margin-left:5px}
 .gb .dl.today{color:#c9442d}
 .gb .c{padding:2px 9px 2px 10px}
 .gb .c.fut,.gb .dl.fut{opacity:.35}
+.gb .c.new{border-left-style:dashed;border-top-style:dashed;border-color:rgba(29,24,18,.2)}
 .gb .row-today{background:linear-gradient(transparent 86%,rgba(201,68,45,.6) 86%,rgba(201,68,45,.6) 96%,transparent 96%)}
 .gb .tot{border-top:1.6px solid rgba(29,24,18,.8);text-align:center;font:400 14px/calc(var(--c) - 2px) var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen);white-space:nowrap}
 .gb .tot.lab{text-align:left;padding-left:4px;color:#6b5f4a;border-left:0}
 .gb .tot.st{border-top:1px solid rgba(29,24,18,.42);color:#6b5f4a}
+.gb .tot.new{border-top-style:dashed;border-left-style:dashed;border-color:rgba(29,24,18,.2)}
 
-/* C: a small calendar per habit */
-.gc{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
-.gc .hcard .nm{font:400 22px var(--head);-webkit-text-stroke:.5px var(--ink);filter:url(#mix);margin:0 0 2px;white-space:nowrap}
-.gc .hcard .st{font:400 14px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:0 0 4px}
-.gc .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.gc .mini span{aspect-ratio:1;border:1px solid rgba(29,24,18,.28);border-radius:2px 3px 2px 3px;box-sizing:border-box;padding:1px;position:relative}
-.gc .mini span.blank{border:0}
-.gc .mini span.fut{border-style:dashed;opacity:.5}
-.gc .mini span.today{border-color:#c9442d;border-width:1.5px}
-
-/* D: heat map */
-.gd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.gd .wd{font:400 15px var(--list);color:#6b5f4a;text-align:center;-webkit-text-stroke:.3px currentColor}
-.gd .day{aspect-ratio:1;border:1.2px solid rgba(29,24,18,.4);border-radius:3px 5px 3px 4px;position:relative;font:400 14px var(--list);padding:2px 4px;box-sizing:border-box;-webkit-text-stroke:.35px currentColor}
-.gd .day.blank{border:0}
-.gd .day.fut{border-style:dashed;opacity:.45}
-.gd .day.today{border-color:#c9442d;border-width:2px;color:#c9442d}
-.gd .day i{position:absolute;inset:3px;border-radius:2px;background-image:repeating-linear-gradient(-40deg,rgba(29,24,18,var(--a)) 0 1.6px,transparent 1.6px 4px);pointer-events:none}
-.gd .key{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font:400 15px var(--list);color:#6b5f4a}
-.gd .key span{width:18px;height:18px;border:1.2px solid rgba(29,24,18,.4);border-radius:3px;position:relative}
+/* the habit card: a note card over the page (new habit, or one being changed) */
+.veil{position:fixed;inset:0;background:rgba(29,24,18,.35);z-index:30;opacity:0;pointer-events:none}
+.veil.on{opacity:1;pointer-events:auto}
+.hcard{position:fixed;left:50%;top:50%;z-index:31;width:min(330px,88vw);box-sizing:border-box;padding:16px 18px 14px;transform:translate(-50%,-50%) rotate(-1.2deg);
+ background:#efe4c4 url(assets/paper.jpg) 0 0/100% 100% no-repeat;border-radius:3px 5px 4px 3px;box-shadow:0 2px 0 rgba(29,24,18,.15),0 10px 28px rgba(29,24,18,.35);display:none}
+.hcard.s1{display:block;transform:translate(-50%,-44%) rotate(-3deg) scale(.94);opacity:.5}
+.hcard.s2{display:block;transform:translate(-50%,-49%) rotate(-1.8deg) scale(.99);opacity:.9}
+.hcard.s3{display:block}
+.hcard h2{margin:0 0 8px;font:400 30px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix);text-align:center}
+.hcard input{all:unset;box-sizing:border-box;width:100%;font:400 22px var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;padding:2px 4px;border-bottom:1.6px solid rgba(29,24,18,.6);-webkit-user-select:text;user-select:text}
+.hcard input::placeholder{color:#9a8f78}
+.hcard .lbl{font:400 15px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 0 4px;filter:url(#listpen)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px}
+.icons button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 3px;border:1.4px solid transparent;border-radius:8px 5px 9px 6px;-webkit-tap-highlight-color:transparent}
+.icons button svg{width:26px;height:26px}
+.icons button span{font:400 12px var(--list);color:#6b5f4a;-webkit-text-stroke:.25px currentColor;white-space:nowrap}
+.icons button.on{border-color:var(--ink);background:rgba(29,24,18,.07)}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.acts button{all:unset;cursor:pointer;font:400 20px var(--list);color:var(--ink);padding:4px 14px 2px;border:1.6px solid var(--ink);border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.acts .go{background:rgba(29,24,18,.88);color:#f1ead2}
+.acts .rm{border:0;padding:4px 2px 2px;color:#c9442d;font-size:18px}
+.acts .go[disabled]{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body class="ready">
@@ -89,80 +79,107 @@ body{opacity:1!important}
   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
 </svg>
 <div class="paper" id="front"><main class="content" id="content"><div class="leaf"><div id="page" class="h"></div></div></main></div>
+<div class="veil" id="veil"></div>
+<div class="hcard" id="card" role="dialog" aria-label="Habit"></div>
 <script>
-// ---- sample month: November 2026, today the 29th; five sample habits ----
-const Y = 2026, M = 10, DAYS = 30, TODAY = 29, WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'];
-const HABITS = [['Bible', 'Bible reading', .85], ['Outside', 'Get outside', .6], ['Phone', 'Less phone', .45], ['Workout', 'Workout', .5], ['Others', 'Time with others', .4]];
-let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
-const done = HABITS.map(([, , p]) => Array.from({ length: DAYS }, (_, i) => i + 1 < TODAY && rnd() < p));   // today not done yet
-const count = h => done[h].filter(Boolean).length;
-const streak = h => { let n = 0; for (let d = TODAY - 2; d >= 0 && done[h][d]; d--) n++; return n; };
+// ---- the icons: small ink drawings on a 22x22 grid, in the same hand as the menu icons ----
+const ICONS = [
+  ['bible', 'Bible', '<path d="M4 4.6C7 4 9.5 4.8 11 6.4C12.5 4.8 15 4 18 4.6V17.8C15 17.2 12.5 18 11 19.4C9.5 18 7 17.2 4 17.8Z"/><path d="M11 6.4V19.4"/>'],
+  ['sleep', 'Sleep', '<path d="M12.6 4.2C8.6 4.6 5.6 8 5.9 12.1C6.2 16 9.6 19 13.6 18.7C15.4 18.6 17 17.8 18.1 16.6C14.6 16.6 11.6 13.9 11.3 10.4C11.1 8 11.5 5.9 12.6 4.2Z"/><path d="M14.6 3.4H18.4L14.6 7.6H18.6"/>'],
+  ['run', 'Running', '<circle cx="13.4" cy="3.9" r="1.9"/><path d="M12.6 6.9L10.4 12.6L13.8 15.2L13.2 19.6M10.4 12.6L7.4 14.2L4.4 13.6M12.2 8L15.4 10.4L18.4 9.2M12.2 8L8.6 8.8L7 11"/>'],
+  ['family', 'Family', '<circle cx="6.2" cy="6" r="2.3"/><circle cx="15.8" cy="6" r="2.3"/><circle cx="11" cy="11.2" r="1.8"/><path d="M2.4 18.6C2.6 13 9.8 13 10 16.2M12 16.2C12.2 13 19.4 13 19.6 18.6M8.2 19.4C8.4 15.6 13.6 15.6 13.8 19.4"/>'],
+  ['love', 'Love', '<path d="M11 18.8C5.4 14.6 2.8 11.6 3 8.2C3.2 5.4 5.4 3.8 7.7 4C9.2 4.2 10.4 5.2 11 6.5C11.6 5.2 12.8 4.2 14.3 4C16.6 3.8 18.8 5.4 19 8.2C19.2 11.6 16.6 14.6 11 18.8Z"/>'],
+  ['workout', 'Workout', '<path d="M3.5 8.5V13.5M6.5 6.5V15.5M15.5 6.5V15.5M18.5 8.5V13.5M6.5 11H15.5"/>'],
+  ['outside', 'Outside', '<path d="M2.5 18.5L8.5 7.5L12 13L14.5 9.5L19.5 18.5Z"/><circle cx="16.5" cy="4.8" r="2"/>'],
+  ['phone', 'Less phone', '<path d="M7 2.8C9.5 2.5 12.5 2.5 15 2.8C15.4 8.5 15.4 13.8 15 19.2C12.5 19.5 9.5 19.5 7 19.2C6.6 13.8 6.6 8.5 7 2.8Z"/><path d="M3 3L19 19"/>'],
+  ['pray', 'Prayer', '<path d="M11 19.4V9C11 6.8 10.2 4.4 8.8 3.4C7.8 5.6 7.2 8.8 7.6 11.6L5 14.6L8.6 19.4M11 19.4V9C11 6.8 11.8 4.4 13.2 3.4C14.2 5.6 14.8 8.8 14.4 11.6L17 14.6L13.4 19.4"/>'],
+  ['water', 'Water', '<path d="M5.2 3.8H16.8L15.2 19.2H6.8Z"/><path d="M6 9.6C7.6 10.6 9 9.2 10.6 9.8C12.2 10.4 13.6 10.6 16.2 9.6"/>'],
+  ['read', 'Reading', '<path d="M3.4 15.4H18.6V19H3.4ZM5 11.4H17.2V15.4H5ZM4 7.4H16.6V11.4H4Z"/><path d="M14 7.4V3.4L16.2 5V7.4"/>'],
+  ['walk', 'Walk', '<path d="M6.6 9.6C5 9.6 4.4 7.4 4.6 5.6C4.8 4 5.8 3 6.8 3.2C8 3.4 8.4 5 8.2 6.6C8 8.2 7.6 9.6 6.6 9.6ZM5.4 11.2L7.6 11.4L7.2 13.2L5.4 12.8Z"/><path d="M15.4 15.6C13.8 15.6 13.2 13.4 13.4 11.6C13.6 10 14.6 9 15.6 9.2C16.8 9.4 17.2 11 17 12.6C16.8 14.2 16.4 15.6 15.4 15.6ZM14.2 17.2L16.4 17.4L16 19.2L14.2 18.8Z"/>'],
+  ['ministry', 'Ministry', '<path d="M3.8 8.4H18.2L17 19H5Z"/><path d="M8 8.4V6.6C8 4.9 9.3 3.6 11 3.6S14 4.9 14 6.6V8.4M7 12.4H15"/>'],
+  ['eat', 'Eat well', '<path d="M11 7.4C8 5.6 4 6.8 4 11.2C4 15.2 7 19 9 19C10 19 10.3 18.4 11 18.4S12 19 13 19C15 19 18 15.2 18 11.2C18 6.8 14 5.6 11 7.4Z"/><path d="M11 7.4C11 5.4 12 3.8 13.6 3.2"/>'],
+  ['journal', 'Journal', '<path d="M4 18.4L5 14.4L15.4 4L18.4 7L8 17.4Z"/><path d="M13.4 6L16.4 9M4 18.4L8 17.4"/>'],
+  ['save', 'Save money', '<circle cx="11" cy="11" r="7.6"/><path d="M13.6 8.4C13.1 7.5 12.1 7.1 11 7.1C9.6 7.1 8.5 7.9 8.5 9C8.5 11.6 13.5 10.4 13.5 13C13.5 14.1 12.4 14.9 11 14.9C9.9 14.9 8.9 14.4 8.4 13.5M11 5.6V7.1M11 14.9V16.4"/>'],
+];
+const ICON = Object.fromEntries(ICONS.map(([k, , d]) => [k, d]));
+const drawIcon = (k, size = 16) => `<svg class="ink-ic" width="${size}" height="${size}" viewBox="0 0 22 22" fill="none" stroke="#1d1812" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ''}</svg>`;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- the month (sample: November 2026, today the 29th) and the habits, saved on this phone ----
+const Y = 2026, M = 10, DAYS = 30, TODAY = 29, WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'], MAX = 6, KEY = 'fn.habitsTest';
 const first = new Date(Y, M, 1).getDay();
+const SAMPLE = [['Bible reading', 'bible', .85], ['Sleep by 11', 'sleep', .55], ['Run', 'run', .4], ['Family time', 'family', .6], ['Date night', 'love', .2]];
+let st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
+if (!st) { let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
+  st = { next: SAMPLE.length + 1, habits: SAMPLE.map(([name, icon, p], i) => ({ id: i + 1, name, icon, done: Array.from({ length: DAYS }, (_, d) => d + 1 < TODAY && rnd() < p) })) }; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+const count = h => h.done.filter(Boolean).length;
+const streak = h => { let n = 0; for (let d = TODAY - 2; d >= 0 && h.done[d]; d--) n++; return n; };
 // the X, in the same pen as the to-dos (two strokes, a little uneven every time)
 const X = (k = 0) => { const j = v => (v + ((k * 37 + v * 13) % 7 - 3) * .25).toFixed(1);
   return `<svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M${j(4)} ${j(4.5)} C8 8.4 12.2 12 ${j(16)} ${j(15.6)}M${j(15.8)} ${j(4.2)} C12 8.2 8.3 12 ${j(4.4)} ${j(16)}" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/></svg>`; };
-// small ink icons for the column heads in B
-const ICON = { Bible: '<path d="M4 4.6C7 4 9.5 4.8 11 6.4C12.5 4.8 15 4 18 4.6V17.8C15 17.2 12.5 18 11 19.4C9.5 18 7 17.2 4 17.8Z"/><path d="M11 6.4V19.4"/>',
-  Outside: '<path d="M2.5 18.5L8.5 7.5L12 13L14.5 9.5L19.5 18.5Z"/><circle cx="16.5" cy="4.8" r="2"/>',
-  Phone: '<path d="M7 2.8C9.5 2.5 12.5 2.5 15 2.8C15.4 8.5 15.4 13.8 15 19.2C12.5 19.5 9.5 19.5 7 19.2C6.6 13.8 6.6 8.5 7 2.8Z"/><path d="M3 3L19 19"/>',
-  Workout: '<path d="M3.5 8.5V13.5M6.5 6.5V15.5M15.5 6.5V15.5M18.5 8.5V13.5M6.5 11H15.5"/>',
-  Others: '<circle cx="7.5" cy="7" r="2.6"/><circle cx="14.8" cy="7" r="2.6"/><path d="M3 18C3.5 13.5 11.5 13.5 12 18M10.5 18C11 13.5 19 13.5 19.5 18"/>' };
-const icon = n => `<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="#1d1812" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#listpen)">${ICON[n]}</svg>`;
 
-// ---- A: habits down the side, days across, the month in two halves ----
-const half = (a, b) => { const n = b - a + 1; let h = `<div class="ga" style="--n:${n}"><span class="d"></span>`;
-  for (let d = a; d <= b; d++) h += `<span class="d${d === TODAY ? ' today' : ''}">${d}</span>`;
-  HABITS.forEach(([nm], i) => { h += `<span class="nm pen">${nm}</span>`; for (let d = a; d <= b; d++) h += `<span class="c${d > TODAY ? ' fut' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`; });
-  return h + '</div>'; };
-const viewA = half(1, 15) + half(16, DAYS) +
-  `<div class="legend">${HABITS.map(([nm], i) => `<span>${nm} <b>${count(i)}/${TODAY - 1}</b></span>`).join('')}</div>
-   <p class="note">The classic bullet-journal tracker. A whole month across is too tight on a phone, so it's split into two halves.</p>`;
-
-// ---- B: turned sideways, days down the page, habits across (recommended) ----
-// names on a slant above their columns, then a row of icons, then a row per day, then totals and streaks
-let b = `<div class="gb" style="--h:${HABITS.length}"><span class="hd"></span>${HABITS.map(([nm]) => `<span class="hd"><span>${nm}</span></span>`).join('')}`;
-b += `<span class="ic" style="border-left:0"></span>${HABITS.map(([nm]) => `<span class="ic">${icon(nm)}</span>`).join('')}`;
-for (let d = 1; d <= DAYS; d++) { const wd = WD[(first + d - 1) % 7], fut = d > TODAY ? ' fut' : '', t = d === TODAY ? ' today row-today' : '';
-  b += `<span class="dl${fut}${t}">${d}<small>${wd}</small></span>` + HABITS.map((_, i) => `<span class="c${fut}${d === TODAY ? ' row-today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`).join(''); }
-b += `<span class="tot lab">done</span>${HABITS.map((_, i) => `<span class="tot">${count(i)}/${TODAY - 1}</span>`).join('')}`;
-b += `<span class="tot lab st">in a row</span>${HABITS.map((_, i) => `<span class="tot st">${streak(i) || '–'}</span>`).join('')}</div>`;
-const viewB = b + `<p class="note">Days run down the page, one narrow column per habit, drawn right on the paper's grid. Fits 4 to 6 habits; today underlined in red; totals and streaks along the bottom.</p>`;
-
-// ---- C: a small calendar per habit ----
-const viewC = `<div class="gc">${HABITS.map(([, full], i) => { let c = '';
-    for (let k = 0; k < first; k++) c += '<span class="blank"></span>';
-    for (let d = 1; d <= DAYS; d++) c += `<span class="${d > TODAY ? 'fut' : ''}${d === TODAY ? ' today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`;
-    return `<div class="hcard"><p class="nm">${full}</p><p class="st">${count(i)} days${streak(i) ? ` · ${streak(i)} in a row` : ''}</p><div class="mini">${c}</div></div>`; }).join('')}</div>
-  <p class="note">Like Loop or Streaks: each habit gets its own little month. Very clear for one habit, but it takes more scrolling as habits are added.</p>`;
-
-// ---- D: heat map ----
-let dd = `<div class="gd">${WD.map(w => `<span class="wd">${w}</span>`).join('')}`;
-for (let k = 0; k < first; k++) dd += '<span class="day blank"></span>';
-for (let d = 1; d <= DAYS; d++) { const n = HABITS.filter((_, i) => done[i][d - 1]).length, a = (n / HABITS.length * .75).toFixed(2);
-  dd += `<span class="day${d > TODAY ? ' fut' : ''}${d === TODAY ? ' today' : ''}">${d}${n ? `<i style="--a:${a}"></i>` : ''}</span>`; }
-dd += `</div><div class="gd"><div class="key" style="grid-column:1/-1">none ${[1, 3, 5].map(n => `<span><i style="position:absolute;inset:2px;background-image:repeating-linear-gradient(-40deg,rgba(29,24,18,${(n / 5 * .75).toFixed(2)}) 0 1.6px,transparent 1.6px 4px)"></i></span>`).join('')} all</div></div>`;
-const viewD = dd + `<div class="legend">${HABITS.map(([nm], i) => `<span>${nm} <b>${count(i)}/${TODAY - 1}</b></span>`).join('')}</div>
-  <p class="note">One calendar, shaded darker the more habits you did that day. Compact and pretty, but it doesn't say which habit you missed (the totals underneath help).</p>`;
-
+// ---- the tracker ----
 const page = document.getElementById('page');
-page.innerHTML = `<h1 class="title">Habits</h1>
-  <div class="mhead">‹ November 2026 ›</div>
-  <div class="tabs">${['A', 'B', 'C', 'D'].map((k, i) => `<button type="button" data-v="${k}" class="${k === 'B' ? 'on' : ''}">${k}</button>`).join('')}</div>
-  <div class="view" data-v="A">${viewA}</div><div class="view on" data-v="B">${viewB}</div><div class="view" data-v="C">${viewC}</div><div class="view" data-v="D">${viewD}</div>`;
-// snap B's grid onto the paper's lines: they start 10px across and 12px down the page and repeat every 19.5px; the
-// grid sits on the nearest lines that keep it centred
+function render() {
+  const H = st.habits, plus = H.length < MAX, cols = H.length + (plus ? 1 : 0);
+  let g = `<div class="gb" style="--h:${cols}"><span class="hd"></span>` + H.map(h => `<span class="hd"><button type="button" data-edit="${h.id}">${esc(h.name)}</button></span>`).join('') +
+    (plus ? `<span class="hd add"><button type="button" data-add aria-label="Add a habit">+</button></span>` : '');
+  g += `<span class="ic" style="border-left:0"></span>` + H.map(h => `<span class="ic">${drawIcon(h.icon)}</span>`).join('') + (plus ? '<span class="ic"></span>' : '');
+  for (let d = 1; d <= DAYS; d++) { const wd = WD[(first + d - 1) % 7], fut = d > TODAY ? ' fut' : '', t = d === TODAY ? ' row-today' : '';
+    g += `<span class="dl${fut}${d === TODAY ? ' today' : ''}${t}">${d}<small>${wd}</small></span>` +
+      H.map(h => `<span class="c${fut}${t}">${h.done[d - 1] ? X(h.id * 40 + d) : ''}</span>`).join('') + (plus ? `<span class="c new${t}"></span>` : ''); }
+  g += `<span class="tot lab">done</span>` + H.map(h => `<span class="tot">${count(h)}/${TODAY - 1}</span>`).join('') + (plus ? '<span class="tot new"></span>' : '');
+  g += `<span class="tot lab st">in a row</span>` + H.map(h => `<span class="tot st">${streak(h) || '–'}</span>`).join('') + (plus ? '<span class="tot st new"></span>' : '') + '</div>';
+  page.innerHTML = `<h1 class="title">Habits</h1><div class="mhead">‹ November 2026 ›</div><div class="view">${g}</div>
+    <p class="note">Tap + to add a habit (up to ${MAX}); tap a habit's name to rename it, change its icon or remove it. Each habit shows up on Home as a daily to-do with its icon; X-ing it out marks today here.</p>`;
+  snap();
+}
+// snap the tracker onto the paper's lines (10px across and 12px down the page, every 19.5px), centred
 const CELL = 19.5, OX = 10, OY = 12;
-const snap = () => { const g = page.querySelector('.gb'), leaf = document.querySelector('.leaf'); if (!g || !g.offsetWidth) return;
+function snap() { const g = page.querySelector('.gb'), leaf = document.querySelector('.leaf'); if (!g) return;
   g.style.marginLeft = g.style.marginTop = '0px';
   const r = g.getBoundingClientRect(), l = leaf.getBoundingClientRect(), x = r.left - l.left, y = r.top - l.top;
   const k = Math.round(((l.width - r.width) / 2 - OX) / CELL);
   g.style.marginLeft = (OX + k * CELL - x).toFixed(2) + 'px';
-  g.style.marginTop = ((((OY - y) % CELL) + CELL) % CELL).toFixed(2) + 'px'; };
+  g.style.marginTop = ((((OY - y) % CELL) + CELL) % CELL).toFixed(2) + 'px'; }
 addEventListener('resize', snap); document.fonts.ready.then(snap);
-const pick = v => { page.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); page.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.dataset.v === v)); snap(); };
-page.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.v); });
-const fromHash = () => { const want = location.hash.slice(1).toUpperCase(); if (/^[ABCD]$/.test(want)) pick(want); };
-fromHash(); addEventListener('hashchange', fromHash); snap();
+
+// ---- the habit card: add one, or change / remove one ----
+const card = document.getElementById('card'), veil = document.getElementById('veil'), TICK = 125, wait = ms => new Promise(r => setTimeout(r, ms));
+let editing = null, pickedIcon = null;
+async function openCard(h) {
+  editing = h; pickedIcon = h ? h.icon : null;
+  card.innerHTML = `<h2>${h ? 'Change habit' : 'New habit'}</h2>
+    <input id="hname" maxlength="18" placeholder="What's the habit?" value="${h ? esc(h.name) : ''}" autocomplete="off">
+    <p class="lbl">Pick an icon</p>
+    <div class="icons">${ICONS.map(([k, label]) => `<button type="button" data-icon="${k}" class="${k === pickedIcon ? 'on' : ''}" aria-label="${label}">${drawIcon(k, 26)}<span>${label}</span></button>`).join('')}</div>
+    <div class="acts">${h ? '<button type="button" class="rm" data-act="rm">Remove</button>' : '<button type="button" data-act="cancel">Cancel</button>'}
+      <span style="display:flex;gap:8px">${h ? '<button type="button" data-act="cancel">Cancel</button>' : ''}<button type="button" class="go" data-act="ok">${h ? 'Save' : 'Add'}</button></span></div>`;
+  veil.classList.add('on'); okState();
+  for (const s of ['s1', 's2', 's3']) { card.className = 'hcard ' + s; await wait(TICK); }     // lands in 3 drawings
+  if (!h) card.querySelector('#hname').focus();
+}
+async function closeCard() { for (const s of ['s2', 's1']) { card.className = 'hcard ' + s; await wait(TICK); } card.className = 'hcard'; veil.classList.remove('on'); editing = null; }
+const okState = () => { const ok = card.querySelector('[data-act="ok"]'), name = card.querySelector('#hname').value.trim(); ok.toggleAttribute('disabled', !name || !pickedIcon); };
+card.addEventListener('input', okState);
+card.addEventListener('click', e => {
+  const ic = e.target.closest('[data-icon]');
+  if (ic) { pickedIcon = ic.dataset.icon; card.querySelectorAll('[data-icon]').forEach(b => b.classList.toggle('on', b === ic)); okState(); return; }
+  const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+  if (act === 'cancel') return closeCard();
+  if (act === 'rm') { st.habits = st.habits.filter(x => x !== editing); save(); closeCard(); render(); return; }
+  if (act === 'ok') { const name = card.querySelector('#hname').value.trim(); if (!name || !pickedIcon) return;
+    if (editing) { editing.name = name; editing.icon = pickedIcon; }
+    else st.habits.push({ id: st.next++, name, icon: pickedIcon, done: Array(DAYS).fill(false) });
+    save(); closeCard(); render(); }
+});
+veil.addEventListener('click', closeCard);
+page.addEventListener('click', e => {
+  if (e.target.closest('[data-add]')) return openCard(null);
+  const ed = e.target.closest('[data-edit]'); if (ed) openCard(st.habits.find(h => h.id === +ed.dataset.edit));
+});
+render();
 </script>
 </body>
 </html>
