@@ -28,8 +28,8 @@ function paintCover(cv, W, H) {
     const v = n1(x / 30, y / 30) * .5 + n1(x / 13 + 40, y / 13) * .32 + n1(x / 5 + 90, y / 5) * .18;    // 0..1 blotches
     const red = n2(x / 34, y / 34), dark = Math.max(0, n3(x / 20, y / 20) - .55) * 2.2;                   // reddish wash, dark stains
     const t = Math.min(1, Math.max(0, (v - .28) / .44)), e = t * t * (3 - 2 * t);
-    let R = 32 + e * 64, G = 19 + e * 33, B = 12 + e * 21;          // near-black brown #20130c .. dark red-brown #603421
-    R += (red - .5) * 20; G -= (red - .5) * 3;
+    let R = 32 + e * 44, G = 19 + e * 23, B = 12 + e * 15;          // near-black brown #20130c .. dark red-brown #4c2a1b
+    R += (red - .5) * 14; G -= (red - .5) * 2;
     const k = Math.min(1, dark); R += (27 - R) * k * .75; G += (25 - G) * k * .7; B += (16 - B) * k * .7;   // olive-black stains
     const i = (y * sw + x) * 4; img.data[i] = R; img.data[i + 1] = G; img.data[i + 2] = B; img.data[i + 3] = 255; }
   sg.putImageData(img, 0, 0);
@@ -54,7 +54,7 @@ function paintCover(cv, W, H) {
 
   // 4. light and shade: a dull shine, and the edges darken into a band outside the stitching like the icon's
   let gr = g.createRadialGradient(W * .35, H * .5, 0, W * .35, H * .5, W * .75);
-  gr.addColorStop(0, 'rgba(255,215,185,.10)'); gr.addColorStop(1, 'rgba(255,215,185,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr.addColorStop(0, 'rgba(255,215,185,.05)'); gr.addColorStop(1, 'rgba(255,215,185,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const m = Math.round(Math.min(W, H) * .065), rad = 34;
   const band = (w, a) => { g.strokeStyle = `rgba(14,7,3,${a})`; g.lineWidth = w; g.beginPath(); g.roundRect(0, 0, W, H, rad + m); g.stroke(); };
   band(m * 2.4, .16); band(m * 1.7, .18); band(m * 1.1, .22);
