@@ -37,6 +37,8 @@
      the first frame and never visibly stretch when the app finishes starting -->
 <script>(() => { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, de = document.documentElement;
   if (sa) de.classList.add('standalone');
+  // the cover is up: dark leather behind the status bar and round the edges too (back to paper once it's open, book.js)
+  de.classList.add('cover-up'); document.querySelector('meta[name="theme-color"]').content = '#1e1009';
   const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   de.style.setProperty('--fullh', (sa ? Math.max(innerHeight, sh) : innerHeight) + 'px'); })();</script>
 <script type="module" src="js/main.js"></script>

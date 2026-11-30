@@ -65,6 +65,7 @@ export function initBook() {
     open: () => new Promise(done => { if (opened) return done(); opened = true; let i = -1;
       const step = () => {
         if (i >= STEPS.length) { [light, shadows, flap, ink, book].forEach(el => el.remove()); return done(); }
+        if (i === 0) { document.documentElement.classList.remove('cover-up'); document.querySelector('meta[name="theme-color"]').content = '#ebdfbf'; }   // the page's colours again as it lifts
         if (i >= 0) fold(STEPS[i]);
         i++; setTimeout(step, i === 0 ? TURN * 2 : TURN); };   // a beat shut, then it bends open
       step(); }),
