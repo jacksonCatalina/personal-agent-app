@@ -253,29 +253,62 @@ function room() {
 const MOUTH = {};   // id -> [x, y, which way the fish faces (-1 left, 1 right), lure size]
 // the lure each fish was caught on, hanging from its mouth on a short leader (only in the close-up)
 const LURE = { musky: 'bucktail', walleye: 'jig', bass: 'crank', trout: 'spoon' };
+// How a lure hangs on a real mount: one of its own hooks is caught over the fish's lower jaw, and the lure dangles
+// below from that hook (so a bucktail or spoon hangs upside down, a crankbait hangs at an angle by its front treble).
+// Everything is drawn around the hook point at the mouth (mx, my), in units of k.
 function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) return '';
-  const [mx, my, dir, u] = m, k = u / 10 * 1.7, lx = mx, ly = my + 5.4 * k;   // the lure hangs straight down from the jaw
-  const P = (dx, dy) => `${f1(lx + dx * k)} ${f1(ly + dy * k)}`, Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + dy * k)}`;
-  // the treble hook, stuck through the jaw: one point comes out through the lip (barb showing), its bend hooked round
-  // the jaw; the shank drops straight down to its eye and a split ring, and the lure hangs from that. The other two
-  // points of the treble stick out to either side at the top.
-  const hookW = f1(.42 * k);
-  let g = `<path d="M${Q(dir * .9, -1.6)} l${f1(dir * -.35 * k)} ${f1(.5 * k)} M${Q(dir * .9, -1.6)} C${Q(dir * .4, -2.4)} ${Q(-dir * .9, -1.4)} ${Q(-dir * .6, .4)} C${Q(-dir * .4, 1.2)} ${Q(0, 1.4)} ${Q(0, 2)} L${Q(0, 4.2)}" stroke="#a9a9a4" stroke-width="${hookW}" fill="none"/>
-    <path d="M${Q(0, 1.6)} C${Q(-1.6, 1.8)} ${Q(-2, .4)} ${Q(-1.6, -.4)} l${f1(.3 * k)} ${f1(.4 * k)} M${Q(0, 1.6)} C${Q(1.6, 1.8)} ${Q(2, .4)} ${Q(1.6, -.4)} l${f1(-.3 * k)} ${f1(.4 * k)}" stroke="#a9a9a4" stroke-width="${hookW}" fill="none"/>
-    <circle cx="${Q(0, 4.6).split(' ')[0]}" cy="${Q(0, 4.6).split(' ')[1]}" r="${f1(.45 * k)}" stroke="#a9a9a4" stroke-width="${f1(.3 * k)}" fill="none"/>
-    <circle cx="${Q(0, 5.2).split(' ')[0]}" cy="${Q(0, 5.2).split(' ')[1]}" r="${f1(.55 * k)}" stroke="#8a8a86" stroke-width="${f1(.3 * k)}" fill="none"/>`;
-  if (kind === 'bucktail') g += `<path d="M${P(0, 0)} L${P(0, 9)}" stroke="#9a9a96" stroke-width="${f1(.5 * k)}"/>
-     <path d="M${P(0, 1)} C${P(-2.8, 1.6)} ${P(-2.8, 5.4)} ${P(0, 6)} C${P(2.8, 5.4)} ${P(2.8, 1.6)} ${P(0, 1)}Z" fill="#e2bf55" stroke-width="${f1(.4 * k)}"/><path d="M${P(-.8, 2.4)} L${P(.6, 4.8)}" stroke="#fff3c2" stroke-width="${f1(.4 * k)}"/>
-     <circle cx="${P(0, 7).split(' ')[0]}" cy="${P(0, 7).split(' ')[1]}" r="${f1(.9 * k)}" fill="#c9442d" stroke-width="${f1(.3 * k)}"/>
-     <path d="M${P(0, 8)} L${P(-2.4, 17)} M${P(0, 8)} L${P(-1, 17.6)} M${P(0, 8)} L${P(.6, 17.8)} M${P(0, 8)} L${P(2, 17.2)} M${P(0, 8)} L${P(3, 16.4)}" stroke="#1d1812" stroke-width="${f1(.7 * k)}"/>
-     <path d="M${P(0, 8)} L${P(-1.6, 16.4)} M${P(0, 8)} L${P(1.2, 16.6)}" stroke="#e07a2a" stroke-width="${f1(.6 * k)}"/>`;
-  if (kind === 'jig') g += `<circle cx="${P(0, 1.4).split(' ')[0]}" cy="${P(0, 1.4).split(' ')[1]}" r="${f1(1.6 * k)}" fill="#cfd93a" stroke-width="${f1(.4 * k)}"/><circle cx="${P(-.5, 1).split(' ')[0]}" cy="${P(-.5, 1).split(' ')[1]}" r="${f1(.4 * k)}" fill="#1d1812" stroke="none"/>
-     <path d="M${P(0, 2.6)} C${P(.4, 5)} ${P(-.4, 6)} ${P(.2, 7.6)} C${P(1.8, 9)} ${P(3.6, 8)} ${P(2.6, 6.6)} C${P(1.8, 5.8)} ${P(.8, 7)} ${P(1.6, 7.6)}" stroke="#f4efe0" stroke-width="${f1(1.3 * k)}" fill="none"/>`;
-  if (kind === 'crank') g += `<path d="M${P(-3.4, 2.4)} C${P(-3.4, .4)} ${P(2.6, .2)} ${P(3.4, 2.4)} C${P(2.6, 4.6)} ${P(-3.4, 4.4)} ${P(-3.4, 2.4)}Z" fill="#e2b83a" stroke-width="${f1(.4 * k)}"/>
-     <path d="M${P(-1.6, 1)} v2.8 M${P(0, 1)} v3 M${P(1.6, 1.2)} v2.6" stroke="#3f6a2a" stroke-width="${f1(.6 * k)}"/><path d="M${P(-3.4, 3)} L${P(-5.4, 4.2)} L${P(-3.2, 3.8)}Z" fill="#e9e4d4" stroke-width="${f1(.3 * k)}"/>
-     <path d="M${P(-1, 4.4)} v1.6 m-.8 0 h1.6 M${P(2.2, 4)} v1.6 m-.8 0 h1.6" stroke="#9a9a96" stroke-width="${f1(.35 * k)}"/>`;
-  if (kind === 'spoon') g += `<path d="M${P(0, .6)} C${P(-2, 1.6)} ${P(-2.2, 5.4)} ${P(0, 7.4)} C${P(2.2, 5.4)} ${P(2, 1.6)} ${P(0, .6)}Z" fill="#c9442d" stroke-width="${f1(.4 * k)}"/>
-     <path d="M${P(-.6, 2)} C${P(-1.4, 3.6)} ${P(-1, 5.4)} ${P(0, 6.4)}" stroke="#f4efe0" stroke-width="${f1(.8 * k)}" fill="none"/><path d="M${P(0, 7.4)} v1.4" stroke="#9a9a96" stroke-width="${f1(.35 * k)}"/>`;
+  const [mx, my, dir, u] = m, k = u / 10 * 1.7;
+  const Q = (dx, dy) => `${f1(mx + dx * k)} ${f1(my + dy * k)}`, C = (dx, dy) => { const [a, b] = Q(dx, dy).split(' '); return `cx="${a}" cy="${b}"`; };
+  const steel = '#b9b9b3', wire = w => `stroke="${steel}" stroke-width="${f1(w * k)}" fill="none"`;
+  const ink = w => `stroke="#1d1812" stroke-width="${f1(w * k)}" fill="none"`;
+  // a treble hook hanging point-up from the jaw: the shank runs down to the eye at the bottom; at the top the three
+  // bends curve over (the front one over the jaw) and their points come back down, each with a little barb
+  // (len < 0 draws it the other way up: hanging from its eye with the bends at the bottom, like a lure's rear treble)
+  const treble = (ex, ey, len, size = 1) => { const sg = len > 0 ? 1 : -1, top = ey - len;
+    const tq = (dx, dy) => Q(ex + dx * size, top + dy * size * sg);
+    const prong = s => `M${tq(0, .4)} C${tq(s * .2, -1.3)} ${tq(s * 1.7, -1.4)} ${tq(s * 1.8, -.2)} L${tq(s * 1.7, .9)} M${tq(s * 1.7, .9)} l${f1(-s * .45 * k * size)} ${f1(-.35 * k * size * sg)}`;
+    const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-1)} ${prong(1)}`;
+    // the middle prong, coming toward us: a short curl over the top
+    const mid = `M${tq(0, .4)} C${tq(dir * .3, -1.9)} ${tq(dir * 1, -1.6)} ${tq(dir * .9, -.6)}`;
+    return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
+  const ring = (x, y, r = .55) => `<circle ${C(x, y)} r="${f1(r * k)}" ${ink(.45)}/><circle ${C(x, y)} r="${f1(r * k)}" ${wire(.25)}/>`;
+  let g = '';
+  if (kind === 'bucktail') {
+    // hooked by its dressed treble: the bucktail hair wraps the treble at the jaw and falls down along the lure;
+    // below it the beads, the gold blade on its clevis, and the line-tie loop at the very bottom
+    g += treble(0, 2.2, 2.2);
+    const hair = []; for (let i = -4; i <= 4; i++) hair.push(`M${Q(i * .25, 2.6)} C${Q(i * .6, 4.6)} ${Q(i * .9, 7)} ${Q(i * .75 + (i % 2) * .3, 9.4)}`);
+    g += `<path d="${hair.join(' ')}" stroke="#1d1812" stroke-width="${f1(.7 * k)}" fill="none"/><path d="${hair.filter((_, i) => i % 2).join(' ')}" stroke="#d0682a" stroke-width="${f1(.55 * k)}" fill="none"/>`;
+    g += `<path d="M${Q(0, 2.6)} L${Q(0, 15.4)}" ${ink(.6)}/><path d="M${Q(0, 2.6)} L${Q(0, 15.4)}" ${wire(.35)}/>`;
+    g += `<circle ${C(0, 10)} r="${f1(.75 * k)}" fill="#c9442d" ${ink(.3).replace('fill="none"', '')}/><circle ${C(0, 11.4)} r="${f1(.6 * k)}" fill="#d8b040" ${ink(.3).replace('fill="none"', '')}/>`;
+    g += `<path d="M${Q(.2, 12.2)} C${Q(dir * 3, 12.6)} ${Q(dir * 3.4, 16.4)} ${Q(dir * .6, 17)} C${Q(dir * .2, 15.6)} ${Q(dir * .1, 13.6)} ${Q(.2, 12.2)}Z" fill="#d9b24a" ${ink(.35).replace('fill="none"', '')}/><path d="M${Q(dir * 1, 13.4)} L${Q(dir * 2, 15.6)}" stroke="#fff3c2" stroke-width="${f1(.35 * k)}"/>`;
+    g += ring(0, 16.1, .6);
+  }
+  if (kind === 'jig') {
+    // a single jig hook through the lip: the bend over the jaw, the point back down with its barb; the soft twister
+    // tail threaded on the shank and the round jig head hanging at the bottom with its eye
+    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)}" ${wire(.4)}/>`;
+    g += `<path d="M${Q(-.7, 7)} C${Q(-.9, 5)} ${Q(-.6, 3.2)} ${Q(0, 1.6)} C${Q(.6, 3.2)} ${Q(.9, 5)} ${Q(.7, 7)}Z" fill="#f2ece0" ${ink(.35).replace('fill="none"', '')}/>`;
+    g += `<path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#1d1812" stroke-width="${f1(1.3 * k)}" fill="none"/><path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#f2ece0" stroke-width="${f1(.85 * k)}" fill="none"/>`;
+    g += `<circle ${C(0, 8.7)} r="${f1(1.6 * k)}" fill="#cfd93a" ${ink(.4).replace('fill="none"', '')}/><circle ${C(dir * .5, 8.3)} r="${f1(.45 * k)}" fill="#1d1812" stroke="none"/>` + ring(0, 10.7, .45);
+  }
+  if (kind === 'crank') {
+    // hooked by its front treble: the treble's eye hangs on a split ring from the belly hanger; the hard body hangs at an
+    // angle below, lip at the top, and the rear treble dangles from the tail
+    g += treble(0, 2.2, 2.2) + ring(0, 3.4);
+    const B = (a, b) => Q(-dir * .4 + a, 6.2 + b);   // body centre
+    g += `<path d="M${B(-1.4, -2.6)} C${B(-2.6, -1)} ${B(-1.6, 3.4)} ${B(.6, 4.8)} C${B(2.4, 5.8)} ${B(3.2, 3.4)} ${B(2.4, 1)} C${B(1.6, -1.6)} ${B(.2, -3.4)} ${B(-1.4, -2.6)}Z" fill="#e2b83a" ${ink(.4).replace('fill="none"', '')}/>`;
+    g += `<path d="M${B(-1.4, -.6)} l${f1(2.6 * k)} ${f1(-.4 * k)} M${B(-1.2, 1.2)} l${f1(3.2 * k)} ${f1(-.2 * k)} M${B(-.4, 3)} l${f1(3 * k)} 0" stroke="#3f6a2a" stroke-width="${f1(.6 * k)}"/><circle ${C(-dir * .4 - .4, 5.2)} r="${f1(.5 * k)}" fill="#1d1812" stroke="none"/>`;
+    g += `<path d="M${B(-1.2, -2.8)} L${B(-2.2, -5)} L${B(-.2, -3.6)}Z" fill="#e9e4d4" fill-opacity=".85" ${ink(.3).replace('fill="none"', '')}/>`;   // the lip
+    g += ring(-dir * .4 + .8, 6.2 + 4.8 + .6, .45) + treble(-dir * .4 + .8, 6.2 + 4.8 + 1.1, -2.2, .8);
+  }
+  if (kind === 'spoon') {
+    // hooked by the treble at its wide end: the spoon hangs below it, wide end up, red and white, with the split ring
+    // at its narrow end at the bottom
+    g += treble(0, 2.2, 2.2) + ring(0, 3.4);
+    g += `<path d="M${Q(0, 3.9)} C${Q(-2.4, 4.6)} ${Q(-2.4, 8.6)} ${Q(0, 11.4)} C${Q(2.4, 8.6)} ${Q(2.4, 4.6)} ${Q(0, 3.9)}Z" fill="#c9442d" ${ink(.4).replace('fill="none"', '')}/>`;
+    g += `<path d="M${Q(-.6, 5)} C${Q(-1.5, 6.8)} ${Q(-1.1, 8.8)} ${Q(0, 10.2)}" stroke="#f4efe0" stroke-width="${f1(.9 * k)}" fill="none"/>` + ring(0, 11.9, .5);
+  }
   return `<g class="lure">${g}</g>`; }
 function board(id, x, y, w, h, img, flip) {
   const r = rng(x * 7 + y), px = x + w / 2;
@@ -285,7 +318,7 @@ function board(id, x, y, w, h, img, flip) {
   // box), or the nose end of a pond-fish picture (they face left; flipped ones face right)
   if (typeof img === 'function') { const s = Math.min(fw / 100, fh / 36); MOUTH[id] = [fx + (fw - 100 * s) / 2 + 2 * s, fy + (fh - 36 * s) / 2 + 16 * s, -1, s * 10]; }
   // (measured from the pictures: the nose is 16% in from the picture's edge, about halfway down; a bit higher on the bass)
-  else { const ny = id === 'bass' ? .42 : .49; MOUTH[id] = [flip ? fx + fw * .84 : fx + fw * .16, fy + fh * ny, flip ? 1 : -1, fw / 9]; }
+  else { const ny = id === 'bass' ? .42 : .49; MOUTH[id] = [flip ? fx + fw * .8 : fx + fw * .19, fy + fh * ny, flip ? 1 : -1, fw / 9]; }
   return `<g class="mount" data-a="${id}">
    <path d="${shape}" fill="#5e3a1e" stroke-width=".8" transform="translate(.8 1.2)" opacity=".35" stroke="none"/>
    <path d="${shape}" fill="#7a4b26" stroke-width=".8"/><path d="${hl(r, x + 6, y + h * .3, x + w - 6, y + h * .32, .5)} ${hl(r, x + 5, y + h * .7, x + w - 7, y + h * .68, .5)}" stroke="#5a3519" stroke-width=".4"/>
@@ -320,7 +353,7 @@ function skinMusky(id, x, y, w) { const s = w / 120, G = 'smk';
   let teeth = ''; const tooth = (x0, y0, nx, ny, len) => { const tx = -ny * .55, ty = nx * .55; teeth += `M${f1(x0 - tx)} ${f1(y0 - ty)} L${f1(x0 + nx * len)} ${f1(y0 + ny * len)} L${f1(x0 + tx)} ${f1(y0 + ty)}Z `; };
   for (let t = .12; t < .96; t += .085) { const ux = 104.6 + 15.4 * t, uy = 16.6 - 7 * t + Math.sin(t * Math.PI) * .9, lx = 104.6 + 14.2 * t, ly = 16.6 + 7.2 * t - Math.sin(t * Math.PI) * .6, big = t > .75 ? 2.2 : t > .5 ? 1.6 : 1.1;
     tooth(ux, uy, .12, 1, big); tooth(lx, ly, -.1, -1, big * .9); }
-  MOUTH[id] = [x + 113.4 * s, y + 21.4 * s, 1, s * 9];   // the treble hook goes through the lower jaw
+  MOUTH[id] = [x + 113.2 * s, y + 20.2 * s, 1, s * 9];   // the treble hook goes through the lower jaw
   return `<g class="mount" data-a="${id}">
    <defs><clipPath id="${G}c"><path d="${body}"/></clipPath>
     <linearGradient id="${G}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e432c"/><stop offset=".3" stop-color="#6c704c"/><stop offset=".55" stop-color="#a19e78"/><stop offset=".78" stop-color="#d4cdb3"/><stop offset="1" stop-color="#ece7d8"/></linearGradient>
