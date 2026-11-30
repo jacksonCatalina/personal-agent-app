@@ -109,7 +109,27 @@ const fieldstone = (r, x0, x1, y0, y1) => { let st = '';
 // a cognac leather club chair turned three-quarters toward the fire: we see its back and its near side, the rolled
 // arm running along that side and scrolling at the front, nailheads, short turned legs; plaid: a wool blanket over the
 // back. dir 1 = on the left of the room facing right (toward the fire), -1 = mirrored on the right.
-const clubChair = (x, dir, plaid) => { const m = v => f1(x + v * dir), y = 228;
+// a dog asleep, curled up, head resting on its front paws: 'tan' is the little black-and-tan one (black back, tan
+// head and legs, dark muzzle) on a fluffy white blanket; 'beagle' is the tricolour beagle (white with a black saddle,
+// brown head and ears, a white blaze down the nose). Drawn facing right in a ~30 x 13 box, its belly line at (cx, by).
+const sleepingDog = (kind, cx, by, dir, sc = .9) => { const tan = kind === 'tan';
+  const coat = tan ? '#1e1814' : '#f2ede2', head = tan ? '#b06a30' : '#9a5a2a', ear = tan ? '#8a4a1e' : '#7a3e1a';
+  let g = '';
+  if (tan) { let fl = ''; const fr = rng(909); for (let k = 0; k < 14; k++) fl += `M${f1(-14 + fr() * 30)} ${f1(-.4 + fr() * 1.6)} q.6 -1 1.4 -.2 `;
+    g += `<path d="M-16 1.6 C-13 -2.4 13 -2.6 18 1.4 C10 3.4 -8 3.4 -16 1.6Z" fill="#efe8dc" stroke-width=".45"/><path d="${fl}" stroke="#d6ccb8" stroke-width=".35"/>`; }
+  const body = 'M-12 0 C-14 -4 -12 -10 -5 -11.4 C2 -12.6 8 -11 10 -7 C11 -4 10.6 -1 9 0Z';
+  g += `<path d="${body}" fill="${coat}" stroke-width=".55"/>`;
+  if (tan) g += `<path d="M-12 -1 C-13.6 -4 -12.6 -7.6 -9.4 -8.6 C-8 -5.6 -8.6 -2.6 -7 0Z M-6 0 C-2 -2.2 4 -2.2 8 0Z" fill="#b06a30" stroke="none"/>`;
+  else g += `<path d="M-9.4 -9.2 C-4 -12 3 -12.2 7.4 -9.4 C5 -7 0 -6.4 -4 -6.8 C-7 -7 -8.8 -7.8 -9.4 -9.2Z" fill="#1e1814" stroke="none"/><path d="M-12 -1 C-13.6 -4 -12.6 -7 -10 -8 C-9 -5 -9.4 -2 -8 0Z" fill="#8a4a22" stroke="none"/>
+     <path d="M-11.4 -.6 C-8 1 -4 1 -1 0" stroke="#f2ede2" stroke-width="1.4"/><circle cx="-6" cy="-3.4" r=".35" fill="#7a6a5a" stroke="none"/><circle cx="-3.6" cy="-2.4" r=".3" fill="#7a6a5a" stroke="none"/><circle cx="-8" cy="-5" r=".3" fill="#7a6a5a" stroke="none"/>`;
+  g += `<ellipse cx="11.6" cy="-.2" rx="2.6" ry="1" fill="${tan ? '#b06a30' : '#f2ede2'}" stroke-width=".4"/>`;   // the front paws, tucked under the chin
+  g += `<ellipse cx="10" cy="-3.2" rx="4.6" ry="3.3" fill="${head}" stroke-width=".55"/>`;
+  g += tan ? `<ellipse cx="13.6" cy="-2" rx="2.3" ry="1.5" fill="#2a1a10" stroke-width=".4"/><path d="M8.6 -6.2 C9.8 -5 11 -4.4 12.2 -4.2" stroke="#3a2414" stroke-width=".5"/>`
+           : `<path d="M10 -6.6 C10.4 -4.6 11 -3 12.4 -2" stroke="#f2ede2" stroke-width="1"/><ellipse cx="13.2" cy="-1.8" rx="2.4" ry="1.6" fill="#f2ede2" stroke-width=".4"/>`;
+  g += `<circle cx="${tan ? 15.3 : 15}" cy="${tan ? -2 : -1.8}" r=".85" fill="#0d0805" stroke="none"/><path d="M9.4 -3.6 q1 .7 2 0" stroke="#1d1812" stroke-width=".4"/>`;
+  g += `<path d="M7 -5.2 C5.4 -3 5.6 0 7.4 1 C9.2 .8 9.6 -2 8.8 -4.8Z" fill="${ear}" stroke-width=".45"/>`;
+  return `<g transform="translate(${f1(cx)} ${f1(by)}) scale(${f1(sc * dir)} ${f1(sc)})" stroke-linejoin="round">${g}</g>`; };
+const clubChair = (x, dir, plaid, dog = '') => { const m = v => f1(x + v * dir), y = 228;
   const side = `M${m(0)} ${y} L${m(1)} ${y - 26} C${m(1)} ${y - 32} ${m(6)} ${y - 34} ${m(12)} ${y - 33} L${m(50)} ${y - 31} C${m(56)} ${y - 31} ${m(58)} ${y - 26} ${m(56)} ${y - 22} L${m(54)} ${y}Z`;
   const back = `M${m(-1)} ${y - 28} C${m(-3)} ${y - 46} ${m(0)} ${y - 62} ${m(8)} ${y - 66} C${m(14)} ${y - 69} ${m(22)} ${y - 67} ${m(26)} ${y - 60} C${m(28)} ${y - 52} ${m(27)} ${y - 40} ${m(24)} ${y - 30}Z`;
   const farArm = `M${m(22)} ${y - 40} C${m(30)} ${y - 43} ${m(46)} ${y - 43} ${m(56)} ${y - 40} C${m(59)} ${y - 38} ${m(58)} ${y - 34} ${m(55)} ${y - 34} C${m(46)} ${y - 36} ${m(32)} ${y - 36} ${m(24)} ${y - 34}Z`;
@@ -123,7 +143,7 @@ const clubChair = (x, dir, plaid) => { const m = v => f1(x + v * dir), y = 228;
       return `<path d="${d}" fill="#8e2a22" stroke-width=".7"/><path d="${lines}" stroke="#2a1410" stroke-width=".9" opacity=".75"/><path d="${lines.replace(/M([\d.-]+) /g, (s0, v) => `M${f1(+v + 1.2 * dir)} `)}" stroke="#d9a63e" stroke-width=".35" opacity=".8"/>`; })() : '';
   return `<path d="${back}" fill="#5a2e16" stroke-width=".9"/><path d="${stitch}" stroke="#c98a4a" stroke-width=".35" opacity=".7"/>
    <path d="M${m(4)} ${y - 60} C${m(10)} ${y - 66} ${m(18)} ${y - 66} ${m(22)} ${y - 60}" stroke="#c27a3e" stroke-width="1" opacity=".6"/>${blanket}
-   <path d="${farArm}" fill="#6e3818" stroke-width=".7"/><path d="${seat}" fill="#7e4220" stroke-width=".6"/>
+   <path d="${farArm}" fill="#6e3818" stroke-width=".7"/><path d="${seat}" fill="#7e4220" stroke-width=".6"/>${dog}
    <path d="${side}" fill="#8a4a22" stroke-width=".9"/><path d="${roll}" stroke="#d08a4c" stroke-width="1.4" opacity=".8"/>
    <path d="M${m(52)} ${y - 32} C${m(57)} ${y - 32} ${m(57)} ${y - 26} ${m(53.4)} ${y - 26.6} C${m(51)} ${y - 27} ${m(51.4)} ${y - 30} ${m(53.4)} ${y - 29.6}" stroke-width=".55"/>
    <path d="M${m(8)} ${y - 6} C${m(22)} ${y - 7} ${m(40)} ${y - 7} ${m(52)} ${y - 6}" stroke="#5a2e16" stroke-width=".6"/>${nails}
@@ -276,7 +296,8 @@ function room() {
    <path d="M186 106 V114" stroke="#5a3a20" stroke-width=".7"/><circle cx="186" cy="118" r="4" fill="#a8803a" stroke-width=".6"/><circle cx="186" cy="118" r="2.2" fill="#ffcf73" stroke-width=".4"/></g>`;
   // ---- in front of the fire: the bear skin rug, and two red leather wingbacks turned toward it ----
   s += bearRug(100, 206);
-  s += clubChair(XL + 3, 1, true) + clubChair(XR - 3, -1, false);
+  // a dog asleep on each chair, curled up facing the fire
+  s += clubChair(XL + 3, 1, true, sleepingDog('tan', XL + 3 + 33, 195.6, 1)) + clubChair(XR - 3, -1, false, sleepingDog('beagle', XR - 3 - 33, 195.6, -1));
   return s;
 }
 
@@ -545,13 +566,13 @@ function deer(id, cx, y) {
 // Each is painted in a 100 x 68 box, then hung in a dark wooden frame; tap one to see it up close.
 // his head, for both paintings (drawn where it sits in the wedding painting; the trail one scales it up): a short full beard round the jaw that joins a moustache round the mouth, a warm smile
 // (grin: teeth showing, as on the trail). q thins the lines when it's scaled up.
-const hisHead = (grin, q) => { const w = v => f1(v * q);
+const hisHead = (grin, q, hair = true) => { const w = v => f1(v * q);
   let s = `<ellipse cx="61.6" cy="18.4" rx="6" ry="7.6" fill="#e6aa88" stroke-width="${w(.6)}"/>`;
   // his hair, after the photos: short on the sides, pushed up and back on top with some volume, swept a little to
   // one side, the forehead showing; strands drawn light and dark so it reads as hair, not a cap
-  s += `<path d="M55.6 16.4 C55 14 55.2 12 55.6 10.6 L54.6 9.2 L56.6 8.8 L56.2 6.6 L58.4 6.8 L58.8 4.6 L60.8 5.8 L62.2 3.8 L63.6 5.4 L65.6 4.2 L66.2 6 L68.4 5.4 L68 7.6 L69.8 8.4 L68.8 10.2 C69.2 11.6 68.8 13.6 67.8 16.4 C67.6 14.4 67 13 66.2 12.4 C64.8 11.8 63 12.2 61.6 11.8 C60 11.4 58.4 11.8 57.4 12.6 C56.6 13.4 56 14.8 55.6 16.4Z" fill="#7e5434" stroke-width="${w(.5)}"/>`;
-  s += `<path d="M58 11.6 C58.4 9.2 60.4 7.2 63.4 6.6 M60.6 11.6 C61.2 9.2 63.2 7.6 66.2 7.4 M63.6 12 C64.6 10 66.2 9 68.2 9.4" stroke="#b08452" stroke-width="${w(.45)}"/><path d="M59.2 11.6 C59.8 9.4 61.6 7.8 64.4 7 M62.2 11.8 C63 9.8 64.8 8.4 67.4 8.2 M56.6 12.6 C56.8 10.8 57.6 9.4 59 8.4 M65 11.6 C66 10.4 67.4 10 68.6 10.4 M57.8 11.4 L56.8 9.6" stroke="#5a3820" stroke-width="${w(.4)}"/><path d="M61.4 11.8 C61 12.6 60.6 13.2 60.6 13.8 M63.8 12.1 C64 12.8 64.4 13.2 64.6 13.6" stroke="#7e5434" stroke-width="${w(.45)}"/>`;
-  s += `<path d="M65.6 12.2 C67.2 12.8 68.2 14.6 67.9 16.6 C67.5 17.6 66.4 17.6 66.2 16.4 C66.2 15 66 13.6 65.6 12.2Z" fill="#7e5434" stroke="none"/><path d="M55.7 15 C55.5 16.4 55.6 17.6 55.9 18.6 M67.7 15 C67.9 16.4 67.8 17.6 67.5 18.6" stroke="#6e4428" stroke-width="${w(.7)}"/>`;
+  if (hair) s += `<path d="M55.6 16.4 C55 14 55.2 12 55.6 10.6 L54.6 9.2 L56.6 8.8 L56.2 6.6 L58.4 6.8 L58.8 4.6 L60.8 5.8 L62.2 3.8 L63.6 5.4 L65.6 4.2 L66.2 6 L68.4 5.4 L68 7.6 L69.8 8.4 L68.8 10.2 C69.2 11.6 68.8 13.6 67.8 16.4 C67.6 14.4 67 13 66.2 12.4 C64.8 11.8 63 12.2 61.6 11.8 C60 11.4 58.4 11.8 57.4 12.6 C56.6 13.4 56 14.8 55.6 16.4Z" fill="#7e5434" stroke-width="${w(.5)}"/>`;
+  if (hair) s += `<path d="M58 11.6 C58.4 9.2 60.4 7.2 63.4 6.6 M60.6 11.6 C61.2 9.2 63.2 7.6 66.2 7.4 M63.6 12 C64.6 10 66.2 9 68.2 9.4" stroke="#b08452" stroke-width="${w(.45)}"/><path d="M59.2 11.6 C59.8 9.4 61.6 7.8 64.4 7 M62.2 11.8 C63 9.8 64.8 8.4 67.4 8.2 M56.6 12.6 C56.8 10.8 57.6 9.4 59 8.4 M65 11.6 C66 10.4 67.4 10 68.6 10.4 M57.8 11.4 L56.8 9.6" stroke="#5a3820" stroke-width="${w(.4)}"/><path d="M61.4 11.8 C61 12.6 60.6 13.2 60.6 13.8 M63.8 12.1 C64 12.8 64.4 13.2 64.6 13.6" stroke="#7e5434" stroke-width="${w(.45)}"/>`;
+  if (hair) s += `<path d="M65.6 12.2 C67.2 12.8 68.2 14.6 67.9 16.6 C67.5 17.6 66.4 17.6 66.2 16.4 C66.2 15 66 13.6 65.6 12.2Z" fill="#7e5434" stroke="none"/><path d="M55.7 15 C55.5 16.4 55.6 17.6 55.9 18.6 M67.7 15 C67.9 16.4 67.8 17.6 67.5 18.6" stroke="#6e4428" stroke-width="${w(.7)}"/>`;
   // the beard: from the sideburns down round the jaw to the chin, open over the cheeks, up to the moustache
   s += `<path d="M55.6 16.6 C55.2 23 57.6 27.9 61.6 27.9 C65.6 27.9 68 23 67.6 16.6 L66.8 17.2 C66.8 20.4 66 22.4 64.4 23 C63.8 22.1 62.7 21.6 61.6 21.6 C60.5 21.6 59.4 22.1 58.8 23 C57.2 22.4 56.4 20.4 56.4 17.2Z" fill="#8a5a36" stroke="none" opacity=".88"/>`;
   s += `<path d="M57 22 l.4 1.2 M58.4 25.4 l.4 .8 M61.6 26.6 v.8 M64.6 25.4 l-.4 .8 M66.2 22 l-.4 1.2" stroke="#5e3a20" stroke-width="${w(.35)}"/>`;
@@ -616,7 +637,10 @@ const hisHead = (grin, q) => { const w = v => f1(v * q);
     // him: up close on the left, dark green tee, the red-brown pack strap, short beard, big grin
     s += `<path d="M0 68 V50 C4 45 12 43.4 22 44 C31 44.6 38 47 41 53 L43 68Z" fill="#2e4a3a" stroke-width=".7"/>`;
     s += `<path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="${K}" stroke-width="3.6"/><path d="M3 46 C7 52 8 60 6.4 68 M35 46.4 C33 54 33.6 62 35.6 68" stroke="#a8482a" stroke-width="2.6"/>`;
-    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><g transform="translate(22 29.8) scale(2.16) translate(-61.6 -18.4)">${hisHead(true, 1 / 2.16)}</g>`;
+    s += `<path d="M16 40 h12 v6 h-12Z" fill="#d99674" stroke="none"/><g transform="translate(22 29.8) scale(2.16) translate(-61.6 -18.4)">${hisHead(true, 1 / 2.16, false)}</g>`;
+    // his hair up close: short, messy and spiky, the forehead showing under a ragged fringe
+    s += `<path d="M9.6 24 C9 20 9.2 17 10 15 L7.6 13.2 L10.8 12.2 L9.8 9.2 L13.4 9.8 L13.4 6.4 L16.6 8.2 L18 4.6 L20.4 7.4 L22.6 3.8 L24.4 7 L27.4 4.4 L28.2 7.8 L31.6 6.2 L31.2 9.6 L34.8 9.4 L33.4 12.2 L36.6 13.6 L34 15 C34.8 17.6 34.8 21 34.4 24 L33.2 19.6 L31.6 17.8 L30.2 18.8 L28.6 16.4 L26.6 17.6 L24.8 15.8 L22.6 17.2 L20.6 15.6 L18.4 17.2 L16.4 16 L14.6 18 L12.6 17.4 L11 20Z" fill="#7e5434" stroke-width=".55"/>`;
+    s += `<path d="M13.6 14.6 l-1.4 -4 M17.2 13.6 l.2 -4.6 M20.8 13.2 l1.4 -5 M24.6 13.4 l2 -4.6 M28 13.8 l2.8 -4 M31 15 l3 -2.6" stroke="#b08452" stroke-width=".6"/><path d="M15.4 14.4 l-.6 -3.6 M19 13.6 l.8 -4.2 M22.8 13.4 l1.6 -4.4 M26.4 13.8 l2.2 -3.8 M29.6 14.6 l2.6 -3" stroke="#5a3820" stroke-width=".5"/>`;
     s += `<rect x="0" y="0" width="100" height="68" fill="#fff4d0" stroke="none" opacity=".08"/>`;   // the sun washing over it all
     return s; } },
 };
