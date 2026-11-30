@@ -14,13 +14,23 @@ const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
 const loadImg = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(src); im.src = src; });
 const json = u => fetch(u).then(r => r.json());
 
-// pictures, time-of-day colour baked in once per picture (kept for the session)
-const cache = {};
+// pictures, time-of-day colour baked in once per picture. Kept for the session, and the coloured copies are also saved
+// on the phone (Cache Storage, "tint-1"), so sunset and night only have to be coloured the first time, not every launch.
+// (Bump TINTS if the drawings or the colours change.)
+const cache = {}, TINTS = 'tint-1';
+const tintStore = () => ('caches' in self ? caches.open(TINTS) : Promise.reject());
 function pic(src, t) { const key = src + '|' + t; if (cache[key]) return cache[key];
-  return cache[key] = loadImg(src).then(im => { if (t === 'midday') return src;
+  if (t === 'midday') return cache[key] = loadImg(src).then(() => src).catch(() => src);
+  const saved = `${new URL(src, location.href).href}?tint=${t}`;
+  return cache[key] = (async () => {
+    try { const hit = await (await tintStore()).match(saved); if (hit) return URL.createObjectURL(await hit.blob()); } catch {}
+    const im = await loadImg(src);
     const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), [r, gg, b] = TINT[t]; for (let i = 0; i < d.data.length; i += 4) { d.data[i] *= r; d.data[i + 1] *= gg; d.data[i + 2] *= b; }
-    g.putImageData(d, 0, 0); return new Promise(ok => c.toBlob(bl => ok(URL.createObjectURL(bl)), 'image/webp', .9)); }).catch(() => src); }
+    g.putImageData(d, 0, 0);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/webp', .9)); if (!blob) return src;
+    tintStore().then(s => s.put(saved, new Response(blob, { headers: { 'Content-Type': blob.type } }))).catch(() => {});
+    return URL.createObjectURL(blob); })().catch(() => src); }
 
 const CATCH = [['swim0', 1], ['swim1', 1], ['swim2', 1], ['swim2b', 1], ['swim3', 2], ['bite', 2], ['biteB', 2],
   ['fightA', 1], ['fightC', 1], ['fightB', 1], ['fightC-b', 1], ['fightA-b', 1], ['fightC', 1], ['fightB-c', 1], ['fightC-b', 1], ['fightA', 1], ['fightB', 1],
@@ -80,9 +90,10 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
 
   // ---- data ----
   const [SPOTS, PILEMAN, FISHPOS, MAN] = await Promise.all([json(A + 'spots.json'), json(A + 'pile/manifest.json'), json(`${A}guy/fishpos-${season}.json`), json(`${A}guy/${guy}/${gt}/manifest.json`)]);
-  const ASPECT = {};
-  await Promise.all(ALLF.flatMap(k => ['small', 'medium', 'big', 'huge'].filter(s => (s !== 'big' || BIG.includes(k)) && (s !== 'huge' || LONG.includes(k)))
-    .map(s => loadImg(`${A}fish/${k}-${s}.webp`).then(im => ASPECT[`${k}-${s}`] = im.naturalHeight / im.naturalWidth).catch(() => 0))));
+  // each fish picture's height/width, measured once from the pictures (it only depends on the size), so the app doesn't
+  // download every fish just to measure it
+  const ASPECT = new Proxy({}, { get: (_, key) => { const [, k, s] = String(key).match(/^(.*)-(small|medium|big|huge)$/) || [];
+    return s === 'small' ? .5 : s === 'medium' ? (LONG.includes(k) ? .4914 : .4898) : s === 'big' ? .4933 : s === 'huge' ? .4884 : undefined; } });
   if (!alive) return;
 
   // ---- the day, saved on the phone ----
@@ -93,13 +104,19 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
 
   // ---- the fisherman ----
   const guyEl = q('.sc-guy'), names = Object.keys(MAN.items), [x0, y0, x1, y1] = MAN.box;
-  const srcs = await Promise.all(names.map(n => pic(`${A}guy/${guy}/${gt}/${n}.webp`, tt)));
-  guyEl.innerHTML = names.map((n, i) => `<img data-n="${n}" src="${srcs[i]}" alt="" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(x1 - x0, W)}">`).join('');
-  await Promise.race([Promise.all([...guyEl.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), new Promise(r => setTimeout(r, 1500))]);
+  guyEl.innerHTML = names.map(n => `<img data-n="${n}" alt="" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(x1 - x0, W)}">`).join('');
   const frameFile = n => season === 'summer' && /^swim/.test(n) ? 'rest' : n;
   const showFrame = n => { const f = frameFile(n); guyEl.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.n === f)); };
-  // he starts in the first pose of his cast (ready to cast) and holds it until it's time to cast
-  const OPENING = REOPEN[guy] || OPEN[season];
+  // he starts in the first pose of his cast (ready to cast) and holds it until it's time to cast. Only that pose is
+  // needed before Home shows; his other drawings load behind it and are all in before he moves.
+  const OPENING = REOPEN[guy] || OPEN[season], readyPose = frameFile(OPENING[0][0]);
+  // loaded, then a short moment to decode (never held up long by it)
+  const loadPose = async el => { el.src = await pic(`${A}guy/${guy}/${gt}/${el.dataset.n}.webp`, tt);
+    if (!el.complete) await new Promise(ok => { el.onload = el.onerror = ok; });
+    await Promise.race([el.decode().catch(() => 0), new Promise(r => setTimeout(r, 200))]); };
+  const imgs = [...guyEl.querySelectorAll('img')], first = imgs.find(i => i.dataset.n === readyPose) || imgs[0];
+  await Promise.race([loadPose(first), new Promise(r => setTimeout(r, 1500))]);
+  const allPoses = Promise.race([Promise.all(imgs.filter(i => i !== first).map(loadPose)), new Promise(r => setTimeout(r, 4000))]);
   showFrame(OPENING[0][0]);
   async function play(seq, perFrame) { for (const [n, k] of seq) { if (!alive) return; if (n === 'grow') { await perFrame?.(n); continue; } showFrame(n); await perFrame?.(n); await onBeats(k); } }
 
@@ -195,7 +212,7 @@ export async function mountScene(fig, { season, time, guy, fish: startFish = SAM
   for (const f of fish) await addEl(f);
   for (const i of day.grown) q('.sc-plants').appendChild(await plantEl(i, 4));
   await drawPile();
-  run(); queue.push(async () => { await start; return play(OPENING); }); go();
+  run(); queue.push(async () => { await Promise.all([start, allPoses]); return play(OPENING); }); go();
 
   live = { destroy() { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); queue.length = 0; root.remove(); if (live === this) live = null; },
     addTodo: size => { queue.push(() => addTodo(size)); go(); }, checkOff: () => { if (fish.length) { queue.push(checkOff); go(); } }, count: () => ({ left: fish.length, done: day.done }) };

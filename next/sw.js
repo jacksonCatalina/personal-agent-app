@@ -1,10 +1,10 @@
 // Keeps the app on the phone so it opens fast and works offline.
 // - The app's code (html, css, js): fetched fresh each time so updates show right away; falls back to the saved copy
-//   if the network is slow (over 2.5 s) or offline.
+//   if the network is slow (over 1 s) or offline, so a weak signal never holds up opening the app.
 // - The 6 Today pictures (assets/scenes/) and the scene's pieces (assets/scene/: fish, fisherman, plants, pile) are saved
 //   the first time each one is shown, not all up front.
 // - Images and fonts: served straight from the saved copy (they rarely change; bump VERSION when they do).
-const VERSION = 'fn-36';
+const VERSION = 'fn-38';
 const FILES = ['./', 'index.html', 'css/app.css', 'css/fonts.css', 'js/main.js', 'js/flip.js', 'js/menu.js', 'js/jh.js', 'js/pages.js', 'js/scene.js', 'js/calendar.js', 'js/inbox.js', 'js/home.js', 'css/calendar.css', 'css/inbox.css', 'css/home.css', 'assets/pen.svg',
   'fonts/la-belle-aurore.woff2', 'fonts/shadows-into-light-two.woff2', 'fonts/jost.woff2',
   'js/settings.js', 'assets/paper.jpg', 'assets/paper-scroll.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
     const fetchAndSave = () => (isCode ? fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then(res => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; });
     if (isCode) {                                     // fresh first, saved copy if slow or offline
-      const timeout = new Promise(r => setTimeout(r, 2500));
+      const timeout = new Promise(r => setTimeout(r, 1000));
       const net = fetchAndSave().catch(() => null);
       const res = await Promise.race([net, timeout.then(() => null)]);
       return res || (await saved()) || (await net) || Response.error();
