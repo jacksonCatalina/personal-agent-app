@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Cabin test · Field Notes</title>
+<!-- everything resolves inside the real app, so the paper, fonts and fish drawings are the real ones -->
+<base href="../next/">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+/* TEST (2026-11-30): the Easter egg inside the cabin (tap the cabin on Home to get here). A cozy log room drawn in the
+   same ink-and-watercolour hand as the lake scene, a stone fireplace whose fire flickers on the beat, and mounts on the
+   walls (a big tiger musky, a walleye, a European deer skull, a bass and a trout) with brass plaques of lifetime
+   achievements. Tap a mount to read its plaque. The room is fixed; only the fire moves. Numbers are sample. */
+body{opacity:1!important}
+.cab{color:var(--ink)}
+.cab .title{margin:6px 0 10px;text-align:center;font:400 37px/1.15 var(--head);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
+/* the picture, taped into the page like the lake scene */
+.photo{position:relative;margin:0 -6px;padding:9px 9px 11px;background:#f4efe2;box-shadow:0 1px 0 rgba(29,24,18,.12),0 6px 16px rgba(29,24,18,.22);transform:rotate(-.6deg)}
+.photo::before,.photo::after{content:"";position:absolute;top:-10px;width:70px;height:22px;background:rgba(238,230,208,.78);box-shadow:0 1px 2px rgba(29,24,18,.12)}
+.photo::before{left:-16px;transform:rotate(-34deg)}.photo::after{right:-16px;transform:rotate(34deg)}
+.photo svg{display:block;width:100%;height:auto}
+.mount{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flame{display:none}.flame.on{display:inline}
+.back{all:unset;cursor:pointer;display:block;margin:14px auto 0;font:400 20px var(--list);-webkit-text-stroke:.5px currentColor;padding:4px 14px 2px;border:1.6px solid var(--ink);border-radius:9px 6px 10px 5px;filter:url(#listpen)}
+.note{font:400 16px/1.3 var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 4px 0;filter:url(#listpen)}
+/* a plaque, read up close: engraved brass on a dark board */
+.veil{position:fixed;inset:0;background:rgba(29,24,18,.45);z-index:30;display:none}
+.veil.on{display:block}
+.plq{position:fixed;left:50%;top:50%;z-index:31;width:min(300px,82vw);box-sizing:border-box;padding:14px;border-radius:6px 8px 7px 6px;display:none;
+ background:linear-gradient(135deg,#5b3a22,#3e2615);box-shadow:0 12px 30px rgba(0,0,0,.45);transform:translate(-50%,-50%) rotate(-1deg)}
+.plq.s1{display:block;transform:translate(-50%,-46%) rotate(-2.5deg) scale(.95);opacity:.5}.plq.s2{display:block;transform:translate(-50%,-50%) rotate(-1.6deg) scale(.99)}.plq.s3{display:block}
+.plq .brass{padding:14px 12px 12px;border-radius:3px;text-align:center;color:#3a2a12;background:linear-gradient(160deg,#e7cd85,#c9a24c 45%,#a98536 70%,#d9bb6c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4)}
+.plq .what{font:700 12px var(--printed);letter-spacing:1.6px;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.plq .num{font:400 46px/1.1 var(--head);-webkit-text-stroke:.6px #3a2a12;margin:6px 0 2px}
+.plq .sub{font:400 17px var(--list);-webkit-text-stroke:.3px currentColor}
+.plq .mt{font:400 13px var(--list);color:#e7d7b0;text-align:center;margin-top:9px;opacity:.85}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<div class="paper" id="front"><main class="content" id="content"><div class="leaf"><div id="page" class="cab"></div></div></main></div>
+<div class="veil" id="veil"></div>
+<div class="plq" id="plq" role="dialog" aria-label="Plaque"></div>
+<script>
+// ---- helpers: the same hand as the lake scene (ink #1d1812, watercolour fills, wobbly lines) ----
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const f1 = n => (+n).toFixed(1), K = '#1d1812', W = 200, H = 230;
+// a hand-drawn line from a to b: a little bow and wobble
+const hl = (r, x0, y0, x1, y1, amp = .5) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 6)); let d = `M${f1(x0)} ${f1(y0)}`;
+  for (let i = 1; i <= n; i++) { const t = i / n, j = i < n ? (r() - .5) * amp : 0; d += ` L${f1(x0 + (x1 - x0) * t + (y1 === y0 ? 0 : j))} ${f1(y0 + (y1 - y0) * t + (y1 === y0 ? j : 0))}`; } return d; };
+// a lumpy closed blob (stones, knots)
+const blob = (r, x, y, rx, ry) => { let d = ''; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI * 2, k = 1 + (r() - .5) * .22; d += (i ? ' L' : 'M') + f1(x + Math.cos(a) * rx * k) + ' ' + f1(y + Math.sin(a) * ry * k); } return d + 'Z'; };
+
+// ---- the achievements (sample numbers; the real ones come from the app, and some Claude fills in) ----
+const ACH = {
+  musky:   { what: 'To-dos finished', num: '412', sub: 'X\'d out since day one' },
+  walleye: { what: 'Longest habit streak', num: '34', sub: 'days in a row · Bible reading' },
+  deer:    { what: 'LDC days so far', num: '7', sub: 'days on Local Design/Construction' },
+  bass:    { what: 'Weeks without missing', num: '12', sub: 'weeks of daily Bible reading' },
+  trout:   { what: 'Date nights', num: '18', sub: 'and counting' },
+};
+
+// ---- the room ----
+function room() {
+  const r = rng(41);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+   <radialGradient id="glow" cx="50%" cy="78%" r="60%"><stop offset="0" stop-color="#ffb45a" stop-opacity=".55"/><stop offset=".5" stop-color="#ff9a3c" stop-opacity=".18"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+   <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2f57"/><stop offset="1" stop-color="#3b5078"/></linearGradient>
+  </defs>`;
+  // back wall: stacked logs with chinking between, a little uneven
+  s += `<rect x="0" y="0" width="${W}" height="182" fill="#9a6a3e" stroke="none"/>`;
+  let logs = '', chink = '', grain = '';
+  for (let y = 10; y < 182; y += 11) {
+    logs += `<path d="${hl(r, 0, y, W, y + (r() - .5) * .6, .8)} L${W} ${y + 10} ${hl(r, W, y + 10, 0, y + 10, .8).slice(1)}Z" fill="${r() < .5 ? '#a87648' : '#9c6b40'}" stroke="none"/>`;
+    chink += hl(r, 0, y + .3, W, y + .3, .7) + ' ';
+    for (let k = 0; k < 7; k++) { const x = r() * W, yy = y + 2.5 + r() * 6, L = 8 + r() * 18; grain += `M${f1(x)} ${f1(yy)} q${f1(L / 2)} ${f1((r() - .5) * 1.2)} ${f1(L)} ${f1((r() - .5) * .8)} `; }
+  }
+  s += logs + `<path d="${chink}" stroke="#4b2f19" stroke-width="1.1"/><path d="${grain}" stroke="#6e4826" stroke-width=".45" opacity=".75"/>`;
+  // ceiling beam
+  s += `<path d="M0 0 H${W} V9 C150 10.5 50 8.6 0 9.6Z" fill="#6e4524" stroke-width=".8"/><path d="${hl(r, 4, 5, 196, 4.6, .6)}" stroke="#4b2f19" stroke-width=".5"/>`;
+  // floor: wide planks, and a braided rug
+  s += `<path d="M0 182 H${W} V${H} H0Z" fill="#7a5130" stroke="none"/><path d="${hl(r, 0, 182, W, 182, .5)}" stroke-width="1.1"/>`;
+  let planks = ''; for (let y = 189; y < H; y += 8) planks += hl(r, 0, y, W, y, .6) + ' ';
+  for (let i = 0; i < 14; i++) { const y = 182 + Math.floor(r() * 6) * 8, x = r() * W; planks += `M${f1(x)} ${y} l${f1((r() - .5) * .8)} 8 `; }
+  s += `<path d="${planks}" stroke="#4a2f19" stroke-width=".6"/>`;
+  s += `<ellipse cx="102" cy="212" rx="62" ry="13" fill="#8a3b2c" stroke-width=".9"/><ellipse cx="102" cy="212" rx="52" ry="10" fill="#c7a25a" stroke-width=".6"/><ellipse cx="102" cy="212" rx="40" ry="7.4" fill="#3f5c6e" stroke-width=".6"/><ellipse cx="102" cy="212" rx="27" ry="4.8" fill="#b4573f" stroke-width=".6"/>`;
+  // window on the right wall: the lake at night through four panes, a little curtain
+  s += `<rect x="146" y="108" width="40" height="34" fill="url(#night)" stroke-width="1.1"/>
+   <path d="M146 130 C156 128 168 129 186 128 L186 142 L146 142Z" fill="#2a3a5c" stroke="none"/><path d="M146 133 C158 131 172 132 186 131" stroke="#8aa2c7" stroke-width=".4"/>
+   <circle cx="176" cy="115" r="2.6" fill="#f4efd8" stroke-width=".4"/><path d="M152 116 l.1 .1 M160 112 l.1 .1 M166 119 l.1 .1 M156 122 l.1 .1" stroke="#f4efd8" stroke-width="1"/>
+   <path d="M166 108 V142 M146 125 H186" stroke-width="1.4" stroke="#5a3a1f"/><rect x="143.5" y="105.5" width="45" height="39" fill="none" stroke="#5a3a1f" stroke-width="2.4"/><rect x="143.5" y="105.5" width="45" height="39" stroke-width=".6"/>
+   <path d="M141 104 C143 118 140 132 143 147 L149 147 C146 132 149 118 147 104Z" fill="#a8483a" stroke-width=".6"/><path d="M140 103 H192" stroke-width="1.2"/>`;
+  // ---- the fireplace: a fieldstone chimney to the ceiling, a hearth, a wooden mantel ----
+  const stones = rng(9); let st = '';
+  for (let y = 12; y < 180; y += 7) for (let x = 64 + ((y / 7) % 2) * 5; x < 136; x += 10) { if (y > 136 && x > 78 && x < 120) continue;
+    const c = ['#a39d91', '#8f8a7f', '#b3ad9f', '#9a8c7a', '#a7a092'][Math.floor(stones() * 5)]; st += `<path d="${blob(stones, x + 4.5, y + 3.4, 5.2, 3.6)}" fill="${c}" stroke-width=".55"/>`; }
+  s += `<path d="M62 10 H138 V182 H62Z" fill="#6d675e" stroke="none"/>` + st;
+  // firebox: an arch, dark inside, with a glow and the fire
+  s += `<path d="M80 182 V152 C80 141 90 137 100 137 C110 137 120 141 120 152 V182Z" fill="#1c1410" stroke-width="1"/>`;
+  s += `<path d="M82 180 C88 174 112 174 118 180Z" fill="#2a1d15" stroke="none"/>`;
+  s += `<g id="fire"></g>`;
+  // logs in the fire, andirons
+  s += `<path d="M84 177 C92 172 104 171 116 175 L115 179 C104 176 93 177 85 180Z" fill="#5a3a20" stroke-width=".7"/><path d="M87 172 C96 175 106 176 114 172 L115 176 C105 179 95 178 86 176Z" fill="#6e4628" stroke-width=".7"/>
+   <circle cx="85.5" cy="178.4" r="1.6" fill="#c08850" stroke-width=".5"/><circle cx="114.2" cy="172.2" r="1.5" fill="#c08850" stroke-width=".5"/>`;
+  // hearth stone and mantel beam
+  s += `<path d="M56 182 H144 V188 C120 189.5 80 189.5 56 188Z" fill="#8f8a7f" stroke-width=".8"/>`;
+  s += `<path d="M56 124 H144 C145 126 145 129 144 131 H56 C55 129 55 126 56 124Z" fill="#7b4c27" stroke-width=".9"/><path d="${hl(r, 60, 127.5, 140, 127.2, .5)}" stroke="#4b2f19" stroke-width=".45"/>`;
+  // on the mantel: a lantern, a little stack of books, a jar
+  s += `<path d="M64 124 V116 H71 V124 M65 116 C65 112 70 112 70 116 M67.5 112 V110" fill="#c79a4a" stroke-width=".6"/><path d="M65.6 118 H69.4 V123 H65.6Z" fill="#ffd88a" stroke-width=".4"/>
+   <path d="M122 124 V119 H134 V124Z M123 119 V115 H133 V119" fill="#3f5c6e" stroke-width=".55"/><path d="M123 115 H133 V112 H124Z" fill="#a8483a" stroke-width=".55"/>`;
+  // the warm light over the room (it breathes with the fire)
+  s += `<rect id="glowR" x="0" y="0" width="${W}" height="${H}" fill="url(#glow)" stroke="none" opacity=".8"/>`;
+  // ---- the armchair, front right ----
+  s += `<path d="M150 214 C148 196 150 180 158 172 C168 164 186 166 192 176 C196 186 196 202 194 214Z" fill="#5d7a4a" stroke-width=".9"/>
+   <path d="M146 196 C146 190 152 188 156 190 L158 214 L148 214Z M190 190 C194 186 199 188 199 194 L198 214 L190 214Z" fill="#4f6a3e" stroke-width=".8"/>
+   <path d="M156 200 C166 197 180 197 190 200 L190 208 C180 206 166 206 156 208Z" fill="#6c8a57" stroke-width=".6"/>
+   <path d="M150 214 L149 220 M195 214 L196 220" stroke-width="1.2"/><path d="M162 178 C168 175 178 175 184 179" stroke="#3e5530" stroke-width=".5"/>
+   <path d="M168 186 C172 184 178 184 182 186 C180 192 170 192 168 186Z" fill="#c7a25a" stroke-width=".5"/>`;
+  // a fishing rod leaning in the corner, net hanging
+  s += `<path d="M10 182 L30 70" stroke-width="1"/><path d="M28.6 78 C34 92 30 110 24 120" stroke-width=".3"/><circle cx="14.6" cy="160" r="2.4" fill="#8a8a8a" stroke-width=".5"/>`;
+  return s;
+}
+
+// ---- the mounts: a fish on a shaped board with a brass plaque under it; the deer's skull on a shield ----
+function board(id, x, y, w, h, img, flip) {
+  const r = rng(x * 7 + y), px = x + w / 2;
+  const shape = `M${x} ${y + h / 2} C${x} ${y + 2} ${x + 6} ${y} ${x + w * .25} ${y} H${x + w * .75} C${x + w - 6} ${y} ${x + w} ${y + 2} ${x + w} ${y + h / 2} C${x + w} ${y + h - 2} ${x + w - 6} ${y + h} ${x + w * .75} ${y + h} H${x + w * .25} C${x + 6} ${y + h} ${x} ${y + h - 2} ${x} ${y + h / 2}Z`;
+  const fw = w * .86, fh = fw * .49, fx = x + (w - fw) / 2, fy = y + (h - fh) / 2 - 1;
+  return `<g class="mount" data-a="${id}">
+   <path d="${shape}" fill="#5e3a1e" stroke-width=".8" transform="translate(.8 1.2)" opacity=".35" stroke="none"/>
+   <path d="${shape}" fill="#7a4b26" stroke-width=".8"/><path d="${hl(r, x + 6, y + h * .3, x + w - 6, y + h * .32, .5)} ${hl(r, x + 5, y + h * .7, x + w - 7, y + h * .68, .5)}" stroke="#5a3519" stroke-width=".4"/>
+   <image href="${img}" x="${f1(fx)}" y="${f1(fy)}" width="${f1(fw)}" height="${f1(fh)}" ${flip ? `transform="translate(${f1(2 * px)} 0) scale(-1 1)"` : ''}/>
+   ${plaque(px, y + h + 1.2)}</g>`;
+}
+const plaque = (cx, y) => `<rect x="${f1(cx - 9)}" y="${f1(y)}" width="18" height="5" rx=".8" fill="#c9a24c" stroke-width=".5"/><path d="M${f1(cx - 6)} ${f1(y + 1.8)} h12 M${f1(cx - 4.5)} ${f1(y + 3.3)} h9" stroke="#6b5323" stroke-width=".4"/>`;
+function deer(id, cx, y) {
+  // a shield-shaped plaque; a bleached skull, nose down; antlers sweeping up and out with tines
+  const sh = `M${cx - 13} ${y} H${cx + 13} C${cx + 14} ${y + 10} ${cx + 12} ${y + 22} ${cx} ${y + 30} C${cx - 12} ${y + 22} ${cx - 14} ${y + 10} ${cx - 13} ${y}Z`;
+  const skull = `M${cx - 6} ${y + 5} C${cx - 7} ${y + 1} ${cx + 7} ${y + 1} ${cx + 6} ${y + 5} C${cx + 6.6} ${y + 9} ${cx + 4.6} ${y + 11} ${cx + 3.4} ${y + 14} C${cx + 2.6} ${y + 18} ${cx + 2.2} ${y + 22} ${cx} ${y + 25} C${cx - 2.2} ${y + 22} ${cx - 2.6} ${y + 18} ${cx - 3.4} ${y + 14} C${cx - 4.6} ${y + 11} ${cx - 6.6} ${y + 9} ${cx - 6} ${y + 5}Z`;
+  const ant = s => { const m = s; return `M${cx + m * 3.6} ${y + 3} C${cx + m * 9} ${y - 2} ${cx + m * 15} ${y - 6} ${cx + m * 16} ${y - 16} C${cx + m * 16.4} ${y - 22} ${cx + m * 13} ${y - 27} ${cx + m * 9} ${y - 29}
+     M${cx + m * 8.4} ${y - 2} C${cx + m * 8} ${y - 8} ${cx + m * 7} ${y - 12} ${cx + m * 5.6} ${y - 15}
+     M${cx + m * 13.4} ${y - 6} C${cx + m * 12.4} ${y - 13} ${cx + m * 11.4} ${y - 17} ${cx + m * 10} ${y - 21}
+     M${cx + m * 16} ${y - 15} C${cx + m * 18.6} ${y - 19} ${cx + m * 19.6} ${y - 22} ${cx + m * 20} ${y - 26}`; };
+  return `<g class="mount" data-a="${id}">
+   <path d="${sh}" fill="#5e3a1e" stroke="none" opacity=".35" transform="translate(.8 1.2)"/><path d="${sh}" fill="#7a4b26" stroke-width=".8"/>
+   <path d="${ant(1)} ${ant(-1)}" stroke="#4a3a28" stroke-width="2.4"/><path d="${ant(1)} ${ant(-1)}" stroke="#e9dfc6" stroke-width="1.5"/>
+   <path d="${skull}" fill="#efe7d2" stroke-width=".7"/>
+   <path d="M${cx - 4.4} ${y + 6.6} C${cx - 3} ${y + 5.6} ${cx - 1.6} ${y + 6.6} ${cx - 2} ${y + 8.6} C${cx - 3} ${y + 9.4} ${cx - 4.4} ${y + 8.6} ${cx - 4.4} ${y + 6.6}Z M${cx + 4.4} ${y + 6.6} C${cx + 3} ${y + 5.6} ${cx + 1.6} ${y + 6.6} ${cx + 2} ${y + 8.6} C${cx + 3} ${y + 9.4} ${cx + 4.4} ${y + 8.6} ${cx + 4.4} ${y + 6.6}Z" fill="#3a2a1a" stroke="none"/>
+   <path d="M${cx} ${y + 11} V${y + 21} M${cx - 1.4} ${y + 20} C${cx - .6} ${y + 22} ${cx + .6} ${y + 22} ${cx + 1.4} ${y + 20}" stroke-width=".45"/>
+   ${plaque(cx, y + 31.5)}</g>`;
+}
+function mounts() {
+  // the tiger musky is the big one, the walleye next; the bass and trout smaller
+  return `<g filter="url(#mix)">` + board('musky', 2, 22, 60, 34, 'assets/scene/fish/tiger-musky-huge.webp') +
+    board('walleye', 139, 26, 54, 30, 'assets/scene/fish/walleye-medium.webp', true) +
+    board('bass', 14, 86, 34, 22, 'assets/scene/fish/bass-medium.webp', true) +
+    board('trout', 152, 76, 32, 19, 'assets/scene/fish/trout-medium.webp') +
+    deer('deer', 100, 72) + '</g>';
+}
+
+// ---- the fire: four drawings of the flames, swapped on the app's beat ----
+function flames() { let out = '';
+  for (let f = 0; f < 4; f++) { const r = rng(300 + f * 17); let g = '';
+    const tongue = (x, w, h, c) => { const lean = (r() - .5) * 5, tip = [x + lean, 176 - h];
+      return `<path d="M${f1(x - w)} 177 C${f1(x - w)} ${f1(170 - h * .3)} ${f1(tip[0] - w * .6)} ${f1(tip[1] + h * .45)} ${f1(tip[0])} ${f1(tip[1])} C${f1(tip[0] + w * .7)} ${f1(tip[1] + h * .5)} ${f1(x + w)} ${f1(170 - h * .3)} ${f1(x + w)} 177Z" fill="${c}" stroke-width=".55"/>`; };
+    [[92, 5, 18], [100, 7, 27], [108, 5.5, 20], [96, 3.6, 12], [104, 4, 15]].forEach(([x, w, h]) => g += tongue(x + (r() - .5) * 2, w, h * (.8 + r() * .4), '#f08a2c'));
+    [[94, 3.4, 11], [100, 4.4, 17], [106, 3.4, 12]].forEach(([x, w, h]) => g += tongue(x + (r() - .5) * 1.6, w, h * (.8 + r() * .4), '#ffcc4d'));
+    g += tongue(100 + (r() - .5) * 2, 2.4, 8 + r() * 4, '#fff1b8');
+    for (let k = 0; k < 3; k++) g += `<circle cx="${f1(90 + r() * 20)}" cy="${f1(142 + r() * 14)}" r=".5" fill="#ffcc4d" stroke="none"/>`;   // sparks
+    out += `<g class="flame${f ? '' : ' on'}">${g}</g>`; }
+  return out; }
+
+const page = document.getElementById('page');
+// the room and mounts get the app's ink texture (#mix, drawn once); the fire is left out of it because it moves
+const [head, rest] = (() => { const s = room(), i = s.indexOf('<g id="fire">'), j = s.indexOf('</g>', i) + 4, open = s.indexOf('>', s.indexOf('<svg')) + 1;
+  return [s.slice(0, open) + '<g filter="url(#mix)">' + s.slice(open, i) + '</g>' + s.slice(i, j), '<g filter="url(#mix)">' + s.slice(j) + '</g>']; })();
+// the fire's glow changes every beat, so it sits outside the textured groups (laid over the whole room as warm light)
+const GLOW = rest.match(/<rect id="glowR"[^>]*\/>/)[0];
+page.innerHTML = `<h1 class="title">The cabin</h1><div class="photo">${head}${rest.replace(GLOW, '')}${mounts()}${GLOW}</svg></div>
+  <button type="button" class="back">‹ Back outside</button>
+  <p class="note">Tap a mount to read its plaque. Getting here: tap the cabin in the scene on Home (in the real app). The numbers are samples; to-dos and habits will count themselves, and Claude fills in LDC days and date nights.</p>`;
+document.getElementById('fire').innerHTML = flames();
+// the fire on the app's beat (6 a second): next flame drawing, and the glow breathes
+const fl = [...document.querySelectorAll('.flame')], glow = document.getElementById('glowR'); let fi = 0;
+setInterval(() => { fl[fi].classList.remove('on'); fi = (fi + 1 + (Math.random() < .3 ? 1 : 0)) % fl.length; fl[fi].classList.add('on'); glow.setAttribute('opacity', [.72, .86, .78, .92][fi]); }, 167);
+
+// ---- a plaque, read up close ----
+const plq = document.getElementById('plq'), veil = document.getElementById('veil'), wait = ms => new Promise(r => setTimeout(r, ms));
+const NAMES = { musky: 'Tiger musky', walleye: 'Walleye', deer: 'Whitetail, European mount', bass: 'Smallmouth bass', trout: 'Brook trout' };
+async function show(id) { const a = ACH[id];
+  plq.innerHTML = `<div class="brass"><div class="what">${a.what}</div><div class="num">${a.num}</div><div class="sub">${a.sub}</div></div><div class="mt">${NAMES[id]}</div>`;
+  veil.classList.add('on'); for (const s of ['s1', 's2', 's3']) { plq.className = 'plq ' + s; await wait(125); } }
+async function hide() { for (const s of ['s2', 's1']) { plq.className = 'plq ' + s; await wait(125); } plq.className = 'plq'; veil.classList.remove('on'); }
+page.addEventListener('click', e => { const m = e.target.closest('.mount'); if (m) show(m.dataset.a); });
+veil.addEventListener('click', hide); plq.addEventListener('click', hide);
+</script>
+</body>
+</html>
