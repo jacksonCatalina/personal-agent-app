@@ -301,28 +301,44 @@ const plaque = (cx, y) => `<rect x="${f1(cx - 9)}" y="${f1(y)}" width="18" heigh
 // orange, soft tiger bars over an olive back and a pale belly, a soft shadow on the wall behind. Drawn in a 120 x 44
 // box, then scaled to width w at (x, y).
 function skinMusky(id, x, y, w) { const s = w / 120, G = 'smk';
-  const body = 'M16 12 C30 12 45 10.4 60 9.6 C78 8.8 92 8.6 102 9.2 C108 9.6 114 10.4 118.6 12.4 L106.6 16.4 L117.4 19.6 C108 24 100 30 86 32.6 C70 35 52 35.6 38 31.6 C28 28.6 20 23.6 16 20.6Z';
+  // the jaws hang open: the upper jaw runs out to a point, the lower jaw drops away below it, and between them the mouth
+  // is dark, lined top and bottom with sharp teeth (the biggest near the front)
+  const body = 'M16 12 C30 12 45 10.4 60 9.6 C78 8.8 92 8.2 102 8.4 C109 8.6 115 8.4 120 9.6 C117 10.8 112 12.6 104.6 16.6 C111 18.4 115.6 20.6 118.8 23.8 C112 25.4 104 29.6 86 32.6 C70 35 52 35.6 38 31.6 C28 28.6 20 23.6 16 20.6Z';
+  const mouth = 'M120 9.6 C117 10.8 112 12.6 104.6 16.6 C111 18.4 115.6 20.6 118.8 23.8 C120.6 19 120.8 14 120 9.6Z';
   const tail = 'M16.4 12 C12 9 6 4 1.6 .4 C3.6 6 5.8 11.6 7.4 16.2 C5.8 21 3.8 26.6 2.2 32.4 C7 28.4 12 23.6 16.4 20.6Z';
   const fins = 'M30 11.6 C31 6 33 2 35.4 .6 C40.4 4 43.4 8 45.4 10.8Z M32 29.8 C32.4 34.6 33.6 38 35.6 39.6 C40.4 36.4 43.2 33.4 45.2 31.8Z M58 35 C57.6 38.4 58.4 41.4 60.6 43 C63.4 40.6 64.4 38 64.6 35.2Z M94 27.6 C90.4 30.6 88 34 87.6 37.2 C91.6 36 95 33 97.4 29.4Z';
-  let bars = ''; for (let bx = 22; bx < 96; bx += 6.2) bars += `M${f1(bx)} 7 C${f1(bx + 2.4)} 15 ${f1(bx - 1.4)} 23 ${f1(bx + 1.6)} 36 `;
+  // tiger bars: narrow and wavy, often broken into pieces, a little different each one
+  const rr = rng(808); let bars = '';
+  for (let bx = 21; bx < 97; bx += 4.6 + rr() * 2.2) { let yy = 7 + rr() * 2;
+    while (yy < 34) { const L = 4 + rr() * 8, x0 = bx + (yy - 7) * .06, wob = (rr() - .5) * 2.4;
+      bars += `<path d="M${f1(x0)} ${f1(yy)} C${f1(x0 + 1.6 + wob)} ${f1(yy + L * .35)} ${f1(x0 - 1 - wob)} ${f1(yy + L * .7)} ${f1(x0 + .6)} ${f1(yy + L)}" stroke-width="${f1((1.4 + rr() * 1.4) / s)}"/>`;
+      yy += L + 1 + rr() * 2.6; } }
+  let spots = ''; for (let k = 0; k < 16; k++) spots += `<circle cx="${f1(26 + rr() * 62)}" cy="${f1(25 + rr() * 6)}" r="${f1(.5 + rr() * .6)}"/>`;
+  let finSpots = ''; [[37, 6, 3], [40, 9, 2], [36, 34, 3], [39, 33, 2], [8, 10, 4], [9, 22, 4], [5, 5, 2], [5, 28, 2], [91, 33, 2], [60.6, 39, 2]].forEach(([cx, cy, n]) => { for (let k = 0; k < n; k++) finSpots += `<circle cx="${f1(cx + (rr() - .5) * 4)}" cy="${f1(cy + (rr() - .5) * 4)}" r="${f1(.45 + rr() * .4)}"/>`; });
   let rays = ''; [[33, 2, 39, 11.4], [37, 2.8, 42, 11], [34, 38.4, 38, 30.6], [38, 37.4, 41.6, 31.4], [6, 5, 13, 13.6], [5, 28, 13, 19.6], [90, 35, 94, 29], [59.6, 41, 61, 35.4]].forEach(([a, b, c, d]) => rays += `M${a} ${b} L${c} ${d} `);
-  let teeth = ''; for (let tx = 108; tx < 117; tx += 1.6) { teeth += `M${f1(tx)} ${f1(16.4 - (tx - 106.6) / 3 + .2)} l.5 1.1 l.5 -1.1 `; teeth += `M${f1(tx)} ${f1(16.4 + (tx - 106.6) * .3 - .2)} l.5 -1 l.5 1 `; }
-  MOUTH[id] = [x + 111 * s, y + 17.8 * s, 1, s * 9];   // the lure hangs from the open jaw
+  // teeth: along the underside of the upper jaw (pointing down) and the top of the lower jaw (pointing up)
+  let teeth = ''; const tooth = (x0, y0, nx, ny, len) => { const tx = -ny * .55, ty = nx * .55; teeth += `M${f1(x0 - tx)} ${f1(y0 - ty)} L${f1(x0 + nx * len)} ${f1(y0 + ny * len)} L${f1(x0 + tx)} ${f1(y0 + ty)}Z `; };
+  for (let t = .12; t < .96; t += .085) { const ux = 104.6 + 15.4 * t, uy = 16.6 - 7 * t + Math.sin(t * Math.PI) * .9, lx = 104.6 + 14.2 * t, ly = 16.6 + 7.2 * t - Math.sin(t * Math.PI) * .6, big = t > .75 ? 2.2 : t > .5 ? 1.6 : 1.1;
+    tooth(ux, uy, .12, 1, big); tooth(lx, ly, -.1, -1, big * .9); }
+  MOUTH[id] = [x + 113.4 * s, y + 21.4 * s, 1, s * 9];   // the treble hook goes through the lower jaw
   return `<g class="mount" data-a="${id}">
    <defs><clipPath id="${G}c"><path d="${body}"/></clipPath>
-    <linearGradient id="${G}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5428"/><stop offset=".38" stop-color="#7f8c48"/><stop offset=".62" stop-color="#b3ad6c"/><stop offset=".82" stop-color="#e4dab4"/><stop offset="1" stop-color="#f2ead0"/></linearGradient></defs>
-   <g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(3)})" stroke-width="${f1(.85 / s)}">
-    <g transform="translate(3 4)" fill="#0d0603" opacity=".38" stroke="none"><path d="${body}"/><path d="${tail}"/><path d="${fins}"/></g>
-    <path d="${fins}" fill="#d9773a"/><path d="${tail}" fill="#d9773a"/><path d="${rays}" stroke="#9a4520" stroke-width="${f1(.45 / s)}"/>
-    <path d="M1.6 .4 C3.6 6 5.8 11.6 7.4 16.2 C5.8 21 3.8 26.6 2.2 32.4" stroke="#6e2a14" stroke-width="${f1(1.1 / s)}"/>
+    <linearGradient id="${G}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e432c"/><stop offset=".3" stop-color="#6c704c"/><stop offset=".55" stop-color="#a19e78"/><stop offset=".78" stop-color="#d4cdb3"/><stop offset="1" stop-color="#ece7d8"/></linearGradient>
+    <linearGradient id="${G}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8653a"/><stop offset="1" stop-color="#8e4424"/></linearGradient></defs>
+   <g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(3)})" stroke-width="${f1(.72 / s)}">
+    <g transform="translate(3 4)" fill="#0d0603" opacity=".36" stroke="none"><path d="${body}"/><path d="${tail}"/><path d="${fins}"/><path d="${mouth}"/></g>
+    <path d="${fins}" fill="url(#${G}f)"/><path d="${tail}" fill="url(#${G}f)"/><path d="${rays}" stroke="#6e341a" stroke-width="${f1(.4 / s)}"/>
+    <g fill="#3a2314" stroke="none" opacity=".55">${finSpots}</g>
+    <path d="M1.6 .4 C3.6 6 5.8 11.6 7.4 16.2 C5.8 21 3.8 26.6 2.2 32.4" stroke="#5a2412" stroke-width="${f1(1 / s)}"/>
+    <path d="${mouth}" fill="#1a110b"/><path d="${teeth}" fill="#ece4cf" stroke="#3a2a1a" stroke-width="${f1(.18 / s)}"/>
     <path d="${body}" fill="url(#${G}g)"/>
-    <g clip-path="url(#${G}c)"><path d="${bars}" stroke="#2f3a1a" stroke-width="${f1(2.2 / s)}" opacity=".55"/>
-     <path d="M20 27 C40 34 66 35 92 28" stroke="#f7f0da" stroke-width="${f1(1.4 / s)}" opacity=".5"/><path d="M24 13 C46 11 74 9.6 100 10.4" stroke="#2a3214" stroke-width="${f1(1.2 / s)}" opacity=".4"/>
-     <path d="M60 16 C70 15.6 82 14.6 92 13.6" stroke="#f4efd8" stroke-width="${f1(.6 / s)}" opacity=".35"/></g>
-    <path d="M106.6 16.4 L117.4 19.6 L118.6 12.4Z" fill="#c9776e" stroke="none"/><path d="${teeth}" fill="#f4efe0" stroke="#f4efe0" stroke-width="${f1(.25 / s)}"/>
-    <path d="M118.6 12.4 L106.6 16.4 L117.4 19.6" stroke-width="${f1(.7 / s)}"/>
-    <path d="M97.4 10 C101.6 16 101.4 23 96.4 29" stroke-width="${f1(.75 / s)}"/><path d="M94.2 11.4 C97 17 96.8 23 93.8 27.4" stroke="#3f4a22" stroke-width="${f1(.4 / s)}"/>
-    <circle cx="105" cy="12.8" r="1.8" fill="#e8d27a"/><circle cx="105.2" cy="12.9" r="1" fill="#120a06" stroke="none"/><circle cx="104.7" cy="12.4" r=".32" fill="#fff" stroke="none"/>
+    <g clip-path="url(#${G}c)"><g stroke="#2a2c1b" fill="none" opacity=".58">${bars}</g><g fill="#2a2c1b" stroke="none" opacity=".35">${spots}</g>
+     <path d="M20 27.4 C40 34.2 66 35 92 28.4" stroke="#f4efe0" stroke-width="${f1(1.3 / s)}" opacity=".4"/><path d="M24 12.6 C46 10.6 74 9.2 100 9.8" stroke="#22261a" stroke-width="${f1(1.6 / s)}" opacity=".35"/>
+     <path d="M98 12 C102 13.6 106 13.4 110 11.6 M99 17 C102.6 18.6 105 19.4 107 21 M97.6 22 C100.4 23.6 102.4 25.4 103.4 27.4" stroke="#2a2c1b" stroke-width="${f1(.5 / s)}" opacity=".5"/></g>
+    <path d="M120 9.6 C117 10.8 112 12.6 104.6 16.6 C111 18.4 115.6 20.6 118.8 23.8" stroke-width="${f1(.6 / s)}"/>
+    <path d="M118.8 23.8 C112.6 24.6 106.6 24 99.6 25.6" stroke="#3a3a26" stroke-width="${f1(.45 / s)}"/>
+    <path d="M97.4 10 C101.6 16 101.4 23 96.4 29" stroke-width="${f1(.65 / s)}"/><path d="M94.2 11.4 C97 17 96.8 23 93.8 27.4" stroke="#3a3f28" stroke-width="${f1(.35 / s)}"/>
+    <circle cx="105" cy="12.2" r="1.7" fill="#b89a4c"/><circle cx="105.2" cy="12.3" r="1" fill="#120a06" stroke="none"/><circle cx="104.7" cy="11.8" r=".3" fill="#f4efe0" stroke="none"/>
    </g>${plaque(x + w * .52, y + 44 * s + 2)}</g>`; }
 let muskyN = 0;
 function heavyMusky(x, y, w, h) { const id = 'mk' + (muskyN++), s = Math.min(w / 100, h / 36), ox = x + (w - 100 * s) / 2, oy = y + (h - 36 * s) / 2;
