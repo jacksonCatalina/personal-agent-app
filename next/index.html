@@ -33,7 +33,12 @@
 <link rel="stylesheet" href="css/inbox.css">
 <link rel="stylesheet" href="css/home.css">
 <!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
-<script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');</script>
+<!-- ...and set the true screen height now (same as main.js does later), so the cover and page are their final size on
+     the first frame and never visibly stretch when the app finishes starting -->
+<script>(() => { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, de = document.documentElement;
+  if (sa) de.classList.add('standalone');
+  const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  de.style.setProperty('--fullh', (sa ? Math.max(innerHeight, sh) : innerHeight) + 'px'); })();</script>
 <script type="module" src="js/main.js"></script>
 </head>
 <body>

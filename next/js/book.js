@@ -30,11 +30,15 @@ export function initBook() {
   ink.innerHTML = '<defs><clipPath id="bk-clip"><polygon/></clipPath></defs><g clip-path="url(#bk-clip)"><path stroke="#5a4526" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/></g>' +
     '<g fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round"><polygon stroke-width=".7" opacity=".35"/><polygon stroke-width="1.5"/></g>';
   book.before(light); book.after(shadows, flap, ink);
+  // the cover keeps the size it had on the first frame for the second or so it's up (the screen height settling, or
+  // Safari's bars moving, would otherwise stretch the picture)
+  const W0 = innerWidth, H0 = book.offsetHeight || innerHeight;
+  [book, light, shadows, flap, ink].forEach(el => { el.style.width = W0 + 'px'; el.style.height = H0 + 'px'; });
   const [sh1, sh2, sh3] = shadows.querySelectorAll('polygon'), clipP = ink.querySelector('clipPath polygon'), hatch = ink.querySelector('path'), [edge2, edge] = ink.querySelectorAll('g:last-child polygon');
 
   // turn the cover by k (0 shut .. 1 folded off the left edge)
   function fold(k) {
-    const W = innerWidth, H = book.offsetHeight || innerHeight, C = [W, 0];
+    const W = W0, H = H0, C = [W, 0];
     const P = [W - k * 2.1 * W, H * .3 * k * (1 - k)];                       // where the top-right corner is now
     const vx = P[0] - C[0], vy = P[1] - C[1], len = Math.hypot(vx, vy), nx = vx / len, ny = vy / len, M = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2], md = M[0] * nx + M[1] * ny;
     const f = X => X[0] * nx + X[1] * ny - md, rect = [[0, 0], [W, 0], [W, H], [0, H]];
