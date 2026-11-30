@@ -264,15 +264,15 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   // a treble hook hanging point-up from the jaw: the shank runs down to the eye at the bottom; at the top the three
   // bends curve over (the front one over the jaw) and their points come back down, each with a little barb
   // (len < 0 draws it the other way up: hanging from its eye with the bends at the bottom, like a lure's rear treble)
-  const treble = (ex, ey, len, size = 1) => { const sg = len > 0 ? 1 : -1, top = ey - len;
+  const treble = (ex, ey, len, size = 1, hooked = len > 0) => { const sg = len > 0 ? 1 : -1, top = ey - len;
     const tq = (dx, dy) => Q(ex + dx * size, top + dy * size * sg);
     const prong = s => `M${tq(0, .4)} C${tq(s * .2, -1.3)} ${tq(s * 1.7, -1.4)} ${tq(s * 1.8, -.2)} L${tq(s * 1.7, .9)} M${tq(s * 1.7, .9)} l${f1(-s * .45 * k * size)} ${f1(-.35 * k * size * sg)}`;
-    const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-1)} ${prong(1)}`;
+    const d = `M${Q(ex, ey)} L${tq(0, .4)} ${prong(-dir)}` + (hooked ? '' : ` ${prong(dir)}`);
     // the middle prong, coming toward us: a short curl over the top
     const mid = `M${tq(0, .4)} C${tq(dir * .3, -1.9)} ${tq(dir * 1, -1.6)} ${tq(dir * .9, -.6)}`;
-    return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
+    if (hooked) back += `<path d="${prong(dir)}" ${ink(.65 * size)}/><path d="${prong(dir)}" ${wire(.38 * size)}/>`;    // sunk into the jaw: the fish covers its point`n    return `<path d="${d} ${mid}" ${ink(.65 * size)}/><path d="${d} ${mid}" ${wire(.38 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${ink(.45 * size)}/><circle ${C(ex, ey + .45 * size)} r="${f1(.42 * k * size)}" ${wire(.25 * size)}/>`; };
   const ring = (x, y, r = .55) => `<circle ${C(x, y)} r="${f1(r * k)}" ${ink(.45)}/><circle ${C(x, y)} r="${f1(r * k)}" ${wire(.25)}/>`;
-  let g = '';
+  let g = '', back = '';   // back: the part of the hook that's in the jaw, drawn behind the fish so only its start shows
   if (kind === 'bucktail') {
     // hooked by its dressed treble: the bucktail hair wraps the treble at the jaw and falls down along the lure;
     // below it the beads, the gold blade on its clevis, and the line-tie loop at the very bottom
@@ -287,7 +287,9 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
   if (kind === 'jig') {
     // a single jig hook through the lip: the bend over the jaw, the point back down with its barb; the soft twister
     // tail threaded on the shank and the round jig head hanging at the bottom with its eye
-    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)}" ${wire(.4)}/>`;
+    const bend = `M${Q(0, .6)} C${Q(0, -1.2)} ${Q(dir * 1.8, -1.2)} ${Q(dir * 1.8, .2)} L${Q(dir * 1.7, 1.1)} l${f1(-dir * .45 * k)} ${f1(-.35 * k)}`;   // the bend and point, through the lip
+    back += `<path d="${bend}" ${ink(.7)}/><path d="${bend}" ${wire(.4)}/>`;
+    g += `<path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -.4)} ${Q(dir * .3, -.9)} ${Q(dir * .7, -1)}" ${ink(.7)}/><path d="M${Q(0, 7.4)} L${Q(0, .6)} C${Q(0, -.4)} ${Q(dir * .3, -.9)} ${Q(dir * .7, -1)}" ${wire(.4)}/>`;
     g += `<path d="M${Q(-.7, 7)} C${Q(-.9, 5)} ${Q(-.6, 3.2)} ${Q(0, 1.6)} C${Q(.6, 3.2)} ${Q(.9, 5)} ${Q(.7, 7)}Z" fill="#f2ece0" ${ink(.35).replace('fill="none"', '')}/>`;
     g += `<path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#1d1812" stroke-width="${f1(1.3 * k)}" fill="none"/><path d="M${Q(0, 1.8)} C${Q(-1.8, .6)} ${Q(-3.4, 2)} ${Q(-2.6, 3.6)} C${Q(-2, 4.6)} ${Q(-.8, 3.8)} ${Q(-1.4, 3)}" stroke="#f2ece0" stroke-width="${f1(.85 * k)}" fill="none"/>`;
     g += `<circle ${C(0, 8.7)} r="${f1(1.6 * k)}" fill="#cfd93a" ${ink(.4).replace('fill="none"', '')}/><circle ${C(dir * .5, 8.3)} r="${f1(.45 * k)}" fill="#1d1812" stroke="none"/>` + ring(0, 10.7, .45);
@@ -309,7 +311,7 @@ function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) retur
     g += `<path d="M${Q(0, 3.9)} C${Q(-2.4, 4.6)} ${Q(-2.4, 8.6)} ${Q(0, 11.4)} C${Q(2.4, 8.6)} ${Q(2.4, 4.6)} ${Q(0, 3.9)}Z" fill="#c9442d" ${ink(.4).replace('fill="none"', '')}/>`;
     g += `<path d="M${Q(-.6, 5)} C${Q(-1.5, 6.8)} ${Q(-1.1, 8.8)} ${Q(0, 10.2)}" stroke="#f4efe0" stroke-width="${f1(.9 * k)}" fill="none"/>` + ring(0, 11.9, .5);
   }
-  return `<g class="lure">${g}</g>`; }
+  return { front: `<g class="lure">${g}</g>`, back: `<g class="lure-in">${back}</g>` }; }
 function board(id, x, y, w, h, img, flip) {
   const r = rng(x * 7 + y), px = x + w / 2;
   const shape = `M${x} ${y + h / 2} C${x} ${y + 2} ${x + 6} ${y} ${x + w * .25} ${y} H${x + w * .75} C${x + w - 6} ${y} ${x + w} ${y + 2} ${x + w} ${y + h / 2} C${x + w} ${y + h - 2} ${x + w - 6} ${y + h} ${x + w * .75} ${y + h} H${x + w * .25} C${x + 6} ${y + h} ${x} ${y + h - 2} ${x} ${y + h / 2}Z`;
@@ -453,7 +455,7 @@ async function show(id) { const a = ACH[id], m = page.querySelector(`.mount[data
   const padX = bb.width * .08, padT = bb.height * .1, padB = L ? bb.height * .3 : bb.height * .1;
   const vb = [bb.x - padX, bb.y - padT, bb.width + padX * 2, bb.height + padT + padB].map(v => v.toFixed(1)).join(' ');
   plq.innerHTML = `<div class="zoom"><svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <g filter="url(#mix)">${m.innerHTML}</g>${L}</svg></div>
+      ${L ? L.back : ''}<g filter="url(#mix)">${m.innerHTML}</g>${L ? L.front : ''}</svg></div>
     <div class="brass"><div class="what">${a.what}</div><div class="num">${a.num}</div><div class="sub">${a.sub}</div></div><div class="mt">${NAMES[id]}</div>`;
   veil.classList.add('on'); for (const s of ['s1', 's2', 's3']) { plq.className = 'plq ' + s; await wait(125); } }
 async function hide() { for (const s of ['s2', 's1']) { plq.className = 'plq ' + s; await wait(125); } plq.className = 'plq'; veil.classList.remove('on'); }
