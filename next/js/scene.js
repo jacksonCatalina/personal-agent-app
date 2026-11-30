@@ -40,7 +40,7 @@ const BOX = 128, scaleAt = y => .62 + (y - 546) / (664 - 546) * (1 - .62), SMALL
 const sizeVar = i => .88 + ((i * 7) % 13) / 12 * .24, LEAN = [0, 5, -3, 0, 7, -6, 0, 3, -4, 0, 6, -2, 0];
 const TREES = new Set(['maple', 'oak', 'white-pine', 'birch', 'fir', 'aspen', 'apple-tree', 'spire-spruce', 'willow', 'snowy-pine', 'bare-oak', 'bare-birch', 'snowy-cedar', 'bare-aspen', 'little-spruce']);
 const FLOWERS = new Set(['susan', 'coneflower', 'lupine', 'daisy', 'wild-bergamot', 'milkweed', 'goldenrod']);
-const SAMPLE_TODOS = 6;   // sample fish until the real to-dos are hooked up
+const SAMPLE_TODOS = 6;   // fish to start a day with when no count is given
 
 const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .sc img,.sc .sc-fish,.sc .sc-sh,.sc .sc-mound{position:absolute}
@@ -57,7 +57,8 @@ const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none
 
 let live = null;   // the scene currently on screen
 
-export async function mountScene(fig, { season, time, guy }) {
+// fish: how many fish to start a fresh day with (Home passes the to-dos still to do)
+export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS }) {
   live?.destroy();
   if (!document.getElementById('sc-style')) { const s = document.createElement('style'); s.id = 'sc-style'; s.textContent = STYLE; document.head.appendChild(s); }
   const root = document.createElement('div'); root.className = `sc ${season} ${time}`;
@@ -178,7 +179,7 @@ export async function mountScene(fig, { season, time, guy }) {
   // ---- start: today's pond (or a fresh day), then he casts out like every time the app opens ----
   if (!day || day.date !== today) {
     day = { date: today, done: 0, grown: [], order: SPOTS.map((s, i) => i).sort(() => rnd() - .5) };
-    for (let i = 0; i < SAMPLE_TODOS; i++) { const f = todo(); Object.assign(f, spotFor(f)); fish.push(f); } save();
+    for (let i = 0; i < startFish; i++) { const f = todo(); Object.assign(f, spotFor(f)); fish.push(f); } save();
   } else if (day.season !== season) {   // season changed in Settings: same fish, new spots (winter water starts lower, under the ice)
     for (const f0 of day.fish || []) { const f = { ...f0 }; Object.assign(f, spotFor(f)); fish.push(f); }
   } else { fish = (day.fish || []).map(f => ({ ...f, ...spotSize(f) })); }

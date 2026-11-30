@@ -21,7 +21,7 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/scene.js">
-<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js">
+<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,15 +29,19 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/calendar.css">
 <link rel="stylesheet" href="css/inbox.css">
+<link rel="stylesheet" href="css/home.css">
 <!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
 <script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');</script>
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
-<!-- the two ink filters for handwriting and the little icons (static text only; never on anything that moves) -->
+<!-- the ink filters for handwriting and the little icons (static text only; never on anything that moves), plus
+     #strokepen: the same dry-ink grain for thin pen strokes (Home's boxes, X's and scribble-outs) that keeps the line solid -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="strokepen" x="-8%" y="-30%" width="116%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.75" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
  <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
 </svg>

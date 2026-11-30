@@ -3,33 +3,19 @@
 // written on it: a title (the handwritten heading; heading:false hides it) and a render(el) that fills #page.
 // Each page gets built one step at a time.
 import { getSettings, setSetting, timeOfDay, guyFor, SEASONS, GUYS, TIMES } from './settings.js';
-import { mountScene, stopScene } from './scene.js';
+import { stopScene } from './scene.js';
 import { renderCalendar } from './calendar.js';
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const pad = n => String(n).padStart(2, '0');
-// Jackson's journal date format: "Sunday 11-29-26"
-const journalDate = d => `${DAYS[d.getDay()]} ${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${String(d.getFullYear()).slice(2)}`;
+import { renderHome, journalDate } from './home.js';
 
 export const PAGES = {
-  // Today: the taped-in landscape at the top of the page, for the chosen season and the time of day right now,
-  // with the day written in its sky
-  // The living scene sits on top of the picture: fish in the pond, the fisherman, his pile and the plants (js/scene.js).
-  today: { title: 'Home', heading: false, render: el => {
-    const now = new Date(), S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
-    el.innerHTML = `<figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
-      <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="async">
-      <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>` +
-      (S.testButtons ? `<div class="choices scene-test"><button type="button" data-t="add">Add a to-do</button><button type="button" data-t="check">Check one off</button></div>` : '');
-    mountScene(el.querySelector('.scene'), { season, time, guy });
-    el.querySelector('.scene-test')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.t === 'add') window.fieldScene?.addTodo(); else window.fieldScene?.checkOff(); });
-  } },
+  // Home: the taped-in landscape with the living scene (fish, fisherman, pile, plants) and the day in its sky, then
+  // today's to-dos, today's schedule and the next few days (js/home.js). "Coming up" opens the Calendar.
+  today: { title: 'Home', heading: false, render: el => renderHome(el, { onCalendar: () => dispatchEvent(new CustomEvent('fn:go', { detail: 'sched' })) }) },
   // Calendar: month view, week rundown and day pages (js/calendar.js); it writes its own heading
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
   money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
-  // Settings for the scene on Home: season, a fisherman for each season, time of day, and test buttons
+  // Settings for the scene on Home: season, a fisherman for each season, and time of day
   settings: { title: 'Settings', render: el => {
     const S = getSettings();
     const group = (key, name, opts, note = '') => `<section class="setting"><h2 class="setting-name">${name}</h2>
@@ -38,8 +24,7 @@ export const PAGES = {
     el.innerHTML = group('season', 'Season', SEASONS) +
       group('summerGuy', 'Summer fisherman', GUYS.summer) +
       group('winterGuy', 'Winter fisherman', GUYS.winter) +
-      group('time', 'Time of day', TIMES, 'Follow the clock: night, sunrise and sunset, and midday change with the time.') +
-      group('testButtons', 'Test buttons', [[false, 'Off'], [true, 'On']], 'Shows "Add a to-do" and "Check one off" under the scene, to try it before the to-dos are hooked up.');
+      group('time', 'Time of day', TIMES, 'Follow the clock: night, sunrise and sunset, and midday change with the time.');
     el.querySelectorAll('.choices').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       const v = b.dataset.v; setSetting(c.dataset.key, v === 'true' ? true : v === 'false' ? false : v); PAGES.settings.render(el); }));
   } },
