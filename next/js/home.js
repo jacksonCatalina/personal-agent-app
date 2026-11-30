@@ -68,7 +68,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 // (main.js calls pageShown) he waits a moment, then casts
 let opened; const coverOpened = new Promise(r => { opened = r; });
 export const pageShown = () => opened();
-const CAST_WAIT = 4 * TICK;   // the moment he waits after the page is in
+const CAST_WAIT = 9 * TICK;   // the moment he waits, ready to cast, after the page is in (about 1.5 s)
 let firstRender = true;
 
 // draw Home into el. onCalendar: open the Calendar (from "Coming up").
@@ -95,7 +95,8 @@ export function renderHome(el, { onCalendar } = {}) {
       `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
-  const start = first ? coverOpened.then(() => wait(CAST_WAIT)) : null;   // first open: cast once the page is in
+  // first open: he waits until the page is in, then a moment more; any later redraw of Home: just the moment
+  const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
   const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
