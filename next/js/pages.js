@@ -6,11 +6,16 @@ import { getSettings, setSetting, timeOfDay, guyFor, SEASONS, GUYS, TIMES } from
 import { stopScene } from './scene.js';
 import { renderCalendar } from './calendar.js';
 import { renderHome, journalDate } from './home.js';
+import { renderCabin } from './cabin.js';
+
+const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
 
 export const PAGES = {
   // Home: the taped-in landscape with the living scene (fish, fisherman, pile, plants) and the day in its sky, then
   // today's to-dos, today's schedule and the next few days (js/home.js). "Coming up" opens the Calendar.
-  today: { title: 'Home', heading: false, render: el => renderHome(el, { onCalendar: () => dispatchEvent(new CustomEvent('fn:go', { detail: 'sched' })) }) },
+  today: { title: 'Home', heading: false, render: el => renderHome(el, { onCalendar: () => go('sched'), onCabin: () => go('cabin') }) },
+  // the cabin: an Easter egg, in through the cabin in Home's scene, not in the menu (js/cabin.js)
+  cabin: { title: 'The cabin', heading: false, render: el => renderCabin(el, { onBack: () => go('today') }) },
   // Calendar: month view, week rundown and day pages (js/calendar.js); it writes its own heading
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },

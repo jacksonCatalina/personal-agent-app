@@ -71,8 +71,10 @@ export const pageShown = () => opened();
 const CAST_WAIT = 15 * TICK;   // the moment he waits, ready to cast, after the page is in (about 2.5 s)
 let firstRender = true;
 
-// draw Home into el. onCalendar: open the Calendar (from "Coming up").
-export function renderHome(el, { onCalendar } = {}) {
+// where the cabin sits in the scene picture (the same spot in every season and time), as fractions of the picture
+const CABIN = { x0: .21, x1: .44, y0: .33, y1: .49 };
+// draw Home into el. onCalendar: open the Calendar (from "Coming up"). onCabin: go inside the cabin (tap the cabin).
+export function renderHome(el, { onCalendar, onCabin } = {}) {
   const now = new Date(), today = dayKey(now), st = loadState(today), save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
   const todos = TODOS.filter(t => !st.done.includes(t.what));
@@ -111,6 +113,9 @@ export function renderHome(el, { onCalendar } = {}) {
       if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo();   // a fish is caught, or swims back
       delete b.dataset.busy; count(); return; }
     if (e.target.closest('.soon')) onCalendar?.();
+    const sc = e.target.closest('.scene');
+    if (sc) { const r = sc.querySelector('img').getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      if (fx > CABIN.x0 && fx < CABIN.x1 && fy > CABIN.y0 && fy < CABIN.y1) onCabin?.(); }
   });
   return ready;   // done once the picture, fisherman and fish are in (the page waits for this before inking in)
 }
