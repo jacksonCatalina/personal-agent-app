@@ -38,6 +38,12 @@ body{opacity:1!important}
 .gb .dl.today{color:#c9442d}
 .gb .c{padding:2px 9px 2px 10px}
 .gb .c.fut,.gb .dl.fut{opacity:.35}
+/* weekly / monthly: once it's done, the rest of that week (or month) in its column gets a light pencil shading */
+.gb .c.cov{background-image:repeating-linear-gradient(-40deg,rgba(29,24,18,.16) 0 1px,transparent 1px 4.5px)}
+.gb .c.cov.row-today{background-image:linear-gradient(transparent 86%,rgba(201,68,45,.6) 86%,rgba(201,68,45,.6) 96%,transparent 96%),repeating-linear-gradient(-40deg,rgba(29,24,18,.16) 0 1px,transparent 1px 4.5px)}
+.gb .c.wk0{border-top:1.4px solid rgba(29,24,18,.7)}
+.gb .ic{position:relative}
+.gb .ic .tag{position:absolute;right:2px;bottom:-1px;font:400 10px/1 var(--list);font-style:normal;color:#6b5f4a;-webkit-text-stroke:.2px currentColor}
 .gb .c.new{border-left-style:dashed;border-top-style:dashed;border-color:rgba(29,24,18,.2)}
 .gb .row-today{background:linear-gradient(transparent 86%,rgba(201,68,45,.6) 86%,rgba(201,68,45,.6) 96%,transparent 96%)}
 .gb .tot{border-top:1.6px solid rgba(29,24,18,.8);text-align:center;font:400 14px/calc(var(--c) - 2px) var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen);white-space:nowrap}
@@ -57,6 +63,9 @@ body{opacity:1!important}
 .hcard input{all:unset;box-sizing:border-box;width:100%;font:400 22px var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;padding:2px 4px;border-bottom:1.6px solid rgba(29,24,18,.6);-webkit-user-select:text;user-select:text}
 .hcard input::placeholder{color:#9a8f78}
 .hcard .lbl{font:400 15px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 0 4px;filter:url(#listpen)}
+.freq{display:flex;gap:8px}
+.freq button{all:unset;cursor:pointer;font:400 18px var(--list);color:var(--ink);padding:3px 12px 1px;border:1.4px solid var(--ink);border-radius:9px 6px 10px 5px;-webkit-text-stroke:.45px currentColor;filter:url(#listpen);-webkit-tap-highlight-color:transparent}
+.freq button.on{background:rgba(29,24,18,.88);color:#f1ead2}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px}
 .icons button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 3px;border:1.4px solid transparent;border-radius:8px 5px 9px 6px;-webkit-tap-highlight-color:transparent}
 .icons button svg{width:26px;height:26px}
@@ -108,13 +117,29 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 // ---- the month (sample: November 2026, today the 29th) and the habits, saved on this phone ----
 const Y = 2026, M = 10, DAYS = 30, TODAY = 29, WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'], MAX = 6, KEY = 'fn.habitsTest';
 const first = new Date(Y, M, 1).getDay();
-const SAMPLE = [['Bible reading', 'bible', .85], ['Sleep by 11', 'sleep', .55], ['Run', 'run', .4], ['Family time', 'family', .6], ['Date night', 'love', .2]];
-let st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
+// each habit is daily, weekly (once a week, Sunday to Saturday) or monthly (once a month)
+const SAMPLE = [['Bible reading', 'bible', 'day', .85], ['Sleep by 11', 'sleep', 'day', .55], ['Run', 'run', 'week', .8], ['Date night', 'love', 'week', .7], ['Budget check', 'save', 'month', 1]];
+const KEY2 = KEY + '.2';
+let st; try { st = JSON.parse(localStorage.getItem(KEY2) || 'null'); } catch { st = null; }
+const weekOf = d => Math.floor((first + d - 1) / 7);   // which week row of the month day d (1-based) sits in
 if (!st) { let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
-  st = { next: SAMPLE.length + 1, habits: SAMPLE.map(([name, icon, p], i) => ({ id: i + 1, name, icon, done: Array.from({ length: DAYS }, (_, d) => d + 1 < TODAY && rnd() < p) })) }; }
-const save = () => localStorage.setItem(KEY, JSON.stringify(st));
-const count = h => h.done.filter(Boolean).length;
-const streak = h => { let n = 0; for (let d = TODAY - 2; d >= 0 && h.done[d]; d--) n++; return n; };
+  st = { next: SAMPLE.length + 1, habits: SAMPLE.map(([name, icon, freq, p], i) => { const done = Array(DAYS).fill(false);
+    if (freq === 'day') for (let d = 1; d < TODAY; d++) done[d - 1] = rnd() < p;
+    if (freq === 'week') for (let w = 0; w <= weekOf(TODAY - 1); w++) { if (rnd() > p) continue; const days = []; for (let d = 1; d < TODAY; d++) if (weekOf(d) === w) days.push(d); if (days.length) done[days[Math.floor(rnd() * days.length)] - 1] = true; }
+    if (freq === 'month') done[12] = true;
+    return { id: i + 1, name, icon, freq, done }; }) }; }
+const save = () => localStorage.setItem(KEY2, JSON.stringify(st));
+const FREQ = { day: 'Daily', week: 'Weekly', month: 'Monthly' }, TAG = { week: 'wk', month: 'mo' };
+// is day d covered: done that day (daily), any day that week (weekly), any day that month (monthly)
+const covered = (h, d) => h.freq === 'week' ? h.done.some((x, i) => x && weekOf(i + 1) === weekOf(d)) : h.freq === 'month' ? h.done.some(Boolean) : h.done[d - 1];
+// totals: days / weeks / months done out of those so far
+const total = h => { if (h.freq === 'month') return `${h.done.some(Boolean) ? 1 : 0}/1`;
+  if (h.freq === 'week') { const weeks = weekOf(TODAY) + 1, got = new Set(h.done.map((x, i) => x ? weekOf(i + 1) : -1).filter(w => w >= 0)).size; return `${got}/${weeks}`; }
+  return `${h.done.filter(Boolean).length}/${TODAY - 1}`; };
+// in a row: days for daily habits, weeks for weekly (the current week counts once it's done), months for monthly
+const streak = h => { if (h.freq === 'month') return h.done.some(Boolean) ? '1 mo' : '–';
+  if (h.freq === 'week') { let w = weekOf(TODAY), n = 0; const has = w => h.done.some((x, i) => x && weekOf(i + 1) === w); if (!has(w)) w--; for (; w >= 0 && has(w); w--) n++; return n ? n + ' wk' : '–'; }
+  let n = 0; for (let d = TODAY - 2; d >= 0 && h.done[d]; d--) n++; return n || '–'; };
 // the X, in the same pen as the to-dos (two strokes, a little uneven every time)
 const X = (k = 0) => { const j = v => (v + ((k * 37 + v * 13) % 7 - 3) * .25).toFixed(1);
   return `<svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M${j(4)} ${j(4.5)} C8 8.4 12.2 12 ${j(16)} ${j(15.6)}M${j(15.8)} ${j(4.2)} C12 8.2 8.3 12 ${j(4.4)} ${j(16)}" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/></svg>`; };
@@ -125,14 +150,16 @@ function render() {
   const H = st.habits, plus = H.length < MAX, cols = H.length + (plus ? 1 : 0);
   let g = `<div class="gb" style="--h:${cols}"><span class="hd"></span>` + H.map(h => `<span class="hd"><button type="button" data-edit="${h.id}">${esc(h.name)}</button></span>`).join('') +
     (plus ? `<span class="hd add"><button type="button" data-add aria-label="Add a habit">+</button></span>` : '');
-  g += `<span class="ic" style="border-left:0"></span>` + H.map(h => `<span class="ic">${drawIcon(h.icon)}</span>`).join('') + (plus ? '<span class="ic"></span>' : '');
+  g += `<span class="ic" style="border-left:0"></span>` + H.map(h => `<span class="ic">${drawIcon(h.icon)}${TAG[h.freq] ? `<i class="tag">${TAG[h.freq]}</i>` : ''}</span>`).join('') + (plus ? '<span class="ic"></span>' : '');
   for (let d = 1; d <= DAYS; d++) { const wd = WD[(first + d - 1) % 7], fut = d > TODAY ? ' fut' : '', t = d === TODAY ? ' row-today' : '';
+    // a weekly habit's week starts on Sunday: a slightly heavier line there in its column
+    const wk = wd === 'Su' && d > 1 ? ' wk0' : '';
     g += `<span class="dl${fut}${d === TODAY ? ' today' : ''}${t}">${d}<small>${wd}</small></span>` +
-      H.map(h => `<span class="c${fut}${t}">${h.done[d - 1] ? X(h.id * 40 + d) : ''}</span>`).join('') + (plus ? `<span class="c new${t}"></span>` : ''); }
-  g += `<span class="tot lab">done</span>` + H.map(h => `<span class="tot">${count(h)}/${TODAY - 1}</span>`).join('') + (plus ? '<span class="tot new"></span>' : '');
-  g += `<span class="tot lab st">in a row</span>` + H.map(h => `<span class="tot st">${streak(h) || '–'}</span>`).join('') + (plus ? '<span class="tot st new"></span>' : '') + '</div>';
+      H.map(h => `<span class="c${fut}${t}${h.freq !== 'day' && covered(h, d) && !h.done[d - 1] ? ' cov' : ''}${h.freq === 'week' ? wk : ''}">${h.done[d - 1] ? X(h.id * 40 + d) : ''}</span>`).join('') + (plus ? `<span class="c new${t}"></span>` : ''); }
+  g += `<span class="tot lab">done</span>` + H.map(h => `<span class="tot">${total(h)}</span>`).join('') + (plus ? '<span class="tot new"></span>' : '');
+  g += `<span class="tot lab st">in a row</span>` + H.map(h => `<span class="tot st">${streak(h)}</span>`).join('') + (plus ? '<span class="tot st new"></span>' : '') + '</div>';
   page.innerHTML = `<h1 class="title">Habits</h1><div class="mhead">‹ November 2026 ›</div><div class="view">${g}</div>
-    <p class="note">Tap + to add a habit (up to ${MAX}); tap a habit's name to rename it, change its icon or remove it. Each habit shows up on Home as a daily to-do with its icon; X-ing it out marks today here.</p>`;
+    <p class="note">Tap + to add a habit (up to ${MAX}); tap a habit's name to rename it, change how often or its icon, or remove it. Daily habits show up on Home every day; weekly ones each day until they're done that week ("wk"), monthly ones until they're done that month ("mo"), and the rest of that week or month gets shaded here.</p>`;
   snap();
 }
 // snap the tracker onto the paper's lines (10px across and 12px down the page, every 19.5px), centred
@@ -147,11 +174,13 @@ addEventListener('resize', snap); document.fonts.ready.then(snap);
 
 // ---- the habit card: add one, or change / remove one ----
 const card = document.getElementById('card'), veil = document.getElementById('veil'), TICK = 125, wait = ms => new Promise(r => setTimeout(r, ms));
-let editing = null, pickedIcon = null;
+let editing = null, pickedIcon = null, pickedFreq = 'day';
 async function openCard(h) {
-  editing = h; pickedIcon = h ? h.icon : null;
+  editing = h; pickedIcon = h ? h.icon : null; pickedFreq = h ? h.freq : 'day';
   card.innerHTML = `<h2>${h ? 'Change habit' : 'New habit'}</h2>
     <input id="hname" maxlength="18" placeholder="What's the habit?" value="${h ? esc(h.name) : ''}" autocomplete="off">
+    <p class="lbl">How often?</p>
+    <div class="freq">${Object.entries(FREQ).map(([k, label]) => `<button type="button" data-freq="${k}" class="${k === pickedFreq ? 'on' : ''}">${label}</button>`).join('')}</div>
     <p class="lbl">Pick an icon</p>
     <div class="icons">${ICONS.map(([k, label]) => `<button type="button" data-icon="${k}" class="${k === pickedIcon ? 'on' : ''}" aria-label="${label}">${drawIcon(k, 26)}<span>${label}</span></button>`).join('')}</div>
     <div class="acts">${h ? '<button type="button" class="rm" data-act="rm">Remove</button>' : '<button type="button" data-act="cancel">Cancel</button>'}
@@ -164,14 +193,16 @@ async function closeCard() { for (const s of ['s2', 's1']) { card.className = 'h
 const okState = () => { const ok = card.querySelector('[data-act="ok"]'), name = card.querySelector('#hname').value.trim(); ok.toggleAttribute('disabled', !name || !pickedIcon); };
 card.addEventListener('input', okState);
 card.addEventListener('click', e => {
+  const fq = e.target.closest('[data-freq]');
+  if (fq) { pickedFreq = fq.dataset.freq; card.querySelectorAll('[data-freq]').forEach(b => b.classList.toggle('on', b === fq)); return; }
   const ic = e.target.closest('[data-icon]');
   if (ic) { pickedIcon = ic.dataset.icon; card.querySelectorAll('[data-icon]').forEach(b => b.classList.toggle('on', b === ic)); okState(); return; }
   const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
   if (act === 'cancel') return closeCard();
   if (act === 'rm') { st.habits = st.habits.filter(x => x !== editing); save(); closeCard(); render(); return; }
   if (act === 'ok') { const name = card.querySelector('#hname').value.trim(); if (!name || !pickedIcon) return;
-    if (editing) { editing.name = name; editing.icon = pickedIcon; }
-    else st.habits.push({ id: st.next++, name, icon: pickedIcon, done: Array(DAYS).fill(false) });
+    if (editing) { editing.name = name; editing.icon = pickedIcon; editing.freq = pickedFreq; }
+    else st.habits.push({ id: st.next++, name, icon: pickedIcon, freq: pickedFreq, done: Array(DAYS).fill(false) });
     save(); closeCard(); render(); }
 });
 veil.addEventListener('click', closeCard);
