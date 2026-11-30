@@ -87,7 +87,7 @@ export function renderHome(el, { onCalendar } = {}) {
       `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
-  mountScene(home.querySelector('.scene'), { season, time, guy, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
+  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
   count();
@@ -102,4 +102,5 @@ export function renderHome(el, { onCalendar } = {}) {
       delete b.dataset.busy; count(); return; }
     if (e.target.closest('.soon')) onCalendar?.();
   });
+  return ready;   // done once the picture, fisherman and fish are in (the front cover waits for this)
 }

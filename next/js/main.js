@@ -4,6 +4,7 @@ import { initMenu } from './menu.js';
 import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
 import { initInbox } from './inbox.js';
+import { initBook } from './book.js';
 
 const $ = id => document.getElementById(id);
 
@@ -31,8 +32,10 @@ const flip = initFlip({ onChange: open => {
   $('where').style.opacity = Math.max(0, 1 - open * 3).toFixed(2);
 } });
 
+// the front cover: shut until Home is ready, then it swings open
+const book = initBook();
 // every section is a page in the same frame; picking one in the menu turns the page back down onto it
-showPage('today');
+const homeReady = showPage('today');
 const menu = initMenu($('items'), key => { showPage(key); flip.close(); });
 // a page asking to go to another page (Home's "Coming up" opens the Calendar)
 addEventListener('fn:go', e => { menu.mark(e.detail); showPage(e.detail); });
@@ -41,11 +44,12 @@ $('vol').addEventListener('click', () => { menu.mark('settings'); showPage('sett
 // the inbox: sticky notes on the inside cover, and the pen for writing a new one
 initInbox();
 
-// show the page once the fonts are in and the screen size has settled (re-measure first), then fade in
+// open the cover once the fonts are in, the screen size has settled (re-measure first) and Home's scene is in;
+// never wait more than 2.5 seconds
 let shown = false;
-const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); };
-Promise.all([document.fonts.ready, new Promise(r => setTimeout(r, 50))]).then(show);
-setTimeout(show, 1500);
+const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); book.open(); };
+Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
+setTimeout(show, 2500);
 
 // cache the app on the phone so it opens instantly next time (and works offline)
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

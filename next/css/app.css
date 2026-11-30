@@ -7,8 +7,7 @@
  --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-/* stay hidden until fonts are in and the screen size has settled, so the first thing you see is the finished page */
-body{opacity:0}body.ready{opacity:1;transition:opacity .12s}
+/* the front cover (.book) is the first thing you see; the page gets ready under it, then the cover swings open */
 /* full-screen layers; 100lvh covers the screen from the first frame, before the phone settles its height */
 /* --fullh is the true screen height, set in main.js: as a home-screen app, iPhone reports the window about one
    status bar short, which left a strip at the bottom */
@@ -76,6 +75,23 @@ body.open .grab{display:none}
   linear-gradient(90deg,var(--grid-back) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
   #e3d5b0 url(../assets/back.jpg) 0 0/100% 100% no-repeat}
 .layer{pointer-events:none;display:block;overflow:visible}
+
+/* ---- the front cover (js/book.js): oxblood leather with a soft shine and darker spine, cream saddle stitching.
+   Pure CSS plus the paper's grain multiplied in, so it shows on the very first frame. Swings open on its spine. ---- */
+.book{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh));z-index:100;transform-origin:0 50%;will-change:transform;
+ background:
+  radial-gradient(ellipse 70% 38% at 32% 56%,rgba(240,190,180,.10),rgba(240,190,180,0) 75%),
+  radial-gradient(ellipse 26% 12% at 30% 57%,rgba(250,215,205,.08),rgba(250,215,205,0) 80%),
+  radial-gradient(ellipse 60% 40% at 72% 20%,rgba(140,36,24,.30),rgba(140,36,24,0) 70%),
+  radial-gradient(ellipse 60% 45% at 15% 90%,rgba(24,3,2,.40),rgba(24,3,2,0) 70%),
+  radial-gradient(ellipse 50% 40% at 90% 78%,rgba(34,5,3,.34),rgba(34,5,3,0) 70%),
+  radial-gradient(ellipse 45% 25% at 60% 40%,rgba(60,10,6,.22),rgba(60,10,6,0) 70%),
+  linear-gradient(90deg,rgba(16,3,2,.65),rgba(16,3,2,0) 28px),
+  url(../assets/paper.jpg) 0 0/100% 100% no-repeat #7a2119;
+ background-blend-mode:normal,normal,normal,normal,normal,normal,normal,multiply}   /* one per layer: the paper grain multiplies into the leather */
+.standalone .book{height:max(var(--fullh,100lvh),calc(100lvh + env(safe-area-inset-top,0px)))}
+.book .stitch{position:absolute;left:0;top:0;filter:url(#strokepen)}
+.book-shade{position:absolute;inset:0;background:#120403;opacity:0}
 
 /* ---- page content ---- */
 .where{margin:0;text-align:center;font-weight:400;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix);pointer-events:none;will-change:opacity}

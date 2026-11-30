@@ -37,9 +37,10 @@ export function showPage(key) {
   if (current !== 'today') stopScene();   // the scene only runs while Home is showing
   const p = PAGES[current], where = document.getElementById('where');
   where.textContent = p.title; where.hidden = p.heading === false;
-  p.render(document.getElementById('page'));
+  const ready = p.render(document.getElementById('page'));
   document.getElementById('content').scrollTop = 0;
   document.title = `${p.title} · Field Notes`;
+  return Promise.resolve(ready);   // resolves when the page has finished drawing (Home: once its scene is in)
 }
 // Today follows the clock: redraw it when the app comes back to the front, and every few minutes while it's open
 const refreshToday = () => { if (current !== 'today') return;
