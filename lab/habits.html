@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Habits test · Field Notes</title>
+<!-- everything resolves inside the real app, so the paper, fonts and pens are the real ones -->
+<base href="../next/">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/home.css">
+<style>
+/* TEST (2026-11-29): four ways to show a month of habits. Sample habits and a made-up November, today the 29th.
+   A: one grid, habits down the side, days across (split in two halves so it fits a phone)
+   B: one grid turned sideways, days down the page, habits across (the recommended one)
+   C: a small calendar for each habit, with its streak
+   D: a heat map: one calendar, darker days = more habits done */
+body{opacity:1!important}
+.h{color:var(--ink)}
+.h .title{margin:6px 0 4px;text-align:center;font:400 37px/1.15 var(--head);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
+.h .mhead{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 10px;font:400 30px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix)}
+.h .mhead span{font:400 26px var(--list);color:#6b5f4a}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.tabs button{all:unset;cursor:pointer;font:400 19px var(--list);color:var(--ink);padding:4px 12px 2px;border:1.6px solid var(--ink);border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.tabs button.on{background:rgba(29,24,18,.88);color:#f1ead2}
+.note{font:400 16px/1.3 var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:12px 4px 0;filter:url(#listpen)}
+.view{display:none}.view.on{display:block}
+.pen{font-family:var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.x{display:block;width:100%;height:100%;filter:url(#strokepen)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 2px 0;font:400 17px var(--list);-webkit-text-stroke:.4px currentColor;filter:url(#listpen)}
+.legend b{font-weight:400;color:#6b5f4a}
+
+/* A: habits down the side, days across, two halves */
+.ga{display:grid;grid-template-columns:58px repeat(var(--n),minmax(0,1fr));border-top:1.4px solid rgba(29,24,18,.7);margin-bottom:14px}
+.ga .d{font:400 12px var(--list);color:#6b5f4a;text-align:center;padding:2px 0;border-bottom:1.4px solid rgba(29,24,18,.7)}
+.ga .d.today{color:#c9442d}
+.ga .nm{font:400 16px/24px var(--list);-webkit-text-stroke:.4px currentColor;border-bottom:1px solid rgba(29,24,18,.3);white-space:nowrap;overflow:hidden}
+.ga .c{height:24px;border-left:1px solid rgba(29,24,18,.25);border-bottom:1px solid rgba(29,24,18,.3);padding:3px 1px;box-sizing:border-box}
+.ga .c.fut{background:rgba(29,24,18,.04)}
+
+/* B: days down, habits across */
+.gb{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr)) 0;border-top:1.4px solid rgba(29,24,18,.7)}
+.gb .hd{text-align:center;padding:4px 0 2px;border-bottom:1.4px solid rgba(29,24,18,.7);font:400 15px/1.05 var(--list);-webkit-text-stroke:.4px currentColor}
+.gb .hd svg{display:block;margin:0 auto 1px}
+.gb .dl{font:400 16px/23px var(--list);-webkit-text-stroke:.4px currentColor;border-bottom:1px solid rgba(29,24,18,.22);padding-left:2px;white-space:nowrap}
+.gb .dl small{font-size:13px;color:#6b5f4a;margin-left:4px}
+.gb .dl.today{color:#c9442d}
+.gb .c{height:23px;border-left:1px solid rgba(29,24,18,.22);border-bottom:1px solid rgba(29,24,18,.22);padding:2px 12px;box-sizing:border-box}
+.gb .c.fut,.gb .dl.fut{opacity:.35}
+.gb .row-today{background:linear-gradient(transparent 82%,rgba(201,68,45,.55) 82%,rgba(201,68,45,.55) 90%,transparent 90%)}
+.gb .tot{text-align:center;font:400 16px/1.1 var(--list);-webkit-text-stroke:.4px currentColor;padding:6px 0 2px;border-top:1.4px solid rgba(29,24,18,.7)}
+.gb .tot small{display:block;font-size:13px;color:#6b5f4a}
+
+/* C: a small calendar per habit */
+.gc{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.gc .hcard .nm{font:400 22px var(--head);-webkit-text-stroke:.5px var(--ink);filter:url(#mix);margin:0 0 2px;white-space:nowrap}
+.gc .hcard .st{font:400 14px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:0 0 4px}
+.gc .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.gc .mini span{aspect-ratio:1;border:1px solid rgba(29,24,18,.28);border-radius:2px 3px 2px 3px;box-sizing:border-box;padding:1px;position:relative}
+.gc .mini span.blank{border:0}
+.gc .mini span.fut{border-style:dashed;opacity:.5}
+.gc .mini span.today{border-color:#c9442d;border-width:1.5px}
+
+/* D: heat map */
+.gd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.gd .wd{font:400 15px var(--list);color:#6b5f4a;text-align:center;-webkit-text-stroke:.3px currentColor}
+.gd .day{aspect-ratio:1;border:1.2px solid rgba(29,24,18,.4);border-radius:3px 5px 3px 4px;position:relative;font:400 14px var(--list);padding:2px 4px;box-sizing:border-box;-webkit-text-stroke:.35px currentColor}
+.gd .day.blank{border:0}
+.gd .day.fut{border-style:dashed;opacity:.45}
+.gd .day.today{border-color:#c9442d;border-width:2px;color:#c9442d}
+.gd .day i{position:absolute;inset:3px;border-radius:2px;background-image:repeating-linear-gradient(-40deg,rgba(29,24,18,var(--a)) 0 1.6px,transparent 1.6px 4px);pointer-events:none}
+.gd .key{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font:400 15px var(--list);color:#6b5f4a}
+.gd .key span{width:18px;height:18px;border:1.2px solid rgba(29,24,18,.4);border-radius:3px;position:relative}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="strokepen" x="-8%" y="-30%" width="116%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.75" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<div class="paper" id="front"><main class="content" id="content"><div class="leaf"><div id="page" class="h"></div></div></main></div>
+<script>
+// ---- sample month: November 2026, today the 29th; five sample habits ----
+const Y = 2026, M = 10, DAYS = 30, TODAY = 29, WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'];
+const HABITS = [['Bible', 'Bible reading', .85], ['Outside', 'Get outside', .6], ['Phone', 'Less phone', .45], ['Workout', 'Workout', .5], ['Others', 'Time with others', .4]];
+let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
+const done = HABITS.map(([, , p]) => Array.from({ length: DAYS }, (_, i) => i + 1 < TODAY && rnd() < p));   // today not done yet
+const count = h => done[h].filter(Boolean).length;
+const streak = h => { let n = 0; for (let d = TODAY - 2; d >= 0 && done[h][d]; d--) n++; return n; };
+const first = new Date(Y, M, 1).getDay();
+// the X, in the same pen as the to-dos (two strokes, a little uneven every time)
+const X = (k = 0) => { const j = v => (v + ((k * 37 + v * 13) % 7 - 3) * .25).toFixed(1);
+  return `<svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M${j(4)} ${j(4.5)} C8 8.4 12.2 12 ${j(16)} ${j(15.6)}M${j(15.8)} ${j(4.2)} C12 8.2 8.3 12 ${j(4.4)} ${j(16)}" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/></svg>`; };
+// small ink icons for the column heads in B
+const ICON = { Bible: '<path d="M4 4.6C7 4 9.5 4.8 11 6.4C12.5 4.8 15 4 18 4.6V17.8C15 17.2 12.5 18 11 19.4C9.5 18 7 17.2 4 17.8Z"/><path d="M11 6.4V19.4"/>',
+  Outside: '<path d="M2.5 18.5L8.5 7.5L12 13L14.5 9.5L19.5 18.5Z"/><circle cx="16.5" cy="4.8" r="2"/>',
+  Phone: '<path d="M7 2.8C9.5 2.5 12.5 2.5 15 2.8C15.4 8.5 15.4 13.8 15 19.2C12.5 19.5 9.5 19.5 7 19.2C6.6 13.8 6.6 8.5 7 2.8Z"/><path d="M3 3L19 19"/>',
+  Workout: '<path d="M3.5 8.5V13.5M6.5 6.5V15.5M15.5 6.5V15.5M18.5 8.5V13.5M6.5 11H15.5"/>',
+  Others: '<circle cx="7.5" cy="7" r="2.6"/><circle cx="14.8" cy="7" r="2.6"/><path d="M3 18C3.5 13.5 11.5 13.5 12 18M10.5 18C11 13.5 19 13.5 19.5 18"/>' };
+const icon = n => `<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="#1d1812" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#listpen)">${ICON[n]}</svg>`;
+
+// ---- A: habits down the side, days across, the month in two halves ----
+const half = (a, b) => { const n = b - a + 1; let h = `<div class="ga" style="--n:${n}"><span class="d"></span>`;
+  for (let d = a; d <= b; d++) h += `<span class="d${d === TODAY ? ' today' : ''}">${d}</span>`;
+  HABITS.forEach(([nm], i) => { h += `<span class="nm pen">${nm}</span>`; for (let d = a; d <= b; d++) h += `<span class="c${d > TODAY ? ' fut' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`; });
+  return h + '</div>'; };
+const viewA = half(1, 15) + half(16, DAYS) +
+  `<div class="legend">${HABITS.map(([nm], i) => `<span>${nm} <b>${count(i)}/${TODAY - 1}</b></span>`).join('')}</div>
+   <p class="note">The classic bullet-journal tracker. A whole month across is too tight on a phone, so it's split into two halves.</p>`;
+
+// ---- B: turned sideways, days down the page, habits across (recommended) ----
+let b = `<div class="gb"><span class="hd"></span>${HABITS.map(([nm]) => `<span class="hd">${icon(nm)}${nm}</span>`).join('')}<span></span>`;
+for (let d = 1; d <= DAYS; d++) { const wd = WD[(first + d - 1) % 7], fut = d > TODAY ? ' fut' : '', t = d === TODAY ? ' today row-today' : '';
+  b += `<span class="dl${fut}${t}">${d}<small>${wd}</small></span>` + HABITS.map((_, i) => `<span class="c${fut}${d === TODAY ? ' row-today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`).join('') + '<span></span>'; }
+b += `<span class="tot"></span>${HABITS.map((_, i) => `<span class="tot">${count(i)}/${TODAY - 1}<small>${streak(i) ? streak(i) + ' in a row' : '&nbsp;'}</small></span>`).join('')}<span></span></div>`;
+const viewB = b + `<p class="note">Days run down the page, one narrow column per habit. Fits 4 to 6 habits; today underlined in red; totals and streaks along the bottom.</p>`;
+
+// ---- C: a small calendar per habit ----
+const viewC = `<div class="gc">${HABITS.map(([, full], i) => { let c = '';
+    for (let k = 0; k < first; k++) c += '<span class="blank"></span>';
+    for (let d = 1; d <= DAYS; d++) c += `<span class="${d > TODAY ? 'fut' : ''}${d === TODAY ? ' today' : ''}">${done[i][d - 1] ? X(i * 40 + d) : ''}</span>`;
+    return `<div class="hcard"><p class="nm">${full}</p><p class="st">${count(i)} days${streak(i) ? ` · ${streak(i)} in a row` : ''}</p><div class="mini">${c}</div></div>`; }).join('')}</div>
+  <p class="note">Like Loop or Streaks: each habit gets its own little month. Very clear for one habit, but it takes more scrolling as habits are added.</p>`;
+
+// ---- D: heat map ----
+let dd = `<div class="gd">${WD.map(w => `<span class="wd">${w}</span>`).join('')}`;
+for (let k = 0; k < first; k++) dd += '<span class="day blank"></span>';
+for (let d = 1; d <= DAYS; d++) { const n = HABITS.filter((_, i) => done[i][d - 1]).length, a = (n / HABITS.length * .75).toFixed(2);
+  dd += `<span class="day${d > TODAY ? ' fut' : ''}${d === TODAY ? ' today' : ''}">${d}${n ? `<i style="--a:${a}"></i>` : ''}</span>`; }
+dd += `</div><div class="gd"><div class="key" style="grid-column:1/-1">none ${[1, 3, 5].map(n => `<span><i style="position:absolute;inset:2px;background-image:repeating-linear-gradient(-40deg,rgba(29,24,18,${(n / 5 * .75).toFixed(2)}) 0 1.6px,transparent 1.6px 4px)"></i></span>`).join('')} all</div></div>`;
+const viewD = dd + `<div class="legend">${HABITS.map(([nm], i) => `<span>${nm} <b>${count(i)}/${TODAY - 1}</b></span>`).join('')}</div>
+  <p class="note">One calendar, shaded darker the more habits you did that day. Compact and pretty, but it doesn't say which habit you missed (the totals underneath help).</p>`;
+
+const page = document.getElementById('page');
+page.innerHTML = `<h1 class="title">Habits</h1>
+  <div class="mhead">‹ November 2026 ›</div>
+  <div class="tabs">${['A', 'B', 'C', 'D'].map((k, i) => `<button type="button" data-v="${k}" class="${k === 'B' ? 'on' : ''}">${k}</button>`).join('')}</div>
+  <div class="view" data-v="A">${viewA}</div><div class="view on" data-v="B">${viewB}</div><div class="view" data-v="C">${viewC}</div><div class="view" data-v="D">${viewD}</div>`;
+const pick = v => { page.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); page.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.dataset.v === v)); };
+page.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.v); });
+const fromHash = () => { const want = location.hash.slice(1).toUpperCase(); if (/^[ABCD]$/.test(want)) pick(want); };
+fromHash(); addEventListener('hashchange', fromHash);
+</script>
+</body>
+</html>
