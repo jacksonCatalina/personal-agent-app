@@ -15,7 +15,10 @@ body{opacity:1!important}
 /* section headings: bigger and heavier than the list writing (a thicker pen line, like going over it twice) */
 .home .sec{margin:20px 2px 6px;font:400 37px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
 /* the heading's underline: drawn with the same pen (the #mix filter makes it waver like a real pen line) */
-.home .sec u,.home .soon b u{text-decoration:underline;text-decoration-thickness:1.6px;text-underline-offset:.2em;text-decoration-skip-ink:none}
+.home .sec u,.home .soon b u{text-decoration:none;position:relative;display:inline-block}
+/* a pen stroke as heavy as the letters: thin where the pen lands, fuller through the middle, trailing off, a little uphill */
+.home .sec u::after,.home .soon b u::after{content:"";position:absolute;left:-4px;right:-10px;bottom:-1px;height:7px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.6 C30 4.6 70 5.2 110 4 S175 3.4 199 1.6 C185 3.4 150 5.6 110 6.2 S35 7.4 2 6.6 Z' fill='%231d1812'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .home .sec small{font:400 18px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin-left:8px}
 /* one line per item, in the list pen (same sizes as the Calendar's day page) */
 .home .it{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:baseline;margin:5px 4px;font:400 23px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.65px currentColor}
