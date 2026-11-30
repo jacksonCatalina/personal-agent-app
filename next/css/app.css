@@ -79,7 +79,7 @@ body.open .grab{display:none}
 /* ---- the front cover (js/book.js): rough, mottled brown leather like the app icon, creased spine, cream saddle
    stitching. STYLE MOCKUP: painted on a canvas (.book-skin) at startup; baked into an image once the look is settled.
    Until the canvas is painted it's plain dark brown, so the first frame is already the cover. ---- */
-.book{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh));z-index:100;transform-origin:0 50%;will-change:transform;background:#4a2b1c}
+.book{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh));z-index:100;transform-origin:0 50%;will-change:transform;background:#37200f}
 .standalone .book{height:max(var(--fullh,100lvh),calc(100lvh + env(safe-area-inset-top,0px)))}
 .book-skin{position:absolute;left:0;top:0;display:block}
 .book-shade{position:absolute;inset:0;background:#0e0602;opacity:0}

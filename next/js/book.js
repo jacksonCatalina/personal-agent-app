@@ -28,9 +28,9 @@ function paintCover(cv, W, H) {
     const v = n1(x / 30, y / 30) * .5 + n1(x / 13 + 40, y / 13) * .32 + n1(x / 5 + 90, y / 5) * .18;    // 0..1 blotches
     const red = n2(x / 34, y / 34), dark = Math.max(0, n3(x / 20, y / 20) - .55) * 2.2;                   // reddish wash, dark stains
     const t = Math.min(1, Math.max(0, (v - .28) / .44)), e = t * t * (3 - 2 * t);
-    let R = 42 + e * 84, G = 26 + e * 44, B = 17 + e * 28;          // near-black brown #2a1a11 .. red-brown #7e462d
-    R += (red - .5) * 26; G -= (red - .5) * 4;
-    const k = Math.min(1, dark); R += (36 - R) * k * .75; G += (34 - G) * k * .7; B += (22 - B) * k * .7;   // olive-black stains
+    let R = 32 + e * 64, G = 19 + e * 33, B = 12 + e * 21;          // near-black brown #20130c .. dark red-brown #603421
+    R += (red - .5) * 20; G -= (red - .5) * 3;
+    const k = Math.min(1, dark); R += (27 - R) * k * .75; G += (25 - G) * k * .7; B += (16 - B) * k * .7;   // olive-black stains
     const i = (y * sw + x) * 4; img.data[i] = R; img.data[i + 1] = G; img.data[i + 2] = B; img.data[i + 3] = 255; }
   sg.putImageData(img, 0, 0);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, CW, CH);
