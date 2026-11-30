@@ -77,11 +77,12 @@ body.open .grab{display:none}
 .layer{pointer-events:none;display:block;overflow:visible}
 
 /* ---- the front cover (js/book.js): the baked leather (tools/bake-cover.ps1), shut while Home gets ready, then it
-   bends open like the menu's page turn. The turned part (.book-flap) shows the inside of the cover. Plain dark brown
-   underneath, so even before the image is in, the first frame is already the cover. ---- */
+   bends open like the menu's page turn. The turned part (.book-flap) shows the inside of the cover. Under the full
+   picture sits a tiny blurry copy written right into this file (from tools/bake-cover.ps1), so the very first frame
+   is already the cover and the full one just sharpens it a moment later. ---- */
 .book,.book-flap,.book-light,.book-svg{position:fixed;left:0;top:0;width:100%;height:var(--fullh,max(100%,100lvh));pointer-events:none}
 .standalone :is(.book,.book-flap,.book-light,.book-svg){height:max(var(--fullh,100lvh),calc(100lvh + env(safe-area-inset-top,0px)))}
-.book{z-index:100;pointer-events:auto;will-change:clip-path;background:#37200f url(../assets/cover-front.jpg) 0 0/100% 100% no-repeat}
+.book{z-index:100;pointer-events:auto;will-change:clip-path;background:url(../assets/cover-front.jpg) 0 0/100% 100% no-repeat,url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA0JCgsKCA0LCwsPDg0QFCEVFBISFCgdHhghMCoyMS8qLi00O0tANDhHOS0uQllCR05QVFVUMz9dY1xSYktTVFH/2wBDAQ4PDxQRFCcVFSdRNi42UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVH/wAARCABOACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDz+ILtGYgffJqTagX/AFQ/M0sQAiBNPZ1YAYNZXNrBiIDmMfmacEix/qh+ZprAbQakA4GKQ0V5kCONucEZ57UU66IDqP8AZFFMQRg+SMDihR1wKSF8R4qWMDdmgS1I3cEYHUU3zGFOYfOaYRTBjbl8shP9wUU24HKf7oopgSwxnys1NGCM4qOBiEUE4FXU2kZFS2NRuVHUjJqPr0FTSEbiCKdGgBHFFxW1KdwpynH8NFWrv/WL/uiincdiC3IKjdVguUPynINVIF3LUzIVxzmhiTsiVVLtuIqTBXpSRnCc00yqM1JRHckl1z/dFFQ3Mm5kOf4aKqxNxsJIXIp+Sw5qKN0Qcls+wpwkj9X/ACFAkW0Pyio5gNvpTBcRgfx/kKQzoR/H+QpWLurEVwpzH/uCinO/mkHGABgD2oqiLH//2Q==) 0 0/100% 100% no-repeat,#37200f}
 .book-flap{display:none;z-index:102;transform-origin:0 0;will-change:clip-path,transform;background:#e9c64a url(../assets/cover.jpg) 0 0/100% 100% no-repeat}
 .book-light{z-index:99;background:#1a0d05;opacity:.8;will-change:opacity}
 .book-svg{overflow:visible}

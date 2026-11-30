@@ -73,8 +73,17 @@ export function paintCover(cv, W, H, scale) {
     const len = ST + (r() - .5) * 2, [ax, ay] = pts[p], [bx, by] = pts[Math.min(pts.length - 1, p + Math.round(len))];
     const tw = (r() - .5) * .25, cx = (ax + bx) / 2, cy = (ay + by) / 2, dx = (bx - ax) / 2, dy = (by - ay) / 2;   // a slight twist
     const sx = cx - dx * Math.cos(tw) + dy * Math.sin(tw), sy = cy - dy * Math.cos(tw) - dx * Math.sin(tw), ex = cx + dx * Math.cos(tw) - dy * Math.sin(tw), ey = cy + dy * Math.cos(tw) + dx * Math.sin(tw);
-    g.strokeStyle = 'rgba(10,5,2,.5)'; g.lineWidth = 3.8; g.beginPath(); g.moveTo(sx + .7, sy + 1.2); g.lineTo(ex + .7, ey + 1.2); g.stroke();   // shadow
-    const c = `${214 + (r() * 16 | 0)},${196 + (r() * 14 | 0)},${158 + (r() * 14 | 0)}`;
-    for (let k = 0; k < 3; k++) { const j1 = (r() - .5) * .9, j2 = (r() - .5) * .9;
-      g.strokeStyle = `rgba(${c},${k ? .55 : .9})`; g.lineWidth = 2.4 + r() * 1.2; g.beginPath(); g.moveTo(sx + j1, sy + j2); g.lineTo(ex + j2, ey + j1); g.stroke(); } }
+    // a soft shadow the thread throws, sunk a little into the leather
+    g.save(); g.shadowColor = 'rgba(6,3,1,.8)'; g.shadowBlur = 2.5; g.shadowOffsetX = .6; g.shadowOffsetY = 1.2;
+    g.strokeStyle = 'rgba(14,7,3,.55)'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke(); g.restore();
+    // the thread, shaded like a twisted cord: darker where it dives into the holes, lighter across the middle, with a
+    // thin highlight on top; the cream varies a little stitch to stitch
+    const tone = r(), base = [176 + tone * 26, 156 + tone * 22, 116 + tone * 20], lite = [232 + tone * 14, 216 + tone * 12, 178 + tone * 12];
+    const lg = g.createLinearGradient(sx, sy, ex, ey), rgb = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+    lg.addColorStop(0, rgb(base.map(v => v * .72), .95)); lg.addColorStop(.3, rgb(base, .95)); lg.addColorStop(.55, rgb(lite, .95)); lg.addColorStop(.8, rgb(base, .95)); lg.addColorStop(1, rgb(base.map(v => v * .7), .95));
+    for (let k = 0; k < 2; k++) { const j1 = (r() - .5) * .8, j2 = (r() - .5) * .8;
+      g.strokeStyle = lg; g.globalAlpha = k ? .5 : 1; g.lineWidth = 2.8 + r() * .8; g.beginPath(); g.moveTo(sx + j1, sy + j2); g.lineTo(ex + j2, ey + j1); g.stroke(); }
+    g.globalAlpha = 1;
+    const ux = (ex - sx), uy = (ey - sy), L2 = Math.hypot(ux, uy) || 1, ox = -uy / L2 * .7, oy = ux / L2 * .7;   // highlight just above the middle
+    g.strokeStyle = rgb([248, 238, 212], .55); g.lineWidth = .9; g.beginPath(); g.moveTo(sx + ux * .25 - ox, sy + uy * .25 - oy); g.lineTo(sx + ux * .7 - ox, sy + uy * .7 - oy); g.stroke(); }
 }
