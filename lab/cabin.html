@@ -282,7 +282,7 @@ function room() {
   const shoe = (cx, cy, rot) => `<g transform="rotate(${rot} ${cx} ${cy})"><path d="M${cx} ${cy - 30} C${cx + 9} ${cy - 30} ${cx + 10} ${cy - 10} ${cx + 8} ${cy + 6} C${cx + 6} ${cy + 18} ${cx + 2} ${cy + 26} ${cx} ${cy + 32} C${cx - 2} ${cy + 26} ${cx - 6} ${cy + 18} ${cx - 8} ${cy + 6} C${cx - 10} ${cy - 10} ${cx - 9} ${cy - 30} ${cx} ${cy - 30}Z" fill="none" stroke="#3a2412" stroke-width="2.4"/>
      <path d="M${cx} ${cy - 30} C${cx + 9} ${cy - 30} ${cx + 10} ${cy - 10} ${cx + 8} ${cy + 6} C${cx + 6} ${cy + 18} ${cx + 2} ${cy + 26} ${cx} ${cy + 32} C${cx - 2} ${cy + 26} ${cx - 6} ${cy + 18} ${cx - 8} ${cy + 6} C${cx - 10} ${cy - 10} ${cx - 9} ${cy - 30} ${cx} ${cy - 30}Z" fill="none" stroke="#b08a5a" stroke-width="1.3"/>
      <path d="M${cx - 7} ${cy - 18} L${cx + 7} ${cy - 6} M${cx + 7} ${cy - 18} L${cx - 7} ${cy - 6} M${cx - 7} ${cy - 12} H${cx + 7} M${cx - 6} ${cy + 4} L${cx + 6} ${cy + 16} M${cx + 6} ${cy + 4} L${cx - 6} ${cy + 16} M${cx - 8} ${cy - 1} H${cx + 8}" stroke="#d9c79a" stroke-width=".4"/></g>`;
-  s += shoe(XR - 16, 80, -14) + shoe(XR - 10, 84, 12);
+  s += shoe(XR - 13, 80, -14) + shoe(XR - 7, 84, 12);
   // where the window was: a peg rail with a red plaid wool jacket and a knit hat hung on it (nudged right, clear of the mantel)
   s += `<g transform="translate(7 0)">`;
   s += `<path d="M144 100 H194 V104 H144Z" fill="#5a3a20" stroke-width=".7"/><path d="M152 102 v4 M170 102 v4 M186 102 v4" stroke="#3a2412" stroke-width="1.6"/>`;
@@ -666,7 +666,7 @@ function mounts() {
   return `<g filter="url(#mix)">` + skinMusky('musky', XL + 1, 16, 84) +
     board('walleye', 147, 21, 58, 21, fishArt('walleye')) +
     board('bass', -20, 68, 44, 17, fishArt('bass')) +
-    board('trout', 162, 68, 48, 18, fishArt('trout', true)) +
+    board('trout', 149, 68, 48, 18, fishArt('trout', true)) +
     deer('deer', 100, 73) + painting('wed', 34.4, 50.4, 19, 14) + painting('trail', 146, 47.2, 19, 14) + '</g>';
 }
 
