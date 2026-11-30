@@ -28,13 +28,15 @@ body{opacity:1!important}
 /* a plaque, read up close: engraved brass on a dark board */
 .veil{position:fixed;inset:0;background:rgba(29,24,18,.45);z-index:30;display:none}
 .veil.on{display:block}
-.plq{position:fixed;left:50%;top:50%;z-index:31;width:min(300px,82vw);box-sizing:border-box;padding:14px;border-radius:6px 8px 7px 6px;display:none;
+.plq{position:fixed;left:50%;top:50%;z-index:31;width:min(340px,90vw);box-sizing:border-box;padding:14px;border-radius:6px 8px 7px 6px;display:none;
  background:linear-gradient(135deg,#5b3a22,#3e2615);box-shadow:0 12px 30px rgba(0,0,0,.45);transform:translate(-50%,-50%) rotate(-1deg)}
 .plq.s1{display:block;transform:translate(-50%,-46%) rotate(-2.5deg) scale(.95);opacity:.5}.plq.s2{display:block;transform:translate(-50%,-50%) rotate(-1.6deg) scale(.99)}.plq.s3{display:block}
 .plq .brass{padding:14px 12px 12px;border-radius:3px;text-align:center;color:#3a2a12;background:linear-gradient(160deg,#e7cd85,#c9a24c 45%,#a98536 70%,#d9bb6c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4)}
 .plq .what{font:700 12px var(--printed);letter-spacing:1.6px;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,240,200,.6)}
 .plq .num{font:400 46px/1.1 var(--head);-webkit-text-stroke:.6px #3a2a12;margin:6px 0 2px}
 .plq .sub{font:400 17px var(--list);-webkit-text-stroke:.3px currentColor}
+.plq .zoom{margin:0 0 12px;border-radius:3px;overflow:hidden;background:linear-gradient(#5e3c21 0 10%,#3a2716 10% 11%,#64422a 11% 30%,#3a2716 30% 31%,#5e3c21 31% 50%,#3a2716 50% 51%,#6a4426 51% 70%,#3a2716 70% 71%,#5e3c21 71% 90%,#3a2716 90% 91%,#64422a 91%);box-shadow:inset 0 0 18px rgba(0,0,0,.55)}
+.plq .zoom svg{display:block;width:100%;height:auto}
 .plq .mt{font:400 13px var(--list);color:#e7d7b0;text-align:center;margin-top:9px;opacity:.85}
 </style>
 </head>
@@ -248,10 +250,35 @@ function room() {
 }
 
 // ---- the mounts: a fish on a shaped board with a brass plaque under it; the deer's skull on a shield ----
+const MOUTH = {};   // id -> [x, y, which way the fish faces (-1 left, 1 right), lure size]
+// the lure each fish was caught on, hanging from its mouth on a short leader (only in the close-up)
+const LURE = { musky: 'bucktail', walleye: 'jig', bass: 'crank', trout: 'spoon' };
+function lure(id) { const m = MOUTH[id], kind = LURE[id]; if (!m || !kind) return '';
+  const [mx, my, dir, u] = m, k = u / 10 * 1.7, lx = mx + dir * .5 * k, ly = my + 5 * k;   // where the lure hangs: just below and in front of the mouth
+  const P = (dx, dy) => `${f1(lx + dx * k)} ${f1(ly + dy * k)}`;
+  let g = `<path d="M${f1(mx)} ${f1(my)} C${P(dir * .6, -3)} ${P(0, -2)} ${P(0, 0)}" stroke="#d8d4c8" stroke-width="${f1(.35 * k)}" fill="none"/>`;   // the leader
+  if (kind === 'bucktail') g += `<path d="M${P(0, 0)} L${P(0, 9)}" stroke="#9a9a96" stroke-width="${f1(.5 * k)}"/>
+     <path d="M${P(0, 1)} C${P(-2.8, 1.6)} ${P(-2.8, 5.4)} ${P(0, 6)} C${P(2.8, 5.4)} ${P(2.8, 1.6)} ${P(0, 1)}Z" fill="#e2bf55" stroke-width="${f1(.4 * k)}"/><path d="M${P(-.8, 2.4)} L${P(.6, 4.8)}" stroke="#fff3c2" stroke-width="${f1(.4 * k)}"/>
+     <circle cx="${P(0, 7).split(' ')[0]}" cy="${P(0, 7).split(' ')[1]}" r="${f1(.9 * k)}" fill="#c9442d" stroke-width="${f1(.3 * k)}"/>
+     <path d="M${P(0, 8)} L${P(-2.4, 17)} M${P(0, 8)} L${P(-1, 17.6)} M${P(0, 8)} L${P(.6, 17.8)} M${P(0, 8)} L${P(2, 17.2)} M${P(0, 8)} L${P(3, 16.4)}" stroke="#1d1812" stroke-width="${f1(.7 * k)}"/>
+     <path d="M${P(0, 8)} L${P(-1.6, 16.4)} M${P(0, 8)} L${P(1.2, 16.6)}" stroke="#e07a2a" stroke-width="${f1(.6 * k)}"/>`;
+  if (kind === 'jig') g += `<circle cx="${P(0, 1.4).split(' ')[0]}" cy="${P(0, 1.4).split(' ')[1]}" r="${f1(1.6 * k)}" fill="#cfd93a" stroke-width="${f1(.4 * k)}"/><circle cx="${P(-.5, 1).split(' ')[0]}" cy="${P(-.5, 1).split(' ')[1]}" r="${f1(.4 * k)}" fill="#1d1812" stroke="none"/>
+     <path d="M${P(0, 2.6)} C${P(.4, 5)} ${P(-.4, 6)} ${P(.2, 7.6)} C${P(1.8, 9)} ${P(3.6, 8)} ${P(2.6, 6.6)} C${P(1.8, 5.8)} ${P(.8, 7)} ${P(1.6, 7.6)}" stroke="#f4efe0" stroke-width="${f1(1.3 * k)}" fill="none"/>`;
+  if (kind === 'crank') g += `<path d="M${P(-3.4, 2.4)} C${P(-3.4, .4)} ${P(2.6, .2)} ${P(3.4, 2.4)} C${P(2.6, 4.6)} ${P(-3.4, 4.4)} ${P(-3.4, 2.4)}Z" fill="#e2b83a" stroke-width="${f1(.4 * k)}"/>
+     <path d="M${P(-1.6, 1)} v2.8 M${P(0, 1)} v3 M${P(1.6, 1.2)} v2.6" stroke="#3f6a2a" stroke-width="${f1(.6 * k)}"/><path d="M${P(-3.4, 3)} L${P(-5.4, 4.2)} L${P(-3.2, 3.8)}Z" fill="#e9e4d4" stroke-width="${f1(.3 * k)}"/>
+     <path d="M${P(-1, 4.4)} v1.6 m-.8 0 h1.6 M${P(2.2, 4)} v1.6 m-.8 0 h1.6" stroke="#9a9a96" stroke-width="${f1(.35 * k)}"/>`;
+  if (kind === 'spoon') g += `<path d="M${P(0, .6)} C${P(-2, 1.6)} ${P(-2.2, 5.4)} ${P(0, 7.4)} C${P(2.2, 5.4)} ${P(2, 1.6)} ${P(0, .6)}Z" fill="#c9442d" stroke-width="${f1(.4 * k)}"/>
+     <path d="M${P(-.6, 2)} C${P(-1.4, 3.6)} ${P(-1, 5.4)} ${P(0, 6.4)}" stroke="#f4efe0" stroke-width="${f1(.8 * k)}" fill="none"/><path d="M${P(0, 7.4)} v1.4" stroke="#9a9a96" stroke-width="${f1(.35 * k)}"/>`;
+  return `<g class="lure">${g}</g>`; }
 function board(id, x, y, w, h, img, flip) {
   const r = rng(x * 7 + y), px = x + w / 2;
   const shape = `M${x} ${y + h / 2} C${x} ${y + 2} ${x + 6} ${y} ${x + w * .25} ${y} H${x + w * .75} C${x + w - 6} ${y} ${x + w} ${y + 2} ${x + w} ${y + h / 2} C${x + w} ${y + h - 2} ${x + w - 6} ${y + h} ${x + w * .75} ${y + h} H${x + w * .25} C${x + 6} ${y + h} ${x} ${y + h - 2} ${x} ${y + h / 2}Z`;
   const fw = w * .88, fh = typeof img === 'function' ? h * .8 : fw * .49, fx = x + (w - fw) / 2, fy = y + (h - fh) / 2 - 1;
+  // where the fish's mouth is, for hanging the lure from in the close-up: the drawn musky's mouth tip (in its 100 x 36
+  // box), or the nose end of a pond-fish picture (they face left; flipped ones face right)
+  if (typeof img === 'function') { const s = Math.min(fw / 100, fh / 36); MOUTH[id] = [fx + (fw - 100 * s) / 2 + 2 * s, fy + (fh - 36 * s) / 2 + 16 * s, -1, s * 10]; }
+  // (measured from the pictures: the nose is 16% in from the picture's edge, about halfway down; a bit higher on the bass)
+  else { const ny = id === 'bass' ? .42 : .49; MOUTH[id] = [flip ? fx + fw * .84 : fx + fw * .16, fy + fh * ny, flip ? 1 : -1, fw / 9]; }
   return `<g class="mount" data-a="${id}">
    <path d="${shape}" fill="#5e3a1e" stroke-width=".8" transform="translate(.8 1.2)" opacity=".35" stroke="none"/>
    <path d="${shape}" fill="#7a4b26" stroke-width=".8"/><path d="${hl(r, x + 6, y + h * .3, x + w - 6, y + h * .32, .5)} ${hl(r, x + 5, y + h * .7, x + w - 7, y + h * .68, .5)}" stroke="#5a3519" stroke-width=".4"/>
@@ -336,8 +363,14 @@ setInterval(() => { fl[fi].classList.remove('on'); fi = (fi + 1 + (Math.random()
 // ---- a plaque, read up close ----
 const plq = document.getElementById('plq'), veil = document.getElementById('veil'), wait = ms => new Promise(r => setTimeout(r, ms));
 const NAMES = { musky: 'Tiger musky', walleye: 'Walleye', deer: 'Whitetail, European mount', bass: 'Smallmouth bass', trout: 'Brook trout' };
-async function show(id) { const a = ACH[id];
-  plq.innerHTML = `<div class="brass"><div class="what">${a.what}</div><div class="num">${a.num}</div><div class="sub">${a.sub}</div></div><div class="mt">${NAMES[id]}</div>`;
+// the close-up: the mount itself, zoomed in on a patch of the log wall, with the lure it was caught on hanging from
+// its mouth, then its brass plaque big enough to read
+async function show(id) { const a = ACH[id], m = page.querySelector(`.mount[data-a="${id}"]`), bb = m.getBBox(), L = lure(id);
+  const padX = bb.width * .08, padT = bb.height * .1, padB = L ? bb.height * .3 : bb.height * .1;
+  const vb = [bb.x - padX, bb.y - padT, bb.width + padX * 2, bb.height + padT + padB].map(v => v.toFixed(1)).join(' ');
+  plq.innerHTML = `<div class="zoom"><svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <g filter="url(#mix)">${m.innerHTML}</g>${L}</svg></div>
+    <div class="brass"><div class="what">${a.what}</div><div class="num">${a.num}</div><div class="sub">${a.sub}</div></div><div class="mt">${NAMES[id]}</div>`;
   veil.classList.add('on'); for (const s of ['s1', 's2', 's3']) { plq.className = 'plq ' + s; await wait(125); } }
 async function hide() { for (const s of ['s2', 's1']) { plq.className = 'plq ' + s; await wait(125); } plq.className = 'plq'; veil.classList.remove('on'); }
 page.addEventListener('click', e => { const m = e.target.closest('.mount'); if (m) show(m.dataset.a); });
