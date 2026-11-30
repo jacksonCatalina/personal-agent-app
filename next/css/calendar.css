@@ -69,7 +69,9 @@
 .cal .strip .es{display:flex;flex-direction:column;gap:2px;font:400 17px/1.25 var(--list);color:var(--ink);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
 .cal .strip.today .dn{color:#c9442d;-webkit-text-stroke:.48px #c9442d}
 
-/* the top-left corner and left edge of the screen turn the app's page (the menu), so nothing to tap sits there:
-   the month arrows sit beside the month name and the category filters start right of the edge */
-.cal .mhead{justify-content:center;gap:18px;margin-top:22px}
-.cal .cats{padding-left:52px}
+/* the month name is the page's heading (same pen and size as the other pages' titles), with the arrows beside it */
+.cal .mhead{justify-content:center;gap:14px;margin:0 2px 8px}
+.cal .mhead h1{margin:0;font:400 34px var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
+.cal .mhead .pg{font-size:28px;padding:2px 10px}
+/* the category filters, under the grid like a key */
+.cal .cats{margin:12px 2px 0}

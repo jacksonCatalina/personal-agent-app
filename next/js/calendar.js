@@ -69,10 +69,10 @@ export function renderCalendar(root) {
         cells += `<button class="day${d.getMonth() !== m ? ' other' : ''}${s === iso(today) ? ' today' : ''}" data-day="${s}"><span class="n">${d.getDate()}</span>` +
           all.slice(0, 2).map(i => `<span class="e"><span class="hl c-${i.cat}">${i.what}</span></span>`).join('') +
           (all.length > 2 ? `<span class="more">+${all.length - 2}</span>` : '') + `</button>`; } }
-    return `<h1 class="ink">Calendar</h1>
-      <div class="mhead"><button class="pg" data-mon="-1">&lsaquo;</button><span class="name ink">${MONTHS[m]} ${y}</span><button class="pg" data-mon="1">&rsaquo;</button></div>
-      <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>
+    // the month name is the page's heading; the category filters sit under the grid like a key
+    return `<div class="mhead"><button class="pg" data-mon="-1" aria-label="Last month">&lsaquo;</button><h1 class="name ink">${MONTHS[m]} ${y}</h1><button class="pg" data-mon="1" aria-label="Next month">&rsaquo;</button></div>
       <div class="grid"><span class="wd"></span>${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('')}${cells}</div>
+      <div class="cats">${CATS.map(([k, n]) => `<button class="cat${shown.has(k) ? '' : ' off'}" data-cat="${k}"><span class="hl c-${k}">${n}</span></button>`).join('')}</div>
       <p class="hint">Tap a day for its planner page, or › for the week. Tap a category to hide or show it.</p>`; }
 
   // ---- page turns, the same fold as the app's page: a corner lifts, the page folds back along a crease showing its back

@@ -81,7 +81,11 @@ export function initFlip({ onChange } = {}) {
     ev.preventDefault();
     if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });   // draw at most once per screen refresh
   }, { passive: false });
+  // a tap (no drag) in the corner on something you can tap on the page (a button) goes to that button, not the menu;
+  // dragging from anywhere in the corner still turns the page
+  const tapTarget = (x, y) => document.elementsFromPoint(x, y).map(e => e.closest('#page button')).find(Boolean);
   const end = () => { if (!drag) return; const dd = drag; drag = null; const open = (P[0] - C[0]) / OPEN_X();
+    if (dd.mode === 'open' && !dd.moved) { const b = tapTarget(dd.x0, dd.y0); if (b) { P = restP(); render(); b.click(); return; } }
     if (dd.mode === 'open') animateTo(!dd.moved || open > .28 ? openP() : restP());
     else animateTo(!dd.moved || open < .8 ? restP() : openP()); };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
