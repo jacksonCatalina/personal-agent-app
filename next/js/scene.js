@@ -58,7 +58,7 @@ const STYLE = `.sc{position:absolute;inset:0;overflow:hidden;pointer-events:none
 let live = null;   // the scene currently on screen
 
 // fish: how many fish the pond opens with (Home passes the to-dos still to do)
-// start: optional promise; he holds his ready-to-cast pose until it resolves (the app's first open: the page inking in)
+// start: optional promise; he holds his ready-to-cast pose until it resolves (the app's first open: the page showing)
 export async function mountScene(fig, { season, time, guy, fish: startFish = SAMPLE_TODOS, start }) {
   live?.destroy();
   if (!document.getElementById('sc-style')) { const s = document.createElement('style'); s.id = 'sc-style'; s.textContent = STYLE; document.head.appendChild(s); }

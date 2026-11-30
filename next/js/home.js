@@ -64,7 +64,7 @@ const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
   return ` style="translate:${((r() - .4) * 6).toFixed(1)}px ${((r() - .5) * 1.6).toFixed(1)}px;rotate:${((r() - .5) * rot * 2).toFixed(2)}deg"`; };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// when the app opens, the fisherman holds his ready-to-cast pose while the page loads and inks in; once it's shown
+// when the app opens, the fisherman holds his ready-to-cast pose while the page loads; once it's shown
 // (main.js calls pageShown) he waits a moment, then casts
 let opened; const coverOpened = new Promise(r => { opened = r; });
 export const pageShown = () => opened();

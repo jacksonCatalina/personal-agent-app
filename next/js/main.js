@@ -43,12 +43,9 @@ $('vol').addEventListener('click', () => { menu.mark('settings'); showPage('sett
 initInbox();
 
 // the blank page shows at once; once the fonts are in, the screen size has settled (re-measure first) and Home's
-// scene is in, the writing inks in over 3 steps on the beat, then the fisherman gets his cue. Never waits more than
-// 2.5 seconds.
+// scene is in, the writing appears all at once, then the fisherman gets his cue. Never waits more than 2.5 seconds.
 let shown = false;
-const show = async () => { if (shown) return; shown = true; flip.relayout(); const b = document.body.classList;
-  for (const c of ['in1', 'in2', 'ready']) { b.add(c); await new Promise(r => setTimeout(r, 125)); }
-  b.remove('in1', 'in2'); pageShown(); };
+const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); pageShown(); };
 Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
 setTimeout(show, 2500);
 
