@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 /* opening: the blank page shows straight away; its writing stays hidden until everything is in (fonts, picture,
    fisherman), then it all appears at once (main.js), so nothing pops in on its own */
-body:not(.ready) .leaf>*{visibility:hidden}
+body:not(.ready) .leaf>*{opacity:0}   /* opacity, not visibility: the fisherman's drawings set their own visibility */
 /* full-screen layers; 100lvh covers the screen from the first frame, before the phone settles its height */
 /* --fullh is the true screen height, set in main.js: as a home-screen app, iPhone reports the window about one
    status bar short, which left a strip at the bottom */
