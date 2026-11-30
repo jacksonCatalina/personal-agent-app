@@ -13,7 +13,8 @@
    fisherman catch a fish and grows a plant), and one "Coming up" line for the next few days. Sample items only. */
 body{opacity:1!important}
 /* section headings: bigger and heavier than the list writing (a thicker pen line, like going over it twice) */
-.home .sec{margin:20px 2px 6px;font:400 37px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
+/* everything under the scene lines up with the picture's left edge (about 8px in from the page margin) */
+.home .sec{margin:20px 2px 6px 8px;font:400 37px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:.8px var(--ink);filter:url(#mix)}
 /* the heading's underline: drawn with the same pen (the #mix filter makes it waver like a real pen line) */
 .home .sec u,.home .soon b u{text-decoration:none;position:relative;display:inline-block}
 /* a pen stroke as heavy as the letters: level, a little fuller through the middle, easing off at the ends */
@@ -21,7 +22,7 @@ body{opacity:1!important}
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 2.9 C40 1.8 90 2.4 140 1.9 S188 2.1 199 3 C192 6.2 150 6.6 100 6.5 S30 6.9 1 6.1 Z' fill='%231d1812'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .home .sec small{font:400 18px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin-left:8px}
 /* one line per item, in the list pen (same sizes as the Calendar's day page) */
-.home .it{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:baseline;margin:5px 4px;font:400 23px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.65px currentColor}
+.home .it{all:unset;box-sizing:border-box;width:calc(100% - 12px);display:flex;gap:10px;align-items:baseline;margin:5px 4px 5px 8px;font:400 23px/1.3 var(--list);color:var(--ink);-webkit-text-stroke:.65px currentColor}
 .home .it .tm{min-width:76px;font-size:19px;color:#6b5f4a;-webkit-text-stroke:.4px currentColor;filter:url(#listpen)}
 .home .w{position:relative;display:inline-block}
 .home .w .tx{filter:url(#listpen)}
@@ -36,7 +37,7 @@ body{opacity:1!important}
 .c-other{background-image:linear-gradient(100deg,rgba(242,212,80,0),rgba(242,212,80,.6) 5%,rgba(242,212,80,.55) 95%,rgba(242,212,80,0))}
 /* to-dos: a hand-drawn box; checking it draws the tick and the strike-through in 3 steps (no filters on the moving bits) */
 /* the to-do rows run nearly edge to edge of the page (past its side margins), with the note pushed to the right end */
-.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:24px;gap:12px;margin:0;width:100%;padding:5px 4px 4px 8px}
+.home .todo{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:24px;gap:12px;margin:0;width:100%;padding:5px 4px 4px 15px}
 .home .todo .col{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;min-width:0}
 .home .todo .note{font-size:16px;margin-left:0;white-space:nowrap;filter:url(#listpen)}
 .home .cb{position:relative;flex:0 0 auto;width:19px;height:19px;transform:translateY(3px)}
@@ -51,7 +52,7 @@ body{opacity:1!important}
 .home .todo.s1 .strike{clip-path:inset(0 66% 0 0)} .home .todo.s2 .strike{clip-path:inset(0 33% 0 0)} .home .todo.s3 .strike{clip-path:inset(0 0 0 0)}
 .home .empty{font:400 17px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:4px 8px;filter:url(#listpen)}
 /* Coming up: one line, taps through to the Calendar */
-.home .soon{all:unset;cursor:pointer;display:block;margin:18px 2px 0;padding-top:10px;border-top:1.4px dashed rgba(29,24,18,.5);font:400 19px/1.45 var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.home .soon{all:unset;cursor:pointer;display:block;margin:18px 2px 0 8px;padding-top:10px;border-top:1.4px dashed rgba(29,24,18,.5);font:400 19px/1.45 var(--list);color:var(--ink);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
 .home .soon b{display:block;font:400 37px/1.15 var(--head);-webkit-text-stroke:.8px var(--ink);margin-bottom:6px}
 .home .soon b .go{font:400 24px var(--list);color:#6b5f4a;margin-left:4px}
 .home .soon .row{display:grid;grid-template-columns:48px 1fr;margin:1px 4px}
