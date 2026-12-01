@@ -22,7 +22,7 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/scene.js">
-<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js">
+<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/habits.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="css/inbox.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/cabin.css">
+<link rel="stylesheet" href="css/habits.css">
 <!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
 <!-- ...and set the true screen height now (same as main.js does later), so the page is its final size on the first
      frame and never visibly stretches when the app finishes starting -->

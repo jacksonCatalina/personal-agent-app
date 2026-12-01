@@ -7,6 +7,7 @@ import { stopScene } from './scene.js';
 import { renderCalendar } from './calendar.js';
 import { renderHome, journalDate } from './home.js';
 import { renderCabin } from './cabin.js';
+import { renderHabits } from './habits.js';
 
 const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
 
@@ -20,8 +21,8 @@ export const PAGES = {
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
   money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
-  // Habits: a month grid of habits; the habit to-dos on Home mark it (to be built)
-  habits: { title: 'Habits', render: el => { el.innerHTML = ''; } },
+  // Habits: a month tracker on the paper's grid; the habit to-dos on Home mark it (js/habits.js); it writes its own heading
+  habits: { title: 'Habits', heading: false, render: el => renderHabits(el) },
   // Settings for the scene on Home: season, a fisherman for each season, and time of day
   settings: { title: 'Settings', render: el => {
     const S = getSettings();

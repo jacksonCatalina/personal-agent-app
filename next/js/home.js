@@ -4,6 +4,7 @@
 // and leave Home. Sample items only until the real to-dos and calendar are hooked up.
 import { getSettings, timeOfDay, guyFor } from './settings.js';
 import { mountScene } from './scene.js';
+import { habitsForDay, markHabit } from './habits.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const pad = n => String(n).padStart(2, '0');
@@ -83,6 +84,11 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
       `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
       `${t.note ? `<span class="note${t.late ? ' late' : ''}">${esc(t.note)}</span>` : ''}</span></button>`; };
+  // the habits to do today (js/habits.js): X-ing one out marks the Habits tracker; weekly / monthly ones say so
+  const habits = habitsForDay(now);
+  const habitHTML = h => `<button type="button" class="it todo${h.done ? ' s3' : ''}" data-h="${h.id}" aria-pressed="${h.done}"${hand(h.name)}><span class="cb">${BOX}</span>` +
+    `<span class="col"><span class="w"><span class="tx">${esc(h.name)}</span><span class="strike">${scribble(h.name)}</span></span>` +
+    `${h.freq !== 'day' ? `<span class="note">${h.freq === 'week' ? 'this week' : 'this month'}</span>` : ''}</span></button>`;
   const days = [...new Set(SOON.map(s => s[0]))];
 
   const first = firstRender; firstRender = false;
@@ -90,7 +96,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
       <img src="assets/scenes/${season}-${time}.webp" width="390" height="430" alt="The lake and cabin, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="async">
       <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>
     <div class="ink"><h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
-    ${todos.length ? todos.map(todoHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
+    ${todos.length || habits.length ? todos.map(todoHTML).join('') + habits.map(habitHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
     <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.map(n =>
@@ -99,7 +105,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
   // one fish in the pond for each to-do still to do (on a fresh day)
   // first open: he waits until the page is in, then a moment more; any later redraw of Home: just the moment
   const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
-  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length });
+  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length + habits.filter(h => !h.done).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
   count();
@@ -107,7 +113,8 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     const b = e.target.closest('.todo');
     if (b) { if (b.dataset.busy) return; b.dataset.busy = 1;
       const on = !b.classList.contains('s3'), w = b.dataset.w; b.setAttribute('aria-pressed', on);
-      st.checked = st.checked.filter(x => x !== w); if (on) st.checked.push(w); save();
+      if (b.dataset.h) markHabit(+b.dataset.h, now, on);   // a habit: marks (or un-marks) today on the tracker
+      else { st.checked = st.checked.filter(x => x !== w); if (on) st.checked.push(w); save(); }
       const steps = on ? ['s1', 's2', 's3'] : ['s2', 's1', ''];
       for (const s of steps) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); }
       if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo();   // a fish is caught, or swims back
