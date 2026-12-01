@@ -132,11 +132,20 @@ function draw() {
   });
   snap(); document.fonts.ready.then(snap);
 }
-// snap the tracker onto the paper's lines (10px across and 12px down the page, every 19.5px), centred
+// snap the tracker onto the paper's lines (10px across and 12px down the page, every 19.5px), centred. It's measured
+// on screen, which is only right while the page lies flat: from the menu the page is drawn while it's still turned,
+// so until it's flat it keeps checking each frame (for up to 3 s) and snaps once it is.
 const CELL = 19.5, OX = 10, OY = 12;
+let snapTry = 0;
 function snap() { const g = document.querySelector('.hb .gb'), leaf = g?.closest('.leaf'); if (!leaf) return;
+  const l = leaf.getBoundingClientRect(), flat = Math.abs(l.width - leaf.offsetWidth) < .5 && Math.abs(l.height - leaf.offsetHeight) < .5 && !document.body.classList.contains('open');
+  if (!flat) { const me = ++snapTry, t0 = performance.now(), again = () => { if (me !== snapTry) return;
+      const r = leaf.getBoundingClientRect(); if (Math.abs(r.width - leaf.offsetWidth) < .5 && Math.abs(r.height - leaf.offsetHeight) < .5 && !document.body.classList.contains('open')) return snap();
+      if (performance.now() - t0 < 3000) requestAnimationFrame(again); };
+    return requestAnimationFrame(again); }
+  snapTry++;
   g.style.marginLeft = g.style.marginTop = '0px';
-  const r = g.getBoundingClientRect(), l = leaf.getBoundingClientRect(), x = r.left - l.left, yy = r.top - l.top;
+  const r = g.getBoundingClientRect(), x = r.left - l.left, yy = r.top - l.top;
   const k = Math.round(((l.width - r.width) / 2 - OX) / CELL);
   g.style.marginLeft = (OX + k * CELL - x).toFixed(2) + 'px';
   g.style.marginTop = ((((OY - yy) % CELL) + CELL) % CELL).toFixed(2) + 'px'; }

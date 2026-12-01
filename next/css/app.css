@@ -3,7 +3,7 @@
    so the phone never has to draw noise or filters at load or while the page turns. */
 :root{
  --paper:#ebdfbf; --ink:#1d1812; --print:#c9442d; --leather:#5e2a20; --leather-hi:#7b3a2b;
- --grid:rgba(120,112,78,.36); --grid-back:rgba(120,112,78,.14); --cell:19.5px;
+ --grid:rgba(120,112,78,.36); --grid-back:rgba(120,112,78,.14); --cell:19.5px; --cell2:39px;
  --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -61,9 +61,11 @@ html,body{min-height:var(--fullh,100%)}
 .leaf{box-sizing:border-box;min-height:100%;
  padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 70px);
  background:
-  linear-gradient(var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
-  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 10px 12px/var(--cell) var(--cell),
+  linear-gradient(var(--grid) 1px,transparent 1px var(--cell),var(--grid) var(--cell) calc(var(--cell) + 1px),transparent calc(var(--cell) + 1px)) 10px 12px/var(--cell2) var(--cell2),
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px var(--cell),var(--grid) var(--cell) calc(var(--cell) + 1px),transparent calc(var(--cell) + 1px)) 10px 12px/var(--cell2) var(--cell2),
   url(../assets/paper-scroll.jpg) 0 0/100% auto repeat-y}
+/* the grid is drawn two squares to a tile: one square (19.5px) is 58.5 dots on a 3x iPhone screen, and Safari rounds
+   each repeated tile to whole dots, so one-square tiles crept off down the page; two squares (117 dots) don't */
 .content::-webkit-scrollbar{display:none}
 body.open .content{pointer-events:none}
 /* the grab area (top-left corner and down the left edge): starting a drag here turns the page instead of scrolling it */
