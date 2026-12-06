@@ -1,5 +1,5 @@
 // Caches only the app's own files so it opens instantly. Your data (GitHub API) is never cached.
-const CACHE = 'pa-v7';
+const CACHE = 'pa-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-jh-180.png', 'icon-jh-192.png', 'icon-jh-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -129,7 +129,9 @@ function parseTasks(md) {
       const from = (t[1].match(/\bfrom\s+(\d{4}-\d{2}-\d{2})\b/i) || [])[1] || null;
       const rest = t[1].replace(/\s*[—–-]?\s*from\s+\d{4}-\d{2}-\d{2}/i, '');
       const due = (rest.match(/\b(\d{4}-\d{2}-\d{2})\b/) || [])[1] || null;
-      tasks.push({ line, text: rest, due, from, section });
+      // "!!" at the start = important + urgent, "!" = important
+      const pri = (rest.match(/^(!{1,2})\s/) || [])[1]?.length || 0;
+      tasks.push({ line, text: rest.replace(/^!{1,2}\s+/, ''), due, from, pri, section });
     }
   });
   return tasks;
@@ -183,7 +185,7 @@ async function loadToday() {
 
 function taskRow(t, overdue) {
   const row = document.createElement('label');
-  row.className = 'task' + (overdue ? ' overdue' : '');
+  row.className = 'task' + (overdue ? ' overdue' : '') + (t.pri ? ` pri${t.pri}` : '');
   const cb = document.createElement('input'); cb.type = 'checkbox';
   const body = document.createElement('div');
   const label = t.text.replace(/\s*[—–-]?\s*(due\s*)?\d{4}-\d{2}-\d{2}\s*/i, ' ').trim();

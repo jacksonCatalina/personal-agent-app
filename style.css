@@ -22,6 +22,9 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 .task input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .task .due { display: block; font-size: 13px; color: var(--muted); }
 .task.overdue .due { color: var(--danger); font-weight: 600; }
+/* importance: one red underline = important, two = important + urgent */
+.task.pri1 > div { text-decoration: underline; text-decoration-color: var(--danger); text-underline-offset: 3px; }
+.task.pri2 > div { text-decoration: underline double; text-decoration-color: var(--danger); text-underline-offset: 3px; font-weight: 600; }
 .task.done { opacity: .45; text-decoration: line-through; }
 .empty { color: var(--muted); padding: 14px; text-align: center; }
 .status { font-size: 14px; color: var(--muted); min-height: 1em; margin: 6px 4px; }
