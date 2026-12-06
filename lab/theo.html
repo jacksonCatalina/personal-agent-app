@@ -100,6 +100,8 @@ const SECTIONS = [
     SUB('Literature', '2 open') + open('Order a brochure', 'requested Nov 24') + open('Restock the counter') +
     SUB('Carts', '3 open') + open('Offers sheet, Jan–Feb', 'overdue since Nov 23') + open('Fix the broken cart') + open('Replace a ripped cover') +
     SUB('Service group') + '<p class="clear">all clear</p>' },
+  { k: 'ldc', flag: 'LDC', color: '#86672a', html: () =>
+    H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') },
   { k: 'dates', flag: 'Dates · SMPW', color: '#9a4e35', html: () =>
     H('Dates') +
     row('Sat Dec 19', 'SMPW shift', '', 'hl c-smpw') +
@@ -110,8 +112,6 @@ const SECTIONS = [
     row('Mon Mar 22', 'Memorial', '', 'hl c-theo') +
     row('Aug 6–8', 'Regional convention', '', 'hl c-theo') +
     '<p class="tfoot">Purple is SMPW. These are on the Calendar too.</p>' },
-  { k: 'ldc', flag: 'LDC', color: '#86672a', html: () =>
-    H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') },
 ];
 
 const page = document.getElementById('page'), tabs = document.getElementById('tabs');
