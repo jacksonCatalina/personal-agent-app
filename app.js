@@ -125,8 +125,11 @@ function parseTasks(md) {
     if (h) { section = h[1].trim(); return; }
     const t = line.match(/^\s*[-*]\s+\[ \]\s+(.*)$/);
     if (t && !/^done$/i.test(section)) {
-      const due = (t[1].match(/\b(\d{4}-\d{2}-\d{2})\b/) || [])[1] || null;
-      tasks.push({ line, text: t[1], due, section });
+      // "— from YYYY-MM-DD" hides a task until that day; "due YYYY-MM-DD" (or the first other date) is its due date
+      const from = (t[1].match(/\bfrom\s+(\d{4}-\d{2}-\d{2})\b/i) || [])[1] || null;
+      const rest = t[1].replace(/\s*[—–-]?\s*from\s+\d{4}-\d{2}-\d{2}/i, '');
+      const due = (rest.match(/\b(\d{4}-\d{2}-\d{2})\b/) || [])[1] || null;
+      tasks.push({ line, text: rest, due, from, section });
     }
   });
   return tasks;
@@ -156,6 +159,7 @@ async function loadToday() {
     const today = ymd(), week = addDays(7);
     const groups = { Overdue: [], 'Next 7 days': [], Later: [], 'No date': [] };
     for (const t of parseTasks(text)) {
+      if (t.from && t.from > today) continue; // not time to start it yet
       if (!t.due) groups['No date'].push(t);
       else if (t.due < today) groups.Overdue.push(t);
       else if (t.due <= week) groups['Next 7 days'].push(t);
