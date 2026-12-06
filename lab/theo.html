@@ -40,7 +40,7 @@ body{opacity:1!important;background:#cdbd95}
 .th .next .big{font:400 34px/1.1 var(--head);-webkit-text-stroke:.7px var(--ink);filter:url(#mix);margin:2px 0}
 .th .next .when{font:400 19px var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
 .th .next .when b{font-weight:400;color:#c9442d}
-.th .foot{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:14px 0 0 14px;filter:url(#listpen)}
+.th .tfoot{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:14px 0 0 14px;filter:url(#listpen)}
 /* the section inks in when its flag is picked: 3 drawings at the app's beat */
 .th .sect.s1{opacity:.3;transform:translateX(6px)} .th .sect.s2{opacity:.7;transform:translateX(2px)}
 
@@ -106,7 +106,7 @@ const SECTIONS = [
     row('Sun 3-14', 'Circuit assembly', '', 'hl c-theo') +
     row('Mon 3-22', 'Memorial', '', 'hl c-theo') +
     row('Aug 6–8', 'Regional convention', '', 'hl c-theo') +
-    '<p class="foot">These are on the Calendar too.</p>' },
+    '<p class="tfoot">These are on the Calendar too.</p>' },
   { k: 'ldc', flag: 'LDC · SMPW', color: '#86672a', html: () =>
     H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') +
     H('SMPW') + open('Sign up for a shift') + '<p class="clear">program changes in January</p>' },
