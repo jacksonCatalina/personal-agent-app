@@ -95,13 +95,13 @@ const SECTIONS = [
     row('Thu Dec 10', 'Sound', '', 'hl c-theo') +
     row('Sun Dec 20', 'Attendant', '', 'hl c-theo') +
     row('Thu Jan 7', 'Opening prayer', '', 'hl c-theo') },
+  { k: 'ldc', flag: 'LDC', color: '#86672a', html: () =>
+    H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') },
   { k: 'resp', flag: 'Responsibilities', color: '#3f6a86', html: () =>
     H('Responsibilities') +
     SUB('Literature', '2 open') + open('Order a brochure', 'requested Nov 24') + open('Restock the counter') +
     SUB('Carts', '3 open') + open('Offers sheet, Jan–Feb', 'overdue since Nov 23') + open('Fix the broken cart') + open('Replace a ripped cover') +
     SUB('Service group') + '<p class="clear">all clear</p>' },
-  { k: 'ldc', flag: 'LDC', color: '#86672a', html: () =>
-    H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') },
   { k: 'dates', flag: 'Dates · SMPW', color: '#9a4e35', html: () =>
     H('Dates') +
     row('Sat Dec 19', 'SMPW shift', '', 'hl c-smpw') +
