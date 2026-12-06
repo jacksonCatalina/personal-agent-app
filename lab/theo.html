@@ -26,6 +26,7 @@ body{opacity:1!important;background:#cdbd95}
 .th .sub{margin:16px 2px 2px 14px;font:400 26px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:.55px var(--ink);filter:url(#mix)}
 .th .sub small{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin-left:6px}
 .th .it{margin:3px 0 3px 14px;width:calc(100% - 14px);font-size:21px;gap:8px}
+.home .c-smpw{background-image:linear-gradient(100deg,rgba(176,140,222,0),rgba(176,140,222,.55) 5%,rgba(176,140,222,.5) 95%,rgba(176,140,222,0))}
 .th .it .tm{min-width:80px;font-size:17px;white-space:nowrap}
 .th .it .w{flex:1;min-width:0}
 .th .it .note{display:block;white-space:normal;margin-top:-2px}
@@ -100,14 +101,15 @@ const SECTIONS = [
     SUB('Carts', '3 open') + open('Offers sheet, Jan–Feb', 'overdue since Nov 23') + open('Fix the broken cart') + open('Replace a ripped cover') +
     SUB('Service group') + '<p class="clear">all clear</p>' },
   { k: 'dates', flag: 'Dates · SMPW', color: '#9a4e35', html: () =>
-    H('Congregation dates') +
+    H('Dates') +
+    row('Sat Dec 19', 'SMPW shift', '', 'hl c-smpw') +
     row('Sat Jan 2', 'Pioneer meeting', 'time to come', 'hl c-theo') +
+    row('Sat Jan 16', 'SMPW shift', 'program changes in January', 'hl c-smpw') +
     row('Jan 19–24', 'Circuit overseer visit', '', 'hl c-theo') +
     row('Sun Mar 14', 'Circuit assembly', '', 'hl c-theo') +
     row('Mon Mar 22', 'Memorial', '', 'hl c-theo') +
     row('Aug 6–8', 'Regional convention', '', 'hl c-theo') +
-    '<p class="tfoot">These are on the Calendar too.</p>' +
-    H('SMPW') + open('Sign up for a shift') + '<p class="clear">program changes in January</p>' },
+    '<p class="tfoot">Purple is SMPW. These are on the Calendar too.</p>' },
   { k: 'ldc', flag: 'LDC', color: '#86672a', html: () =>
     H('LDC') + open('Maintenance training', 'date to come') + open('Renovation crew', 'waiting on an invite') },
 ];
