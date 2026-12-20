@@ -3,6 +3,9 @@
    that opens into a separate typed filing page (sections, each holding cards). Picture cards open as their own
    scrolling page with an exit button. Everything here is prefixed rf- so it never clashes with the journal's styles. */
 .rf-pocket{all:unset;cursor:pointer;position:absolute;right:0;bottom:0;width:min(48vw,190px);aspect-ratio:1;z-index:4;-webkit-tap-highlight-color:transparent}
+/* home-screen app: the cover runs past the real bottom of the screen by --over (measured in main.js), so lift the
+   pocket by that much to keep it in the corner you can actually see */
+.standalone .rf-pocket{bottom:var(--over,0px)}
 .rf-pocket .gp{position:absolute;right:7%;bottom:5%;width:80%;height:46%;border-radius:2px;box-shadow:-1px -1px 2px rgba(40,30,10,.3);
  background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),#ebdfbf url(../assets/paper.jpg) 0 0/220% auto}
 .rf-pocket .g1{transform:rotate(-5deg);right:15%;bottom:9%}
