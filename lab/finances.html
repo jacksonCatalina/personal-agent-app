@@ -59,7 +59,7 @@ body{opacity:1!important}
 .stamp-g .in{border:1.3px solid #4f7a45;padding:3px 2px 2px;text-align:center;background:#eef2e2}
 .stamp-g svg{display:block;width:100%;height:auto}
 .stamp-g .pc{font:400 11px/1.1 var(--list);color:#1d1812;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
-.env .wk{position:absolute;left:44px;top:12px;font:400 15px var(--list);color:#3a2a14;filter:url(#listpen)}
+.env .wk{position:absolute;left:40px;top:12px;font:400 14px var(--list);white-space:nowrap;color:#3a2a14;filter:url(#listpen)}
 /* the receipt pinned under it */
 .rcpt{position:relative;margin:2px 30px 8px 34px;padding:10px 12px 14px;background:#fbfaf4;font:13px/1.55 'Courier New',monospace;color:#333;transform:rotate(.8deg);box-shadow:0 1px 2px rgba(0,0,0,.2);
  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 4px at 50% 100%,transparent 3.5px,#000 4px) bottom/9px 6px repeat-x;
@@ -217,7 +217,7 @@ const SECTIONS = [
           : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
     const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
     return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
-      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4 · new week ${DAYS[new Date(Y, M, b + 1).getDay()]}</div>${stamp(left / B.allow[CUR])}
+      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4 · resets ${DAYS[new Date(Y, M, b + 1).getDay()]}</div>${stamp(left / B.allow[CUR])}
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div>
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
       <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
