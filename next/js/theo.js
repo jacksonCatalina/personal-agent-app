@@ -15,7 +15,7 @@ const open = (what, n = '') => `<div class="it"${hand(what)}><span class="bul">�
 const SECTIONS = [
   { flag: 'Assignments', color: '#4f7a45', html: () =>
     H('Assignments') +
-    `<div class="next"${hand('next', .5)}><div class="k">Next to prepare</div><div class="big">Chairman</div><div class="when">Sun Dec 13 · <b>prepare by Thu Dec 10</b></div></div>` +
+    `<div class="next"${hand('next', .5)}><div class="k">Next to prepare</div><div class="nx">Chairman</div><div class="when">Sun Dec 13 · <b>prepare by Thu Dec 10</b></div></div>` +
     SUB('To prepare') +
     row('Sun Dec 13', 'Chairman', 'prepare by Thu Dec 10', 'hl c-part must') +
     row('Fri Dec 18', 'Meeting for field service', 'prepare by Tue Dec 15', 'hl c-part must') +

@@ -5,7 +5,7 @@
 //   the first time each one is shown, not all up front.
 // - Images and fonts: served straight from the saved copy (they rarely change; bump VERSION when they do).
 // - The pocket's list (refs/references.md) counts as code (always fresh); its pictures are saved the first time opened.
-const VERSION = 'fn-52';
+const VERSION = 'fn-53';
 const FILES = ['./', 'index.html', 'css/app.css', 'css/fonts.css', 'js/main.js', 'js/theo.js', 'css/theo.css', 'js/pocket.js', 'css/pocket.css', 'refs/references.md', 'js/flip.js', 'js/menu.js', 'js/jh.js', 'js/pages.js', 'js/scene.js', 'js/calendar.js', 'js/inbox.js', 'js/home.js', 'css/calendar.css', 'css/inbox.css', 'css/home.css', 'css/cabin.css', 'js/cabin.js', 'css/habits.css', 'js/habits.js', 'assets/pen.svg',
   'fonts/la-belle-aurore.woff2', 'fonts/shadows-into-light-two.woff2', 'fonts/jost.woff2',
   'js/settings.js', 'assets/paper.jpg', 'assets/paper-scroll.jpg', 'assets/back.jpg', 'assets/cover.jpg', 'manifest.webmanifest', '../icon-jh-180.png', '../icon-jh-192.png'];
