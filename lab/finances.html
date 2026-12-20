@@ -79,6 +79,8 @@ body{opacity:1!important}
 .wbox.now{border-width:2.4px}
 .wbox.now::after{content:"";position:absolute;inset:-5px;border:1.6px solid var(--red);border-radius:10px 6px 12px 7px/7px 12px 6px 10px;transform:rotate(-1.5deg)}
 .wbox .d{white-space:nowrap;letter-spacing:-.3px}
+.resets{margin:2px 8px 4px 18px;font:400 17px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.resets b{font-weight:400;color:var(--red);-webkit-text-stroke:.5px currentColor}
 .carry{font:400 14px var(--list);color:var(--green);text-align:center;filter:url(#listpen)}
 /* ---- Month: the ledger ---- */
 .ledger{margin:10px 6px 4px 14px;padding:4px 10px 8px;background:linear-gradient(90deg,transparent 0 calc(100% - 96px),rgba(201,68,45,.35) calc(100% - 96px) calc(100% - 95px),transparent calc(100% - 95px)),#f6efd9;
@@ -128,13 +130,12 @@ const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 const $m = n => '$' + Math.round(n).toLocaleString('en-US');
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// ---- the 4-week month (decided 2026-12-19): Sun–Sat weeks; while there are more than 4, the shorter end piece
-// joins its neighbour ----
-function monthWeeks(y, m) { const last = new Date(y, m + 1, 0).getDate(), ch = []; let s = 1;
-  for (let d = 1; d <= last; d++) if (new Date(y, m, d).getDay() === 6 || d === last) { ch.push([s, d]); s = d + 1; }
-  while (ch.length > 4) { const a = ch[0][1] - ch[0][0], b = ch.at(-1)[1] - ch.at(-1)[0];
-    if (a < b) { ch[1][0] = ch[0][0]; ch.shift(); } else { ch.at(-2)[1] = ch.at(-1)[1]; ch.pop(); } }
-  return ch; }
+// (changed 2026-12-19): always 4 weeks starting on the 1st, as close to 7 days each as possible. The 0–3 extra days of a
+// long month are split between the first and last week, so weeks 2–4 all start on the same weekday: that month's reset day.
+function monthWeeks(y, m) { const last = new Date(y, m + 1, 0).getDate(), e = last - 28, f = 7 + Math.floor(e / 2);
+  return [[1, f], [f + 1, f + 7], [f + 8, f + 14], [f + 15, last]]; }
+const resetDay = (y, m) => DAYS_LONG[new Date(y, m, monthWeeks(y, m)[1][0]).getDay()];
+const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // $500 a week; whatever a finished week leaves (or overspends) is split evenly over the weeks still to come
 function budget(spent, cur) { const allow = [500, 500, 500, 500], carry = [0, 0, 0, 0];
   for (let j = 0; j < cur; j++) { const diff = allow[j] - spent[j]; carry[j] = diff; for (let k = j + 1; k < 4; k++) allow[k] += diff / (3 - j); }
@@ -144,7 +145,7 @@ function budget(spent, cur) { const allow = [500, 500, 500, 500], carry = [0, 0,
 const Y = 2026, M = 11, TODAY = 19;
 const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
 const SPENT = [455, 590, 0, 0];
-const CHARGES = [['Dec 13', 'Grocery store', 84.12], ['Dec 14', 'Gas station', 41.5], ['Dec 15', 'Pharmacy', 18.9], ['Dec 17', 'Grocery store', 96.4], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
+const CHARGES = [['Dec 16', 'Grocery store', 84.12], ['Dec 16', 'Gas station', 41.5], ['Dec 17', 'Pharmacy', 18.9], ['Dec 17', 'Grocery store', 96.4], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
 SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
 const B = budget(SPENT, CUR);
 const INCOME = [['Paycheck', 'BMO', 2100], ['Paycheck', 'BMO', 2100], ['Business', 'Chase', 1650]];
@@ -182,7 +183,7 @@ function dayRow(a, b, weekAllow) {
   const n = b - a + 1, spent = Array.from({ length: n }, (_, k) => CHARGES.filter(c => +c[0].split(' ')[1] === a + k).reduce((s, c) => s + c[2], 0));
   const allow = Array(n).fill(weekAllow / n), t = TODAY - a;
   for (let j = 0; j < t; j++) { const d = allow[j] - spent[j]; for (let k = j + 1; k < n; k++) allow[k] += d / (n - 1 - j); }
-  return `<div class="days">${allow.map((al, k) => { const day = new Date(Y, M, a + k).getDay(), done = k < t, now = k === t, d = al - spent[k];
+  return `<div class="days" style="grid-template-columns:repeat(${n},1fr)">${allow.map((al, k) => { const day = new Date(Y, M, a + k).getDay(), done = k < t, now = k === t, d = al - spent[k];
     return `<div class="day${done ? ' done' : ''}${now ? ' now' : ''}"><div class="dl">${DAYS[day][0]} ${a + k}</div><div class="da">${$m(al)}</div>
       <div class="ds ${done ? (d < 0 ? 'over' : 'ok') : ''}">${done || now ? (spent[k] ? $m(spent[k]) : '$0') : ''}</div></div>`; }).join('')}</div>`; }
 const SECTIONS = [
@@ -195,12 +196,13 @@ const SECTIONS = [
           : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
     const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
     return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
-      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4</div>${stamp(left / B.allow[CUR])}
+      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4 · new week ${DAYS[new Date(Y, M, b + 1).getDay()]}</div>${stamp(left / B.allow[CUR])}
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div>
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
       <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
         <div class="r tot"><span class="s">MAIN CARD · THIS WEEK</span><span>${SPENT[CUR].toFixed(2)}</span></div></div>
       <h3 class="sub">The month <small>$500 × 4 = $2,000</small></h3>
+      <p class="resets">${MON[M] === 'Dec' ? 'December' : MON[M]}: weeks reset every <b>${resetDay(Y, M)}</b> · fresh start ${MON[(M + 1) % 12]} 1</p>
       <div class="weeks">${[0, 1, 2, 3].map(wb).join('')}</div>
       <p class="carry">${carries}</p>
       ${margin(`Week 2 went ${$m(SPENT[1] - B.allow[1])} over, so the last two weeks are a bit tighter. ${$m(left)} to finish this one.`)}`; } },
