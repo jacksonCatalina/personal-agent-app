@@ -176,7 +176,7 @@ function ask(cell) {
   askEl.addEventListener('click', e => { e.stopPropagation();
     if (e.target.closest('[data-yes]')) { markHabit(id, d, !done); dismiss(true); draw(); }
     else if (e.target.closest('[data-no]')) dismiss(); });
-  askTimer = setTimeout(() => dismiss(), 5000);
+  askTimer = setTimeout(() => dismiss(), 9000);
 }
 async function dismiss(now) {
   clearTimeout(askTimer); const el = askEl, cell = askCell; askEl = askCell = null; if (!el) return;
