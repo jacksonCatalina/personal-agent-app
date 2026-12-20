@@ -130,7 +130,7 @@ const SECTIONS = [
       ${HISTORY.map(h => { const d = 2000 - h.card, pct = Math.min(130, h.card / 2000 * 100);
         return `<div class="hist"><div class="ht"><span class="hm">${h.m}</span><span class="hl ${lo(h) >= 0 ? 'in' : 'up'}">${$m(lo(h))} left over</span></div>
           <div class="hbar"><i style="width:${(pct / 130 * 100).toFixed(1)}%" class="${d < 0 ? 'o' : ''}"></i><u style="left:${(100 / 130 * 100).toFixed(1)}%"></u></div>
-          <div class="hcard">Card ${$m(h.card)} of $2,000 · <span class="${d < 0 ? 'over' : 'ok'}">${d < 0 ? $m(-d) + ' over' : $m(d) + ' under'}</span></div>
+          <div class="hcardline">Card ${$m(h.card)} of $2,000 · <span class="${d < 0 ? 'over' : 'ok'}">${d < 0 ? $m(-d) + ' over' : $m(d) + ' under'}</span></div>
           <div class="hgrid"><div><b>income</b>${$m(h.income)}</div><div><b>fixed</b>${$m(h.fixed)}</div><div><b>business</b><span style="color:var(--blue)">${$m(h.biz)}</span></div>
             <div><b>Capital One left</b>${$m(h.cap1)}</div><div><b>boat left</b>${$m(h.boat)}</div><div><b>reset day</b>${h.reset.slice(0, 3)}</div></div>
           ${h.note ? `<div class="hn">${h.note}</div>` : ''}</div>`; }).join('')}`; } },

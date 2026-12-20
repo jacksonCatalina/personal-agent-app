@@ -125,8 +125,8 @@ body{opacity:1!important}
 .hbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(-55deg,rgba(29,24,18,.5) 0 1.3px,transparent 1.3px 4px)}
 .hbar i.o{background:repeating-linear-gradient(-55deg,rgba(201,68,45,.7) 0 1.3px,transparent 1.3px 4px)}
 .hbar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.6px dashed var(--ink)}
-.hcard{font:400 16px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
-.hcard .ok{color:var(--green)} .hcard .over{color:var(--red)}
+.hcardline{font:400 16px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.hcardline .ok{color:var(--green)} .hcardline .over{color:var(--red)}
 .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin-top:6px;font:400 17px/1.2 var(--list);-webkit-text-stroke:.35px currentColor;filter:url(#listpen)}
 .hgrid b{display:block;font-weight:400;font-size:13px;color:#5a4f3e;-webkit-text-stroke:.2px currentColor}
 .hist .hn{margin-top:6px;font:400 15px var(--list);color:#7a4b1c;filter:url(#listpen)}
@@ -279,7 +279,7 @@ const SECTIONS = [
       ${HISTORY.map(h => { const d = 2000 - h.card, pct = Math.min(130, h.card / 2000 * 100);
         return `<div class="hist"><div class="ht"><span class="hm">${h.m}</span><span class="hl ${lo(h) >= 0 ? 'in' : 'up'}">${$m(lo(h))} left over</span></div>
           <div class="hbar"><i style="width:${(pct / 130 * 100).toFixed(1)}%" class="${d < 0 ? 'o' : ''}"></i><u style="left:${(100 / 130 * 100).toFixed(1)}%"></u></div>
-          <div class="hcard">Card ${$m(h.card)} of $2,000 · <span class="${d < 0 ? 'over' : 'ok'}">${d < 0 ? $m(-d) + ' over' : $m(d) + ' under'}</span></div>
+          <div class="hcardline">Card ${$m(h.card)} of $2,000 · <span class="${d < 0 ? 'over' : 'ok'}">${d < 0 ? $m(-d) + ' over' : $m(d) + ' under'}</span></div>
           <div class="hgrid"><div><b>income</b>${$m(h.income)}</div><div><b>fixed</b>${$m(h.fixed)}</div><div><b>business</b><span style="color:var(--blue)">${$m(h.biz)}</span></div>
             <div><b>Capital One left</b>${$m(h.cap1)}</div><div><b>boat left</b>${$m(h.boat)}</div><div><b>reset day</b>${h.reset.slice(0, 3)}</div></div>
           ${h.note ? `<div class="hn">${h.note}</div>` : ''}</div>`; }).join('')}`; } },

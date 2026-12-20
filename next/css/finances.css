@@ -97,8 +97,8 @@ body[data-page="money"] .leaf{padding-right:60px}
 .fin .hbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(-55deg,rgba(29,24,18,.5) 0 1.3px,transparent 1.3px 4px)}
 .fin .hbar i.o{background:repeating-linear-gradient(-55deg,rgba(201,68,45,.7) 0 1.3px,transparent 1.3px 4px)}
 .fin .hbar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.6px dashed var(--ink)}
-.fin .hcard{font:400 16px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
-.fin .hcard .ok{color:var(--green)} .fin .hcard .over{color:var(--red)}
+.fin .hcardline{font:400 16px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.fin .hcardline .ok{color:var(--green)} .fin .hcardline .over{color:var(--red)}
 .fin .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin-top:6px;font:400 17px/1.2 var(--list);-webkit-text-stroke:.35px currentColor;filter:url(#listpen)}
 .fin .hgrid b{display:block;font-weight:400;font-size:13px;color:#5a4f3e;-webkit-text-stroke:.2px currentColor}
 .fin .hist .hn{margin-top:6px;font:400 15px var(--list);color:#7a4b1c;filter:url(#listpen)}
