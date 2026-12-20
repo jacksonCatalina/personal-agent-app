@@ -103,3 +103,5 @@ body[data-page="money"] .leaf{padding-right:60px}
 .fin .hgrid b{display:block;font-weight:400;font-size:13px;color:#5a4f3e;-webkit-text-stroke:.2px currentColor}
 .fin .hist .hn{margin-top:6px;font:400 15px var(--list);color:#7a4b1c;filter:url(#listpen)}
 .fin .divide{margin:16px 10px 6px 14px;border-top:1.6px dashed rgba(29,24,18,.3)}
+.fin .empty{margin:8px 8px 8px 18px;font:400 18px var(--list);color:#5a4f3e;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.fin .rcpt .r.none{justify-content:center;color:#888}

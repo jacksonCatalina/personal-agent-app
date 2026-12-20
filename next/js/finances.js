@@ -1,7 +1,7 @@
 // The Finances page (moved in from lab/finances.html, 2026-12-19). Cloth-tape tabs like Theocratic: Week (the main
 // card: $500 a week, 4 weeks a month as close to 7 days as possible, a named reset day; leftover/overspend split over
 // what's left; daily budget + stamp gauge on the envelope; receipt), Month (ledger), Payoffs (boat, Capital One),
-// History. Information only. Numbers first, drawings support them. Made-up numbers until the real-data step.
+// History. Information only. Numbers first, drawings support them. Real data only; empty until it's loaded.
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 const $m = n => '$' + Math.round(n).toLocaleString('en-US');
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -17,28 +17,26 @@ function budget(spent, cur) { const allow = [500, 500, 500, 500], carry = [0, 0,
   for (let j = 0; j < cur; j++) { const diff = allow[j] - spent[j]; carry[j] = diff; for (let k = j + 1; k < 4; k++) allow[k] += diff / (3 - j); }
   return { allow, carry }; }
 
-// ---- made-up sample numbers (December, today = Sat Dec 19) ----
-const Y = 2026, M = 11, TODAY = 19;
+// ---- the real numbers go here. Tracking starts 2027-01-01 and isn't retroactive; nothing is loaded yet. ----
+// Until then the page shows January 2027 with nothing spent.
+const START = new Date(2027, 0, 1), NOW = new Date(), BEFORE = NOW < START, D = BEFORE ? START : NOW;
+const Y = D.getFullYear(), M = D.getMonth(), TODAY = D.getDate();
+const MONTH = D.toLocaleDateString('en-US', { month: 'long' });
 const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
-const SPENT = [455, 590, 0, 0];
-const CHARGES = [['Dec 16', 'Grocery store', 64.12], ['Dec 16', 'Gas station', 41.5], ['Dec 16', 'Bakery', 12.4], ['Dec 16', 'Parking', 8.1], ['Dec 17', 'Pharmacy', 18.9],
-  ['Dec 17', 'Grocery store', 76.4], ['Dec 17', 'Car wash', 20], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
+const CHARGES = [];          // this week's main-card charges: ['Jan 2', 'Store', 12.34]
+const SPENT = [0, 0, 0, 0];  // main card spent in each week of the month
 SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
 const B = budget(SPENT, CUR);
-const INCOME = [['Paycheck', 'BMO', 2100], ['Paycheck', 'BMO', 2100], ['Business', 'Chase', 1650]];
-const FIXED = [['Rent', 1420, 1420], ['Boat loan', 310, 310], ['Electric & gas', 128, 104], ['Phone', 95, 95], ['Car insurance', 142, 142], ['Subscriptions', 38, 52]];   // [name, this month, last month]
-const BUSINESS = 640;
-const BOAT = { start: 18000, left: 11240, thisMonth: 310, payoff: 'Mar 2030' };
-const CAP1 = { start: 4800, left: 2160, thisMonth: 400, payoff: 'Jun 2027', payments: 7 };
+const INCOME = [];           // ['Paycheck', 'BMO', 2100]
+const FIXED = [];            // [name, this month, last month]
+const BUSINESS = 0;
+const BOAT = null;           // { start, left, thisMonth, payoff }
+const CAP1 = null;           // { start, left, thisMonth, payoff, payments }
+const HISTORY = [];          // one entry per finished month: { m, reset, card, income, fixed, biz, cap1, boat, note }
+const NOTE = '';             // the agent's margin note for the month
 
-const margin = t => `<div class="margin">${t}</div>`;
-// past months (made up): card spent vs the $2,000, income, fixed, business, left over, Capital One + boat left at month end
-const HISTORY = [
-  { m: 'November 2026', reset: 'Sunday', card: 1940, income: 5900, fixed: 2123, biz: 410, cap1: 2560, boat: 11550, note: 'Under the card budget by $60.' },
-  { m: 'October 2026', reset: 'Thursday', card: 2210, income: 6050, fixed: 2131, biz: 820, cap1: 2960, boat: 11860, note: 'Car repair put the card $210 over.' },
-  { m: 'September 2026', reset: 'Tuesday', card: 1875, income: 5850, fixed: 2098, biz: 300, cap1: 3360, boat: 12170, note: '' },
-  { m: 'August 2026', reset: 'Saturday', card: 2050, income: 5700, fixed: 2098, biz: 560, cap1: 3760, boat: 12480, note: '' },
-];
+const margin = t => t ? `<div class="margin">${t}</div>` : '';
+const empty = t => `<p class="empty">${t}</p>`;
 // a postage stamp with a gauge on it: the needle runs from F (all of this week's money left) to E (none left)
 function stamp(f) {
   const p = Math.max(0, Math.min(1, f)), ang = -90 + 180 * p;
@@ -76,22 +74,24 @@ const SECTIONS = [
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
       <div class="rcpt" id="rcpt"><span class="pin"></span>${CHARGES.slice().reverse().map((c, i) => `<div class="r${i >= 5 ? ' more' : ''}"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
         ${CHARGES.length > 5 ? `<button type="button" class="r unroll">+ ${CHARGES.length - 5} more · tap to see all</button>` : ''}
+        ${CHARGES.length ? '' : '<div class="r none">no charges yet</div>'}
         <div class="r tot"><span class="s">MAIN CARD · THIS WEEK</span><span>${SPENT[CUR].toFixed(2)}</span></div></div>
       <h3 class="sub">The month <small>$500 × 4 = $2,000</small></h3>
-      <p class="resets">${MON[M] === 'Dec' ? 'December' : MON[M]}: weeks reset every <b>${resetDay(Y, M)}</b> · fresh start ${MON[(M + 1) % 12]} 1</p>
+      <p class="resets">${MONTH}: weeks reset every <b>${resetDay(Y, M)}</b> · fresh start ${MON[(M + 1) % 12]} 1</p>
       <div class="weeks">${[0, 1, 2, 3].map(wb).join('')}</div>
       <p class="carry">${carries}</p>
-      ${margin(`Week 2 went ${$m(SPENT[1] - B.allow[1])} over, so the last two weeks are a bit tighter. ${$m(left)} to finish this one.`)}`; } },
+      ${margin(BEFORE ? `Tracking starts ${DAYS_LONG[START.getDay()]}, Jan 1. Nothing is loaded yet.` : NOTE)}`; } },
   { flag: 'Month', color: '#86672a', html: () => {
     const inc = INCOME.reduce((a, x) => a + x[2], 0), fix = FIXED.reduce((a, x) => a + x[1], 0), fixLast = FIXED.reduce((a, x) => a + x[2], 0);
     const card = SPENT.reduce((a, x) => a + x, 0), lo = inc - fix - card - BUSINESS;
     const chg = (now, was) => now === was ? '' : `<span class="chg ${now > was ? 'up' : 'down'}">${now > was ? '↑' : '↓'} ${$m(Math.abs(now - was))}</span>`;
-    return `<h2 class="sec"><u>December</u> <small>so far</small></h2>
+    return `<h2 class="sec"><u>${MONTH}</u> <small>${BEFORE ? 'starts Jan 1' : 'so far'}</small></h2>
       <div class="ledger">
         <div class="hd">Money in</div>
         ${INCOME.map(x => `<div class="row in"><span class="n">${x[0]}<small>${x[1]}</small></span><span class="v">${$m(x[2])}</span></div>`).join('')}
+        ${INCOME.length ? '' : '<div class="row in"><span class="n">nothing yet</span><span class="v">$0</span></div>'}
         <div class="hd">Money out</div>
-        <div class="row out"><span class="n">Fixed bills${chg(fix, fixLast)}</span><span class="v">${$m(fix)}</span></div>
+        <div class="row out"><span class="n">Fixed bills${FIXED.length ? chg(fix, fixLast) : '<small>not loaded yet</small>'}</span><span class="v">${$m(fix)}</span></div>
         ${FIXED.map(x => `<div class="row out" style="min-height:26px"><span class="n" style="font-size:16px;padding-left:16px">${x[0]}${chg(x[1], x[2])}</span><span class="v" style="font-size:17px">${$m(x[1])}</span></div>`).join('')}
         <div class="row out"><span class="n">Main card<small>weeks 1–${CUR + 1}</small></span><span class="v">${$m(card)}</span></div>
         <div class="row biz"><span class="n">Business<span class="stamp">NOT IN BUDGET</span></span><span class="v">${$m(BUSINESS)}</span></div>
@@ -99,32 +99,33 @@ const SECTIONS = [
       </div>
       <h3 class="sub" style="color:var(--blue);-webkit-text-stroke-color:var(--blue)">Business <small>running total, no limit</small></h3>
       <div class="bizbar"><i style="width:${Math.min(100, BUSINESS / 1000 * 100)}%"></i></div>
-      <p class="carry" style="color:var(--blue)">${$m(BUSINESS)} this month · resets Jan 1</p>
-      ${margin(`Fixed bills are ${$m(fix - fixLast)} more than November: electric &amp; gas went up with the cold.`)}`; } },
+      <p class="carry" style="color:var(--blue)">${$m(BUSINESS)} this month · resets ${MON[(M + 1) % 12]} 1</p>
+      ${margin(NOTE)}`; } },
   { flag: 'Payoffs', color: '#3f6a86', html: () => {
-    const pb = 1 - BOAT.left / BOAT.start, pc = 1 - CAP1.left / CAP1.start;
+    const pb = BOAT ? 1 - BOAT.left / BOAT.start : 0, pc = CAP1 ? 1 - CAP1.left / CAP1.start : 0;
     // the lake: shoreline, the dock at the right (paid off), the boat where the loan is now; mile markers = $ left
     const bx = 30 + pb * 250;
     const lake = `<svg class="lake" viewBox="0 0 320 110" aria-hidden="true">
       <path d="M6 70 C40 58 70 74 110 66 S190 58 230 68 S290 72 314 62 L314 104 L6 104 Z" fill="rgba(90,140,180,.18)" stroke="#1d1812" stroke-width="1.4"/>
       <path d="M20 86 h18 M70 92 h22 M130 84 h16 M190 94 h20 M250 86 h18" stroke="rgba(44,90,140,.5)" stroke-width="1.2" stroke-linecap="round"/>
       <g stroke="#1d1812" stroke-width="1.6" fill="none"><path d="M286 64 h28 M290 64 v14 M300 64 v14 M310 64 v14"/></g>
-      ${[0, .25, .5, .75].map(f => `<g transform="translate(${30 + f * 250} 50)"><path d="M0 0 v12" stroke="#1d1812" stroke-width="1.2"/><text x="0" y="-3" text-anchor="middle" font-size="10" font-family="Shadows Into Light Two" fill="#6b5f4a">${$m(BOAT.start * (1 - f))}</text></g>`).join('')}
+      ${[0, .25, .5, .75].map(f => `<g transform="translate(${30 + f * 250} 50)"><path d="M0 0 v12" stroke="#1d1812" stroke-width="1.2"/><text x="0" y="-3" text-anchor="middle" font-size="10" font-family="Shadows Into Light Two" fill="#6b5f4a">${BOAT ? $m(BOAT.start * (1 - f)) : ''}</text></g>`).join('')}
       <text x="300" y="44" text-anchor="middle" font-size="11" font-family="Shadows Into Light Two" fill="#2f6b3a">paid off</text>
       <g id="boat" transform="translate(${bx} 60)"><path d="M-16 0 h32 l-6 9 h-20 z" fill="#f3ecd8" stroke="#1d1812" stroke-width="1.5" stroke-linejoin="round"/><path d="M-2 0 v-16 l11 13 z" fill="#f3ecd8" stroke="#1d1812" stroke-width="1.3"/></g>
     </svg>`;
     const cells = Array.from({ length: 10 }, (_, i) => { const f = pc * 10 - i; return f >= 1 ? '<i class="f"></i>' : f > 0 ? `<i class="p" style="--p:${(f * 100).toFixed(0)}%"></i>` : '<i></i>'; }).join('');
-    const facts = o => `<div class="facts"><div><b>left</b>${$m(o.left)}</div><div><b>paid so far</b>${$m(o.start - o.left)} · ${Math.round((1 - o.left / o.start) * 100)}%</div><div><b>this month</b>${$m(o.thisMonth)}</div><div><b>paid off around</b>${o.payoff}</div></div>`;
+    const facts = o => !o ? empty('Balance not loaded yet.') : `<div class="facts"><div><b>left</b>${$m(o.left)}</div><div><b>paid so far</b>${$m(o.start - o.left)} · ${Math.round((1 - o.left / o.start) * 100)}%</div><div><b>this month</b>${$m(o.thisMonth)}</div><div><b>paid off around</b>${o.payoff}</div></div>`;
     return `<h2 class="sec"><u>Paying off</u></h2>
-      <div class="pay"><div class="top"><span class="ttl">The boat</span><span class="big">${$m(BOAT.left)} left</span></div>${lake}${facts(BOAT)}</div>
+      <div class="pay"><div class="top"><span class="ttl">The boat</span><span class="big">${BOAT ? $m(BOAT.left) + ' left' : ''}</span></div>${lake}${facts(BOAT)}</div>
       <div class="divide"></div>
-      <div class="pay"><div class="top"><span class="ttl">Capital One</span><span class="big">${$m(CAP1.left)} left</span></div>
+      <div class="pay"><div class="top"><span class="ttl">Capital One</span><span class="big">${CAP1 ? $m(CAP1.left) + ' left' : ''}</span></div>
         <div class="cbar">${cells}<span class="paid" id="paid">PAID</span></div>${facts(CAP1)}
-        <div class="tally">payments made: <span>${'|'.repeat(CAP1.payments).replace(/\|\|\|\|\|/g, '<s>||||</s> ')}</span></div></div>
-      ${margin(`At ${$m(CAP1.thisMonth)} a month Capital One is gone by ${CAP1.payoff}. Another $100 a month would bring it to about April.`)}`; } },
+        <div class="tally">payments made: <span>${'|'.repeat(CAP1 ? CAP1.payments : 0).replace(/\|\|\|\|\|/g, '<s>||||</s> ')}</span></div></div>
+      `; } },
   { flag: 'History', color: '#7a5a8a', html: () => {
     const lo = h => h.income - h.fixed - h.card - h.biz;
     const avg = HISTORY.reduce((a, h) => a + lo(h), 0) / HISTORY.length;
+    if (!HISTORY.length) return `<h2 class="sec"><u>Past months</u></h2>${empty('Each finished month lands here, starting with January 2027.')}`;
     return `<h2 class="sec"><u>Past months</u></h2>
       <p class="resets">Average left over: <b style="color:var(--green)">${$m(avg)}</b> a month</p>
       ${HISTORY.map(h => { const d = 2000 - h.card, pct = Math.min(130, h.card / 2000 * 100);
