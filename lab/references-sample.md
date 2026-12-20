@@ -1,8 +1,13 @@
-﻿# References
+# References
 <!-- Test copy for the pocket page (Jackson's LDC and service outlines; pictures in lab/cards/). The real file is references.md in the private repo; the agent keeps it.
      Format:  "## Section name · color"  starts a section (colors: green, blue, orange, rose, gray, red, teal, brown).
               "### Card title"           starts a card in that section.
               Lines under a card are its text. **bold** works. A section with no cards shows as "empty". -->
+
+## Meetings · green
+### Chairman (weekend meeting)
+Template · fill in the blanks
+![](cards/meetings-chairman.png)
 
 ## LDC · orange
 ### Do you remember the Tower of Babel?
@@ -51,3 +56,15 @@ Meeting for field service · 1 Cor. 3:9
 ### Words Seasoned With Salt
 Meeting for field service · Col. 4:6
 ![](cards/service-words-seasoned-with-salt.png)
+### The Contact Card and jw.org
+Meeting for field service · mwb18 April
+![](cards/service-contact-card.png)
+### Starting a Study With Introductory Bible Lessons
+Meeting for field service · Enjoy Life Forever
+![](cards/service-introductory-lessons.png)
+### The Man From the Decapolis
+Meeting for field service · Mark 5:19
+![](cards/service-man-from-decapolis.png)
+### Epaphras: Pray for Them by Name
+Meeting for field service · Col. 4:12
+![](cards/service-epaphras.png)
