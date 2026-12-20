@@ -66,6 +66,8 @@ body{opacity:1!important}
  mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 4px at 50% 100%,transparent 3.5px,#000 4px) bottom/9px 6px repeat-x}
 .rcpt .pin{position:absolute;top:-6px;left:50%;width:10px;height:10px;border-radius:50%;background:#b5523f;box-shadow:0 1px 1px rgba(0,0,0,.4)}
 .rcpt .r{display:flex;gap:8px}.rcpt .r .s{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcpt .r.more{display:none} .rcpt.open .r.more{display:flex} .rcpt.open .unroll{display:none}
+.rcpt .unroll{all:unset;display:block;width:100%;text-align:center;color:#777;font:12px/1.8 'Courier New',monospace;cursor:pointer}
 .rcpt .tot{border-top:1px dashed #999;margin-top:4px;padding-top:4px;font-weight:700}
 /* the month's 4 weeks as pen boxes */
 .weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 4px 0 14px}
@@ -159,7 +161,8 @@ function budget(spent, cur) { const allow = [500, 500, 500, 500], carry = [0, 0,
 const Y = 2026, M = 11, TODAY = 19;
 const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
 const SPENT = [455, 590, 0, 0];
-const CHARGES = [['Dec 16', 'Grocery store', 84.12], ['Dec 16', 'Gas station', 41.5], ['Dec 17', 'Pharmacy', 18.9], ['Dec 17', 'Grocery store', 96.4], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
+const CHARGES = [['Dec 16', 'Grocery store', 64.12], ['Dec 16', 'Gas station', 41.5], ['Dec 16', 'Bakery', 12.4], ['Dec 16', 'Parking', 8.1], ['Dec 17', 'Pharmacy', 18.9],
+  ['Dec 17', 'Grocery store', 76.4], ['Dec 17', 'Car wash', 20], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
 SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
 const B = budget(SPENT, CUR);
 const INCOME = [['Paycheck', 'BMO', 2100], ['Paycheck', 'BMO', 2100], ['Business', 'Chase', 1650]];
@@ -220,7 +223,8 @@ const SECTIONS = [
       <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} · resets ${DAYS[new Date(Y, M, b + 1).getDay()]}</div>${stamp(left / B.allow[CUR])}
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div>
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
-      <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
+      <div class="rcpt" id="rcpt"><span class="pin"></span>${CHARGES.slice().reverse().map((c, i) => `<div class="r${i >= 5 ? ' more' : ''}"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
+        ${CHARGES.length > 5 ? `<button type="button" class="r unroll">+ ${CHARGES.length - 5} more · tap to see all</button>` : ''}
         <div class="r tot"><span class="s">MAIN CARD · THIS WEEK</span><span>${SPENT[CUR].toFixed(2)}</span></div></div>
       <h3 class="sub">The month <small>$500 × 4 = $2,000</small></h3>
       <p class="resets">${MON[M] === 'Dec' ? 'December' : MON[M]}: weeks reset every <b>${resetDay(Y, M)}</b> · fresh start ${MON[(M + 1) % 12]} 1</p>
@@ -294,6 +298,10 @@ async function settle(i) {
     for (const f of [.4, .75, 1]) { boat.setAttribute('transform', `translate(${(30 + (x - 30) * f).toFixed(1)} 60)`); await wait(TICK); } } }
 const draw = i => { page.innerHTML = `<div class="sect">${SECTIONS[i].html()}</div>`; tabs.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i)); settle(i); };
 draw(cur);
+// the receipt unrolls (2 frames) to show every charge
+page.addEventListener('click', async e => { const u = e.target.closest('.unroll'); if (!u) return; const r = u.closest('.rcpt');
+  const more = [...r.querySelectorAll('.r.more')], half = Math.ceil(more.length / 2);
+  more.slice(0, half).forEach(m => m.style.display = 'flex'); u.style.display = 'none'; await wait(TICK); r.classList.add('open'); });
 tabs.addEventListener('click', async e => { const t = e.target.closest('.tab'); if (!t || busy) return; const i = +t.dataset.i; if (i === cur) return;
   busy = true; cur = i; draw(i); t.classList.remove('on'); t.classList.add('f1'); document.getElementById('content').scrollTop = 0;
   const s = page.querySelector('.sect');
