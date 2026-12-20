@@ -133,8 +133,20 @@ document.getElementById('jh').setAttribute('d', JH_PATH);
 initMenu(document.getElementById('items'), () => {});
 </script>
 <script>
-// the filing system (made up, for the test): categories, each with cards. Card text allows **bold** and new lines.
-const FILE = [
+// the filing system is read from a plain file the agent keeps (Jackson adds sections and cards by asking the agent).
+// Here: references-sample.md (made up). Later: references.md in the private repo. "## Name · color" = a section,
+// "### Title" = a card, the lines under it = its text (**bold** works).
+const COLORS = { green: '#7aa36b', blue: '#5f8fb5', orange: '#c08a3e', rose: '#b5687a', gray: '#8a8579', red: '#b5523f', teal: '#4f9a92', brown: '#8a6a45' };
+function parseFile(text) { const out = []; let card = null;
+  for (const raw of text.replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').split('\n')) { const line = raw.trimEnd();
+    let m;
+    if ((m = /^##\s+(.+?)(?:\s+·\s+(\w+))?\s*$/.exec(line)) && !line.startsWith('###')) { out.push({ k: m[1], c: COLORS[(m[2] || '').toLowerCase()] || COLORS.gray, cards: [] }); card = null; }
+    else if ((m = /^###\s+(.+)$/.exec(line)) && out.length) { card = { t: m[1].trim(), b: '' }; out.at(-1).cards.push(card); }
+    else if (card && line.trim()) card.b += (card.b ? '\n' : '') + line.trim(); }
+  return out; }
+let FILE = [];
+fetch('references-sample.md', { cache: 'no-store' }).then(r => r.text()).then(t => { FILE = parseFile(t); }).catch(() => { FILE = BUILTIN; });
+const BUILTIN = [
   { k: 'Meetings', c: '#7aa36b', cards: [
     { t: 'Chairman', b: '**Opening:** welcome, song, prayer.\n**Talk:** introduce the speaker and the talk.\n**After:** thank him, next week\'s talk, hand off to the Watchtower.' },
     { t: 'Cart witnessing', b: 'Set up 15 min early.\nTwo per cart.\nLog placements after.' } ] },
@@ -152,11 +164,10 @@ const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
 const $ = id => document.getElementById(id), pocket = $('pocket'), sheet = $('sheet'), veil = $('veil'), card2 = $('card2'), veil2 = $('veil2');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-const total = FILE.reduce((a, f) => a + f.cards.length, 0);
 let moving = false, cat = null;
 
 // the index: every category with a coloured file tab, how many cards, and the first few titles
-function drawIndex() { cat = null;
+function drawIndex() { cat = null; const total = FILE.reduce((a, f) => a + f.cards.length, 0);
   sheet.innerHTML = `<span class="no">FILE NO. 1</span><h1>REFERENCE FILE</h1><div class="sub">${FILE.length} sections · ${total} cards</div>
     <ul class="cats">${FILE.map((f, i) => `<li><button type="button" data-cat="${i}"><span class="tab" style="background:${f.c}"></span>
       <span class="nm">${esc(f.k)}<span class="ln">${f.cards.length ? f.cards.slice(0, 3).map(c => esc(c.t)).join(' · ') : 'empty'}</span></span><span class="ct">${f.cards.length}</span></button></li>`).join('')}</ul>
