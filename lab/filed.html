@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Filed-for-you note test · Field Notes</title>
+<link rel="stylesheet" href="../next/css/fonts.css">
+<link rel="stylesheet" href="../next/css/app.css">
+<style>
+/* TEST (2026-11-29, Jackson's idea): new items from the agent wait as a stack of sticky notes inside the cover.
+   Tap the stack: the top note comes off and gets big, with a menu of what to do with it. Sample items only. */
+body{opacity:1!important}
+/* the stack, stuck in the open part of the inside cover between the contents and "Vol. 1" */
+.inbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px;padding:26px 12px 16px 0}
+.stack{all:unset;cursor:pointer;position:relative;display:block;width:min(50vw,190px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.stack .n{position:absolute;inset:0;border-radius:2px;background-image:url(../next/assets/paper.jpg)!important;background-size:260% auto!important;background-blend-mode:multiply;outline:1px solid rgba(29,24,18,.12);box-shadow:0 1px 1.5px rgba(40,30,10,.35),0 6px 10px -6px rgba(40,30,10,.45)}
+.stack .n::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:rgba(120,90,10,.07)}   /* the sticky strip */
+.stack .top{filter:url(#listpen);padding:24px 14px 10px;box-sizing:border-box;font-family:var(--list);font-size:22px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
+/* how many: a number written in red pen with a scribbled circle */
+.stack .count{position:absolute;left:-14px;top:-16px;width:42px;height:38px;color:#c9442d;font:400 27px/39px var(--head);text-align:center;-webkit-text-stroke:.75px #c9442d;filter:url(#listpen);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 38'%3E%3Cpath d='M13 6C21 1.6 33 3 37.5 11.5C41.6 20 35 33 22 34.6C10 36 2.6 27 3.6 17.4C4.4 10 10.4 5 18.6 4.2C24 3.8 29 5.6 31.4 8.4' fill='none' stroke='%23c9442d' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 5.4C25 3 35.6 7.4 38 16.6C39.6 24 34 31 26 33.4' fill='none' stroke='%23c9442d' stroke-width='1.1' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.stack[hidden]{display:none}
+.sorted{filter:url(#listpen);font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
+
+/* the pen clipped onto the top edge of the cover: tap it to write a new item */
+.newpen{all:unset;cursor:pointer;position:absolute;right:12px;top:-8px;width:55px;height:550px;z-index:5;transform:rotate(2.5deg);transform-origin:50% 0;-webkit-tap-highlight-color:transparent}
+/* about life size on a phone; its clip goes up over the top edge of the cover */
+.newpen img{display:block;width:100%;height:100%;pointer-events:none}
+.newpen.up{transform:translate(-6px,14px) rotate(-4deg)}   /* unclipped and picked up (one drawing on the beat) */
+/* writing on a blank note: handwriting on faint ruled lines */
+.write{all:unset;display:block;width:100%;box-sizing:border-box;min-height:2.4em;font-family:var(--list);font-size:27px;line-height:1.18;color:var(--ink);-webkit-text-stroke:.35px var(--ink);
+ background:repeating-linear-gradient(transparent 0 calc(1.18em - 1.5px),rgba(90,110,150,.28) calc(1.18em - 1.5px) 1.18em);margin:0 0 10px;white-space:pre-wrap}
+.write::placeholder{color:#9a8a68}
+
+/* the big note. It moves in steps on the ~6-a-second beat (set from the script, never a smooth transition); the
+   ink-pen filter only goes on once it has landed (no live filters on anything moving). */
+.veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none}
+.veil.on{pointer-events:auto}
+.big{background-image:url(../next/assets/paper.jpg)!important;background-size:180% auto!important;background-blend-mode:multiply;outline:1px solid rgba(29,24,18,.12);position:fixed;left:50%;top:50%;width:min(86vw,380px);box-sizing:border-box;padding:34px 22px 20px;border-radius:3px;
+ transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 2px 3px rgba(40,30,10,.35),0 18px 30px -12px rgba(40,30,10,.55);color:var(--ink)}
+.big::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:rgba(120,90,10,.07)}
+.big.out{visibility:hidden;pointer-events:none}
+.big.landed .what,.big.landed .pen span,.big.landed .guess,.big.landed .from,.big.landed .k{filter:url(#listpen)}
+.big .from{font:400 22px/1.1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin-bottom:8px}
+.big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
+.big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
+.row .k{font:400 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
+/* choices are just words written on the note; the picked one gets a pen circle drawn around it */
+.pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
+.pen .ring{position:absolute;left:-9px;top:-4px;width:calc(100% + 17px);height:calc(100% + 7px);overflow:visible;pointer-events:none}
+.pen .ring path{fill:none;stroke:#1d1812;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len,2000);stroke-dashoffset:0}
+/* a new pick: the circle is drawn around it in three strokes of the pen (on the beat, not smooth) */
+.pen .ring.draw path{animation:ring 668ms steps(4,end) both}
+@keyframes ring{from{stroke-dashoffset:var(--len,2000)}to{stroke-dashoffset:0}}
+/* switching to To-do: the importance line is written in, top to bottom, in steps */
+.big{perspective:700px}
+.row.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
+.row.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
+@keyframes unfold{0%{transform:rotateX(-90deg);max-height:0;margin-top:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:40px;opacity:.85}100%{transform:rotateX(0);max-height:90px;opacity:1}}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
+/* "File it" with a hand-drawn arrow; "Toss" crossed through */
+.acts .file::after{content:" \2192";font-family:var(--list)}
+.acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
+/* the little month page that unfolds for "Pick a day" (folds like the importance line, in steps) */
+.month{margin:6px 0 2px;padding:6px 4px 4px;border-top:1.4px dashed rgba(29,24,18,.35);border-bottom:1.4px dashed rgba(29,24,18,.35)}
+.month.in{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) both}
+.month.out{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) reverse both}
+@keyframes unfoldPage{0%{transform:rotateX(-90deg);max-height:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:160px;opacity:.85}100%{transform:rotateX(0);max-height:480px;opacity:1}}
+.month{overflow:hidden}
+.tgrid{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:0}
+.trow{display:flex;justify-content:space-around;margin-top:4px}
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
+.wd{font:400 15px var(--list);color:#7a5a22}
+.pen.day{padding:2px 0 0;font-size:18px;text-align:center}
+.pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
+.big{max-height:calc(100dvh - 24px);overflow:auto}
+/* the notify-before bell beside the date line: faint when off; it rings (two wiggles on the beat) when tapped */
+.big .guess{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bell{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;opacity:.38;padding:2px 2px 0}
+.bell.on{opacity:1}
+.bell span{font-family:var(--list);font-size:16px;color:#5a4a2a}
+.bell svg{transform-origin:50% 12%}
+.bell.ring svg{animation:ring2 334ms steps(2,end) both}
+@keyframes ring2{0%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}100%{transform:rotate(0)}}
+/* the marks: green highlighter, red pen underline (one or two wobbly lines), bold = pressed harder */
+.hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
+.u1,.u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
+.u1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4C10 3 20 5.4 30 4.2S50 3 60 4.6' fill='none' stroke='%23c9442d' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.u2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10'%3E%3Cpath d='M0 3C10 2 20 4.4 30 3.2S50 2 60 3.6M0 7.6C12 6.8 22 8.6 34 7.4S52 7 60 8' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.b{-webkit-text-stroke:1.15px var(--ink)}
+/* TEST (2026-12-19): the "Filed for you" note. Information only: a pale-blue sticky on top of the stack summing up
+   what the agent filed on its own (no inbox). Tap it: it comes up big with the list; "Got it" crumples it away.
+   No sorting and no undo on it (Jackson undoes things by telling the agent). */
+.stack .top.info{padding-top:20px}
+.stack .top.info b{display:block;font:400 25px/1.1 var(--head);font-weight:400;color:#2f4f6e;-webkit-text-stroke:.5px #2f4f6e;margin-bottom:4px}
+.stack .top.info small{font-size:19px;color:#4a5a6a}
+#big.info .from{color:#2f4f6e;-webkit-text-stroke:.45px #2f4f6e;font-size:28px;margin-bottom:2px}
+#big.info .sum{font-family:var(--list);font-size:17px;color:#4a5a6a;margin:0 0 10px}
+#big.info ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+#big.info li{display:flex;gap:8px;font-family:var(--list);font-size:22px;line-height:1.15;-webkit-text-stroke:.3px var(--ink)}
+#big.info li .d{flex:0 0 auto;color:#6b5f4a}
+#big.info li small{display:block;font-size:16px;color:#5a4a2a;-webkit-text-stroke:0;margin-top:1px}
+#big.info .w span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#big.info .acts{justify-content:flex-end}
+.big.landed .sum,.big.landed li{filter:url(#listpen)}
+.hint{position:fixed;right:8px;bottom:8px;font:400 15px var(--list);color:#6b5f4a;white-space:nowrap}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<nav class="cover" aria-label="Menu" style="position:fixed">
+ <div class="card">
+  <div class="box"><span class="label">This book is property of:</span>
+   <div class="owner" role="img" aria-label="J. H."><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div>
+   <div class="dash"></div></div>
+  <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
+  <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
+  <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
+  <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><img src="pen.svg" alt="" draggable="false"></button>
+  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
+ </div>
+ <div class="spine"></div>
+ <div class="rest"></div>
+</nav>
+<div class="veil" id="veil"></div>
+<div class="big out" id="big" role="dialog" aria-label="Inbox note"></div>
+<div class="hint">test · sample items</div>
+<script type="module">
+import { JH_PATH } from '../next/js/jh.js';
+import { initMenu } from '../next/js/menu.js';
+document.getElementById('jh').setAttribute('d', JH_PATH);
+initMenu(document.getElementById('items'), () => {});
+
+// sample items, with the agent's best guess for each (made up, for the test)
+const ITEMS = [
+  { from: 'Email · dentist office', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-03', time: '2:00 pm', theo: false, imp: 0 },
+  { from: 'WhatsApp · cart group', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-05', time: '9:00 am', theo: true, imp: 0 },
+  { from: 'Email · state DMV', what: 'Renew car registration', kind: 'todo', due: '2026-12-15', theo: false, imp: 2 },
+  { from: 'Your capture', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
+  { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-02', due: '2026-12-03', theo: true, imp: 1 },
+];
+const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
+// each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
+const MESS = [[-3, 0, 0], [6, 9, -5], [-7, -10, 3], [9, 6, -11]];
+const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
+let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
+// the "Filed for you" note: what the agent filed straight in since you last looked (made up). It sits on top.
+const FILED = { info: true, color: '#dfe9f1', since: 'Since Thursday', items: [
+  { what: 'Pay the water bill', kind: 'todo', when: 'due Mon Dec 28', imp: 1 },
+  { what: 'Family worship', kind: 'schedule', when: 'Mon Dec 21 · 7:00 pm', theo: true },
+  { what: 'Change the furnace filter', kind: 'todo', when: 'due Sat Jan 2', imp: 0 },
+  { what: 'Prepare Watchtower reading', kind: 'todo', when: 'due Sat Jan 9', imp: 2, theo: true },
+] };
+queue.unshift(FILED);
+
+function drawStack() {
+  if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }
+  const n = Math.min(queue.length, 4);
+  stack.innerHTML = Array.from({ length: n }, (_, k) => { const i = n - 1 - k, it = queue[i];
+    const face = it.info ? `<b>Filed for you</b><small>${it.items.length} things</small>` : it.what;
+    return `<span class="n${i === 0 ? ' top' : ''}${i === 0 && it.info ? ' info' : ''}" style="background:${it.color};transform:translate(${MESS[i][1]}px,${MESS[i][2]}px) rotate(${MESS[i][0]}deg)">${i === 0 ? face : ''}</span>`; }).join('') +
+    `<span class="count">${queue.length}</span>`;
+}
+// the marks on the item's words, live while choosing
+// highlight on the outside, pen underline + bold on the inside, so both can show at once
+const marked = it => `<span class="${it.theo ? 'hl' : ''}"><span class="${[it.kind === 'todo' ? ['', 'u1', 'u2'][it.imp] : '', it.bold ? 'b' : ''].join(' ')}">${it.what}</span></span>`;
+// each circle is stretched to fit its word, so its pen line is measured on screen to draw all the way around
+const measureRings = () => big.querySelectorAll('.ring path').forEach(p => { const pen = p.closest('.pen'), sx = (pen.offsetWidth + 17) / 100, sy = (pen.offsetHeight + 7) / 40, n = 48; let len = 0, prev = null;
+  for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(p.getTotalLength() * i / n), x = q.x * sx, y = q.y * sy;   // layout size, not affected by the note's tilt or zoom
+    if (prev) len += Math.hypot(x - prev[0], y - prev[1]); prev = [x, y]; }
+  p.style.setProperty('--len', Math.ceil(len + 4) + 'px'); });
+const RING = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
+let justPicked = '';   // the choice just tapped (its circle gets drawn in)
+let cur = null;   // the note that's open: the top of the stack, or a blank one from the pen
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// ---- dates (decided 2026-11-29): a to-do can have a "do it on" day and a "due by" day; a calendar item has its day
+// (and time). Picked with quick words, or "Pick a day" unfolds a little month page. The pond ignores dates. ----
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const plus = n => { const d = day0(); d.setDate(d.getDate() + n); return iso(d); };
+const QUICK = { today: () => plus(0), tomorrow: () => plus(1), week: () => plus((6 - day0().getDay() + 7) % 7) };   // "this week" = by Saturday
+const asDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = s => { const d = asDate(s); return `${DAYS[d.getDay()]} ${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const quickOf = s => Object.keys(QUICK).find(k => QUICK[k]() === s);
+// the line under the item, written small
+const when = it => it.kind === 'schedule' ? (it.on ? `on ${fmt(it.on)}${it.time ? ' · ' + it.time : ''}` : 'no day yet')
+  : [it.do && `do ${fmt(it.do)}`, it.due && `due ${fmt(it.due)}`].filter(Boolean).join(' · ') || 'no date';
+// a little month page, unfolded under the line that asked for it
+function monthPage(it, key, opening) { const sel = it[key], m = it.month || asDate(sel || iso(day0())), y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y, mo, 1).getDay(), n = new Date(y, mo + 1, 0).getDate(), today = iso(day0());
+  let cells = Array(first).fill('<span></span>');
+  for (let d = 1; d <= n; d++) { const s = iso(new Date(y, mo, d));
+    cells.push(`<button type="button" class="pen day${s === today ? ' today' : ''}" aria-pressed="${s === sel}" data-day="${key}:${s}"><span>${d}</span>${s === sel ? RING(`data-day="${key}:${s}"` === justPicked) : ''}</button>`); }
+  return `<div class="month${opening ? ' in' : ''}"><div class="mhead"><button type="button" class="pen" data-mon="-1"><span>&lsaquo;</span></button><span class="mname">${MONTHS[mo]} ${y}</span><button type="button" class="pen" data-mon="1"><span>&rsaquo;</span></button></div>
+    <div class="mgrid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div></div>`; }
+function dateRow(it, key, label, withWeek, pen) { const v = it[key], q = v && quickOf(v), picked = v && !q;
+  const opts = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ...(withWeek ? [['week', 'This week']] : [])];
+  return `<div class="row"><span class="k">${label}</span>${opts.map(([k, t]) => pen(q === k, t, `data-when="${key}:${k}"`)).join('')}
+    ${pen(picked || it.pick === key, picked ? fmt(v) : 'Pick a day', `data-when="${key}:pick"`)}${key === 'on' ? '' : pen(!v, 'None', `data-when="${key}:none"`)}</div>` +
+    (it.pick === key ? monthPage(it, key, justPicked === `data-when="${key}:pick"`) : ''); }
+// a time for calendar items: "At..." with No time, or "Pick a time" unfolding hours, minutes and am/pm
+const parseT = t => { const m = /^(\d+):(\d+) (am|pm)$/.exec(t || ''); return m ? { h: +m[1], m: +m[2], ap: m[3] } : null; };
+const showT = ({ h, m, ap }) => `${h}:${String(m).padStart(2, '0')} ${ap}`;
+function timeRow(it, pen) { const t = parseT(it.time), opening = justPicked === 'data-time="pick"';
+  let html = `<div class="row"><span class="k">At...</span>${pen(!it.time && it.pick !== 'time', 'No time', 'data-time="none"')}${pen(!!it.time || it.pick === 'time', it.time || 'Pick a time', 'data-time="pick"')}</div>`;
+  if (it.pick === 'time') html += `<div class="month${opening ? ' in' : ''}">
+    <div class="tgrid">${Array.from({ length: 12 }, (_, i) => i + 1).map(h => pen(t?.h === h, String(h), `data-time="h:${h}"`).replace('class="pen"', 'class="pen day"')).join('')}</div>
+    <div class="trow">${[0, 15, 30, 45].map(m => pen(t && t.m === m, ':' + String(m).padStart(2, '0'), `data-time="m:${m}"`)).join('')}</div>
+    <div class="trow">${['am', 'pm'].map(a => pen(t?.ap === a, a, `data-time="ap:${a}"`)).join('')}${pen(false, 'Done', 'data-time="done"')}</div></div>`;
+  return html; }
+// notify before: a little bell beside the date line; each tap moves to the next choice. With a time: at the time,
+// 15 min, 1 hr or 1 day before; without one: that morning or the day before. Faint when off.
+const BELL = '<svg viewBox="0 0 20 22" width="19" height="21" aria-hidden="true"><path d="M10 2.4c.9 0 1.4.6 1.4 1.3C14.4 4.6 15.8 7.4 15.6 10.6c-.1 2.4.6 4 2 5.2.4.4.2 1-.3 1H2.8c-.6 0-.8-.6-.4-1 1.4-1.2 2.1-2.8 2-5.2C4.2 7.4 5.6 4.6 8.6 3.7c0-.7.5-1.3 1.4-1.3z" fill="none" stroke="#1d1812" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.8 18.6c.4 1.3 1.2 1.9 2.2 1.9s1.8-.6 2.2-1.9" fill="none" stroke="#1d1812" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const NOTIFY = { timed: [null, 'at the time', '15 min before', '1 hr before', '1 day before'], untimed: [null, 'that morning', '1 day before'] };
+const hasDate = it => it.kind === 'schedule' ? !!it.on : !!(it.do || it.due);
+const notifyList = it => NOTIFY[it.kind === 'schedule' && it.time ? 'timed' : 'untimed'];
+const bell = it => hasDate(it) ? `<button type="button" class="bell${it.notify ? ' on' : ''}${justPicked === 'data-bell' ? ' ring' : ''}" data-bell aria-label="Notify before">${BELL}${it.notify ? `<span>${it.notify}</span>` : ''}</button>` : '';
+// the info note: a list of what was filed, each with the same marks it got (highlight, red underlines), and "Got it"
+const lineMarks = x => `<span class="${x.theo ? 'hl' : ''}"><span class="${x.kind === 'todo' ? ['', 'u1', 'u2'][x.imp] : ''}">${x.what}</span></span>`;
+function drawInfo(it) {
+  big.innerHTML = `<div class="from">Filed for you</div><p class="sum">${it.since} · ${it.items.length} things went straight onto your list</p>
+    <ul>${it.items.map(x => `<li><span class="d">–</span><span class="w">${lineMarks(x)}<small>${x.kind === 'todo' ? 'to-do' : 'calendar'} · ${x.when}</small></span></li>`).join('')}</ul>
+    <div class="acts"><button type="button" class="pen file" data-act="toss">Got it</button></div>`; }
+function drawBig() { const it = cur;
+  big.style.background = it.color; big.classList.toggle('info', !!it.info);
+  if (it.info) return drawInfo(it);
+  const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
+  const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
+  big.innerHTML = `<div class="from">${it.from}</div>
+    ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess"><span>${when(it)}</span>${bell(it)}</div>
+    <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
+    ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
+    ${it.kind === 'schedule' ? dateRow(it, 'on', 'When?', false, pen) + timeRow(it, pen) : dateRow(it, 'do', 'Do it on...', false, pen) + dateRow(it, 'due', 'Due by...', true, pen)}
+    <div class="row"><span class="k">Mark it</span>${pen(it.theo, 'Theocratic', 'data-theo')}${pen(it.bold, '<b>Bold</b>', 'data-bold')}</div>
+    <div class="acts"><button type="button" class="pen toss" data-act="toss">Toss</button><button type="button" class="pen file" data-act="file">File it</button></div>`; measureRings();
+  big.querySelector('.write')?.addEventListener('input', e => { it.what = e.target.value; }); }
+// ---- motion: a few drawings on the ~6-a-second beat, like everything else in the app ----
+const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
+let moving = false;
+// where the stack is, as an offset from the screen centre, and how big the stack's note is next to the big one
+let origin = stack;   // where the note comes from and goes back to
+const fromStack = () => { const s = origin.getBoundingClientRect(), b = big.getBoundingClientRect();
+  return { dx: s.left + s.width / 2 - innerWidth / 2, dy: s.top + s.height / 2 - innerHeight / 2, k: s.width / b.width }; };
+const at = (dx, dy, rot, k) => big.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(${k})`;
+async function steps(frames, veilTo) { for (const [dx, dy, rot, k, v] of frames) { at(dx, dy, rot, k); veil.style.opacity = v; await sleep(TICK); } }
+async function open() { if (!queue.length || moving) return; moving = true; origin = stack; cur = queue[0]; justPicked = ''; drawBig(); big.classList.remove('landed');
+  at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
+  // peels off the stack, comes up, lands big
+  await steps([[s.dx, s.dy, -4, s.k, .1], [s.dx * .45, s.dy * .45, 4, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
+  big.classList.add('landed'); moving = false; }
+async function close(how) { if (moving) return; if (how === 'file' && cur.isNew && !cur.what.trim()) return big.querySelector('.write')?.focus();
+  moving = true; const it = cur; if (!it.isNew) queue.shift(); big.classList.remove('landed');
+  if (how === 'toss')   // crumpled smaller and smaller, then gone
+    await steps([[0, 30, 8, .7, .3], [-20, 110, -18, .4, .18], [-40, 190, 30, .16, .06]]);
+  else {                 // filed: swept up and off to the side
+    const w = innerWidth; await steps([[w * .12, -60, 5, .8, .3], [w * .32, -170, 10, .55, .18], [w * .55, -300, 14, .35, .06]]); }
+  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0;
+  console.log(how === 'toss' ? 'tossed' : 'filed', it); drawStack(); newpen.classList.remove('up'); moving = false; }
+// tap outside: it goes back down on the stack
+async function putBack() { if (moving) return; moving = true; big.classList.remove('landed'); const s = fromStack();
+  await steps([[s.dx * .45, s.dy * .45, 3, (s.k + 1) * .52, .2], [s.dx, s.dy, -4, s.k, .05]]);
+  big.classList.add('out'); veil.classList.remove('on'); veil.style.opacity = 0; newpen.classList.remove('up'); moving = false; }
+stack.addEventListener('click', open);
+veil.addEventListener('click', putBack);
+big.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || moving) return; const it = cur;
+  justPicked = [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => a.value === '' ? a.name : `${a.name}="${a.value}"`).join(' ');
+  // switching to the calendar: the importance line folds back up first (3 drawings), then it's gone
+  if (b.dataset.kind === 'schedule' && it.kind === 'todo') { const row = big.querySelector('[data-imp]')?.closest('.row');
+    if (row) { moving = true; row.classList.remove('in'); void row.offsetWidth; row.classList.add('out'); await sleep(501); moving = false; } }
+  if ('bell' in b.dataset) { const L = notifyList(it); it.notify = L[(L.indexOf(it.notify ?? null) + 1) % L.length]; return drawBig(); }
+  if (b.dataset.time) { const [part, v] = b.dataset.time.split(':');
+    if (part === 'pick') { if (it.pick === 'time') { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = 'time'; } return drawBig(); }
+    if (part === 'none' || part === 'done') { if (it.pick) await foldMonth(); it.pick = null; if (part === 'none') it.time = null; justPicked = ''; return drawBig(); }
+    const t = parseT(it.time) || { h: 9, m: 0, ap: 'am' }; t[part] = part === 'ap' ? v : +v; it.time = showT(t); if (!notifyList(it).includes(it.notify)) it.notify = null; return drawBig(); }
+  if (b.dataset.when) { const [key, v] = b.dataset.when.split(':');
+    if (v === 'pick') { if (it.pick === key) { await foldMonth(); it.pick = null; } else { if (it.pick) await foldMonth(); it.pick = key; it.month = null; } return drawBig(); }
+    if (it.pick) { await foldMonth(); it.pick = null; }
+    it[key] = v === 'none' ? null : QUICK[v](); return drawBig(); }
+  if (b.dataset.day) { const [key, v] = b.dataset.day.split(':'); it[key] = v; drawBig(); await sleep(668); await foldMonth(); it.pick = null; justPicked = ''; return drawBig(); }
+  if (b.dataset.mon) { const m = it.month || asDate(it[it.pick] || iso(day0())); it.month = new Date(m.getFullYear(), m.getMonth() + +b.dataset.mon, 1); justPicked = ''; return drawBig(); }
+  // switching kinds carries the date over (to-do "due by" <-> calendar day)
+  if (b.dataset.kind && b.dataset.kind !== it.kind) { it.pick = null; if (b.dataset.kind === 'schedule') it.on = it.on || it.due || it.do || null; else it.due = it.due || it.on || null; }
+  if (b.dataset.kind) it.kind = b.dataset.kind; else if (b.dataset.imp) it.imp = +b.dataset.imp;
+  else if ('theo' in b.dataset) it.theo = !it.theo; else if ('bold' in b.dataset) it.bold = !it.bold;
+  else if (b.dataset.act) return close(b.dataset.act);
+  drawBig(); });
+// the month page folds back up (3 drawings) before it goes
+async function foldMonth() { const m = big.querySelector('.month'); if (!m) return; moving = true; m.classList.remove('in'); void m.offsetWidth; m.classList.add('out'); await sleep(501); moving = false; }
+// the pen: picked up (one drawing), then a blank note comes up from it to write on
+const newpen = document.getElementById('newpen');
+newpen.addEventListener('click', async () => { if (moving) return; moving = true; newpen.classList.add('up'); await sleep(TICK);
+  origin = newpen; cur = { from: 'New · from you', what: '', kind: 'todo', imp: 0, theo: false, bold: false, isNew: true, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  justPicked = ''; drawBig(); big.classList.remove('landed'); at(0, 0, 0, 1); const s = fromStack(); big.classList.remove('out'); veil.classList.add('on');
+  await steps([[s.dx, s.dy, 6, s.k, .1], [s.dx * .45, s.dy * .45, -3, (s.k + 1) * .52, .25], [0, 0, -1.2, 1, .38]]);
+  big.classList.add('landed'); moving = false; newpen.classList.remove('up'); big.querySelector('.write')?.focus(); });
+drawStack();
+</script>
+</body>
+</html>
