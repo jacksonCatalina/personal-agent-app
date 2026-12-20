@@ -22,7 +22,7 @@ body{opacity:1!important}
 .fin .margin{position:relative;margin:16px 6px 4px 22px;padding:6px 10px;font:400 17px/1.25 var(--list);color:#7a4b1c;-webkit-text-stroke:.3px currentColor;border-left:2px solid #d9a63e;transform:rotate(-1deg);filter:url(#listpen)}
 .fin .margin::before{content:"note:";display:block;font-size:13px;letter-spacing:1px;color:#a07a3a}
 /* ---- Week: the envelope ---- */
-.envwrap{position:relative;padding-top:34px}
+.envwrap{position:relative;padding-top:8px}
 .envwrap .env{margin-top:0}
 .bills{position:absolute;top:0;left:34px;right:40px;height:60px;display:flex;justify-content:center;gap:2px}
 .bill{position:relative;width:54px;height:58px;transform:rotate(var(--r));border:1.3px solid #2f4a2a;border-radius:2px;
@@ -38,11 +38,12 @@ body{opacity:1!important}
 .env .day{position:relative;padding:3px 0 4px;text-align:center;border:1.3px solid #2a1e10;border-radius:4px 2px 5px 3px/3px 5px 2px 4px;background:rgba(250,244,228,.35)}
 .env .day.done{background:repeating-linear-gradient(-55deg,rgba(40,30,20,.14) 0 1px,transparent 1px 5px)}
 .env .day.now{border-width:2px}
-.env .day.now::after{content:"";position:absolute;inset:-5px -3px;border:1.4px solid var(--red);border-radius:50%;transform:rotate(-4deg)}
-.env .dl{font:400 12px var(--list);color:#3a2a14;filter:url(#listpen)}
-.env .da{font:400 15px var(--list);-webkit-text-stroke:.35px currentColor;filter:url(#listpen)}
-.env .ds{font:400 12px var(--list);min-height:14px;color:#3a2a14;filter:url(#listpen)}
-.env .ds.ok{color:var(--green)} .env .ds.over{color:var(--red)}
+.env .day.now::after{content:"";position:absolute;inset:-4px -3px;border:1.4px solid var(--red);border-radius:7px 4px 8px 5px;transform:rotate(-2deg)}
+.env .dl{font:400 13px var(--list);color:#2a1e10;-webkit-text-stroke:.25px currentColor;filter:url(#listpen)}
+.env .da{font:400 16px var(--list);-webkit-text-stroke:.45px currentColor;filter:url(#listpen)}
+.env .ds{font:400 13px var(--list);min-height:15px;color:#2a1e10;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.env .ds.ok{color:#1f4f28} .env .ds.over{color:#a3301c}
+.env .day.done{background:rgba(250,244,228,.2)!important}
 .env{position:relative;margin:14px 8px 6px 16px;min-height:150px;border-radius:3px;transform:rotate(-1.2deg);cursor:pointer;
  background:#c49a63 url(assets/paper.jpg) 0 0/220% auto;background-blend-mode:multiply;box-shadow:0 2px 3px rgba(40,25,5,.35)}
 .env::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 52%);background:#b38650;opacity:.85}
@@ -63,14 +64,14 @@ body{opacity:1!important}
 /* the month's 4 weeks as pen boxes */
 .weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 4px 0 14px}
 .wbox{position:relative;padding:5px 4px 6px;text-align:center;border:1.6px solid var(--ink);border-radius:6px 3px 7px 4px/4px 7px 3px 6px;min-height:84px}
-.wbox .d{font:400 13px var(--list);color:#6b5f4a;filter:url(#listpen)}
-.wbox .a{font:400 20px var(--list);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
-.wbox .s{font:400 14px var(--list);color:#6b5f4a;filter:url(#listpen)}
-.wbox .m{font:400 14px var(--list);filter:url(#listpen)}
-.wbox.done{background:repeating-linear-gradient(-55deg,rgba(40,30,20,.12) 0 1px,transparent 1px 6px)}
+.wbox .d{font:400 14px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.wbox .a{font:400 22px var(--list);-webkit-text-stroke:.6px currentColor;filter:url(#listpen)}
+.wbox .s{font:400 15px/1.15 var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.wbox .m{font:400 15px/1.15 var(--list);-webkit-text-stroke:.4px currentColor;margin-top:2px;filter:url(#listpen)}
+.wbox.done{background:rgba(29,24,18,.05)}
 .wbox .ok{color:var(--green)} .wbox .over{color:var(--red)}
 .wbox.now{border-width:2.4px}
-.wbox.now::after{content:"";position:absolute;inset:-7px -5px;border:1.6px solid var(--red);border-radius:50%;transform:rotate(-3deg)}
+.wbox.now::after{content:"";position:absolute;inset:-5px;border:1.6px solid var(--red);border-radius:10px 6px 12px 7px/7px 12px 6px 10px;transform:rotate(-1.5deg)}
 .wbox.over::before{content:"";position:absolute;right:-6px;top:-8px;width:22px;height:22px;border:1.6px solid var(--red);border-radius:50%}
 .carry{font:400 14px var(--list);color:var(--green);text-align:center;filter:url(#listpen)}
 /* ---- Month: the ledger ---- */
@@ -175,7 +176,7 @@ const SECTIONS = [
           : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
     const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
     return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
-      <div class="envwrap">${bills(B.allow[CUR], SPENT[CUR])}<div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4</div>
+      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4</div>
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div>
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
       <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
