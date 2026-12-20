@@ -154,7 +154,7 @@ function bills(allow, spent) {
   while (rest > 0.5) { const v = Math.min(100, rest); const used = Math.min(v, Math.max(0, sp)); out.push([v, used]); rest -= v; sp -= used; }
   return `<div class="bills">${out.map(([v, used], i) => { const cls = used >= v - 0.5 ? ' gone' : used > 0 ? ' torn' : '';
     const keep = Math.round((1 - used / v) * 100);
-    const cut = cls === ' torn' ? Math.round((100 - keep) / 100 * 26) : 0;
+    const cut = cls === ' torn' ? Math.round((100 - keep) / 100 * 12) : 0;
     return `<div class="bill${cls}" style="--r:${[-6, 3, -2, 5, -4, 2][i % 6]}deg;--cut:${cut}px"><span>$${Math.round(cls === ' torn' ? v - used : v)}</span></div>`; }).join('')}</div>`; }
 // the week's daily budget, drawn on the envelope: same rule as the month (this week's allowance split evenly over its
 // days; whatever a finished day leaves or overspends is split over the days still to come)
