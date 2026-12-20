@@ -21,9 +21,19 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
 /* the corner pocket: a kraft triangle stapled across the bottom-right corner. Blank cards stick out of its open edge. */
 .pocket{all:unset;cursor:pointer;position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);width:min(62vw,250px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
 /* tucked into the bottom-right corner of the inside FRONT cover (Jackson, 2026-12-19), over the "2026" */
-.card .pocket{position:absolute;right:0;bottom:0;width:min(36vw,150px);z-index:4}
-.card .pocket .stamp{font-size:16px;right:20%;bottom:27%}
-.card .pocket .staple{width:16px;height:4px}
+.card .pocket{position:absolute;right:0;bottom:0;width:min(48vw,190px);z-index:4}
+/* two pocket-sized cards on the book's own graph paper, tucked down into the corner (just for looks, never change) */
+.card .pocket .fake{display:none}
+.card .pocket .gp{position:absolute;right:7%;bottom:7%;width:78%;height:62%;border-radius:2px;box-shadow:-1px -1px 2px rgba(40,30,10,.3);
+ background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),#ebdfbf url(../next/assets/paper.jpg) 0 0/220% auto}
+.card .pocket .g1{transform:rotate(-7deg);right:14%;bottom:12%}
+.card .pocket .g2{transform:rotate(4deg);width:72%;height:58%}
+/* the label, lettered along the pocket's open edge */
+.card .pocket .stamp{right:auto;bottom:auto;left:69%;top:71%;transform:translate(-50%,-50%) rotate(-45deg);transform-origin:50% 50%;font-size:21px;color:#2e200c;-webkit-text-stroke:.6px #2e200c;opacity:.9}
+/* staples: a thin silver bar with the two bent legs showing as dark dots, punched through near the outer edges */
+.card .pocket .staple{width:20px;height:4px;border:0;border-radius:2px;background:linear-gradient(#e9ebee,#9a9da2 55%,#6f7277);box-shadow:0 1px 1px rgba(0,0,0,.45)}
+.card .pocket .staple::before,.card .pocket .staple::after{content:"";position:absolute;top:0;width:3px;height:4px;border-radius:1px;background:#4a4c50}
+.card .pocket .staple::before{left:-1px}.card .pocket .staple::after{right:-1px}
 .pocket .fake{position:absolute;width:62%;height:40%;right:12%;bottom:22%;background:#fbf8ef;border-radius:2px;box-shadow:0 1px 1.5px rgba(40,30,10,.3);
  background-image:linear-gradient(#e46a5b 0 1.5px,transparent 1.5px),repeating-linear-gradient(transparent 0 11px,rgba(90,130,190,.35) 11px 12px);background-position:0 12px,0 13px;background-repeat:no-repeat,repeat}
 .pocket .f1{transform:rotate(-38deg);right:18%;bottom:30%}
@@ -99,12 +109,13 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
   <div class="foot"><span>Vol. 1</span><span>2026</span></div>
 <button type="button" class="pocket" id="pocket" aria-label="Open the reference file">
  <span class="fake f1"></span><span class="fake f2"></span><span class="fake f3"></span>
+ <span class="gp g1"></span><span class="gp g2"></span>
  <span class="kraft"></span><span class="lip"></span>
  <span class="stamp">References</span>
- <i class="staple" style="right:8px;top:14%;transform:rotate(90deg)"></i>
- <i class="staple" style="right:8px;top:62%;transform:rotate(90deg)"></i>
- <i class="staple" style="left:20%;bottom:6px"></i>
- <i class="staple" style="left:64%;bottom:6px"></i>
+ <i class="staple" style="right:2px;top:34%;transform:rotate(88deg)"></i>
+ <i class="staple" style="right:2px;top:80%;transform:rotate(91deg)"></i>
+ <i class="staple" style="left:30%;bottom:8px;transform:rotate(-2deg)"></i>
+ <i class="staple" style="left:74%;bottom:8px;transform:rotate(1.5deg)"></i>
 </button>
  </div>
  <div class="spine"></div>
