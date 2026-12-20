@@ -99,7 +99,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
   const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
   const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length + habits.filter(h => !h.done).length });
 
-  const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : 'all done'; };
+  const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : home.querySelector('.todo') ? 'all done' : ''; };
   count();
   home.addEventListener('click', async e => {
     const b = e.target.closest('.todo');
