@@ -9,6 +9,7 @@ import { renderHome, journalDate } from './home.js';
 import { renderCabin } from './cabin.js';
 import { renderHabits } from './habits.js';
 import { renderTheo } from './theo.js';
+import { renderFinances } from './finances.js';
 
 const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
 
@@ -22,7 +23,8 @@ export const PAGES = {
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
   // Theocratic: assignments, LDC, responsibilities and dates behind cloth-tape tabs (js/theo.js)
   theo:  { title: 'Theocratic', render: el => renderTheo(el) },
-  money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
+  // Finances: card budget, month ledger, payoffs and history behind cloth-tape tabs (js/finances.js)
+  money: { title: 'Finances', render: el => renderFinances(el) },
   // Habits: a month tracker on the paper's grid; the habit to-dos on Home mark it (js/habits.js); it writes its own heading
   habits: { title: 'Habits', heading: false, render: el => renderHabits(el) },
   // Settings for the scene on Home: season, a fisherman for each season, and time of day
