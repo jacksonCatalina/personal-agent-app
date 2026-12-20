@@ -66,6 +66,7 @@ export function habitsForDay(date = new Date()) {
 export function markHabit(id, date, on) {
   const s = load(), h = s.habits.find(x => x.id === id); if (!h) return;
   const k = dayKey(date); h.done = h.done.filter(x => x !== k); if (on) { h.done.push(k); h.done.sort(); }
+  if (on && k < h.created) h.created = k;   // marked further back than it was added: it counts from that day now
   save(s);
 }
 
@@ -102,8 +103,9 @@ export function renderHabits(el) { const now = new Date(); if (!view) view = { y
 function draw() {
   const el = pageEl, s = load(), H = s.habits, now = new Date(), { y, m } = view;
   const cur = y === now.getFullYear() && m === now.getMonth(), DAYS = new Date(y, m + 1, 0).getDate(), todayN = cur ? now.getDate() : 0, last = cur ? todayN : DAYS;
-  // back as far as the month the oldest habit was started; forward up to this month
-  const firstMonth = H.reduce((a, h) => h.created < a ? h.created : a, dayKey(now)).slice(0, 7), here = `${y}-${pad(m + 1)}`;
+  // back up to a year (or further, if a habit already goes back further), so past days can be filled in; forward up to this month
+  const yearAgo = dayKey(new Date(now.getFullYear() - 1, now.getMonth(), 1));
+  const firstMonth = H.reduce((a, h) => h.created < a ? h.created : a, yearAgo).slice(0, 7), here = `${y}-${pad(m + 1)}`;
   const canBack = here > firstMonth, canFwd = !cur;
   const plus = H.length < MAX, cols = H.length + (plus ? 1 : 0);
   let g = `<div class="gb" style="--h:${cols}"><span class="hd"></span>` + H.map(h => `<span class="hd"><button type="button" data-edit="${h.id}">${esc(h.name)}</button></span>`).join('') +
@@ -114,7 +116,7 @@ function draw() {
     const wk = wd === 'Su' && d > 1 ? ' wk0' : '';
     g += `<span class="dl${fut}${d === todayN ? ' today' : ''}${t}">${d}<small>${wd}</small></span>` +
       H.map(h => { const done = h.done.includes(k);
-        const can = !fut && k >= h.created ? ` data-h="${h.id}" data-k="${k}"` : '';   // past days and today can be marked here (tap, then confirm)
+        const can = !fut ? ` data-h="${h.id}" data-k="${k}"` : '';   // today and any day before it can be marked here (tap, then confirm), even before the habit was added
         return `<span class="c${fut}${t}${h.freq !== 'day' && !done && k >= h.created && covered(h, dt) ? ' cov' : ''}${h.freq === 'week' ? wk : ''}"${can}>${done ? X(h.id * 40 + d) : ''}</span>`; }).join('') +
       (plus ? `<span class="c new${t}"></span>` : ''); }
   g += `<span class="tot lab">done</span>` + H.map(h => `<span class="tot">${total(h, y, m, last, todayN)}</span>`).join('') + (plus ? '<span class="tot new"></span>' : '');
