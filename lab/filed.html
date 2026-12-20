@@ -108,6 +108,13 @@ body{opacity:1!important}
 #big.info .w span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #big.info .acts{justify-content:flex-end}
 .big.landed .sum,.big.landed li{filter:url(#listpen)}
+/* where an unsure item came from: the exact source, a short quote of it, and why the agent wasn't sure */
+#big .src{font-family:var(--list);color:#5a4a2a;margin:-2px 0 12px;padding-bottom:10px;border-bottom:1.4px dashed rgba(29,24,18,.3)}
+#big .src .where{font-size:16px;line-height:1.2}
+#big .src blockquote{margin:6px 0 6px 4px;padding-left:10px;border-left:2px solid rgba(29,24,18,.35);font-size:18px;line-height:1.2;color:var(--ink);-webkit-text-stroke:.25px var(--ink)}
+#big .src .why{font-size:16px;line-height:1.2;color:#9a3a24}
+#big .src .why b{font-weight:400;-webkit-text-stroke:.5px #9a3a24}
+.big.landed .src{filter:url(#listpen)}
 .hint{position:fixed;right:8px;bottom:8px;font:400 15px var(--list);color:#6b5f4a;white-space:nowrap}
 </style>
 </head>
@@ -143,11 +150,11 @@ initMenu(document.getElementById('items'), () => {});
 
 // sample items, with the agent's best guess for each (made up, for the test)
 const ITEMS = [
-  { from: 'Email · dentist office', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-03', time: '2:00 pm', theo: false, imp: 0 },
-  { from: 'WhatsApp · cart group', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-05', time: '9:00 am', theo: true, imp: 0 },
-  { from: 'Email · state DMV', what: 'Renew car registration', kind: 'todo', due: '2026-12-15', theo: false, imp: 2 },
-  { from: 'Your capture', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
-  { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-02', due: '2026-12-03', theo: true, imp: 1 },
+  { from: 'Email · dentist office', src: 'Email from Bright Smile Dental, “Appointment reminder”, Dec 17', quote: 'We have you down for a cleaning on Thursday. Please call if you need to reschedule.', why: 'It says Thursday but not which one, or a time.', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-24', time: '2:00 pm', theo: false, imp: 0 },
+  { from: 'WhatsApp · cart group', src: 'WhatsApp, cart witnessing group, Dec 18', quote: 'Anyone free Saturday morning? Need one more for the 9 to 11 spot.', why: 'They asked for a volunteer. Not sure you said yes.', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-26', time: '9:00 am', theo: true, imp: 0 },
+  { from: 'Email · state DMV', src: 'Email from the state DMV, “Renewal notice”, Dec 16', quote: 'Your registration expires January 15. Renew online to avoid a late fee.', why: 'Could be your car or Nikki’s.', what: 'Renew car registration', kind: 'todo', due: '2027-01-15', theo: false, imp: 2 },
+  { from: 'Your capture', src: 'Your capture in the app, Dec 18, 8:42 pm', quote: 'printer paper', why: 'No date, and not sure how much it matters.', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
+  { from: 'NW Publisher', src: 'NW Publisher screenshot, Dec 13', quote: 'Bible Reading · (your name)', why: 'The screenshot cut off the date line.', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-22', due: '2026-12-23', theo: true, imp: 1 },
 ];
 const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
 // each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
@@ -237,7 +244,7 @@ function drawBig() { const it = cur;
   if (it.info) return drawInfo(it);
   const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
   const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
-  big.innerHTML = `<div class="from">${it.from}</div>
+  big.innerHTML = `<div class="from">${it.from}</div>${it.src ? `<div class="src"><div class="where">${it.src}</div><blockquote>“${it.quote}”</blockquote><div class="why"><b>Not sure:</b> ${it.why}</div></div>` : ''}
     ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess"><span>${when(it)}</span>${bell(it)}</div>
     <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
     ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}
