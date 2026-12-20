@@ -6,51 +6,72 @@
 <title>Pocket test · Field Notes</title>
 <link rel="stylesheet" href="../next/css/fonts.css">
 <link rel="stylesheet" href="../next/css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=block">
 <style>
-/* TEST (2026-12-19, Jackson's idea): a kraft pocket stapled onto the inside back cover, the way people add one to their
-   Field Notes. It holds index cards he keeps as references. Tap the pocket: the cards come out and fan down the page
-   (3 drawings on the beat). Tap a card: it comes up big to read. Tap outside: everything goes back in. Sample cards only. */
+/* TEST (2026-12-19, Jackson): a kraft CORNER pocket stapled into the bottom corner of the inside back cover. The cards
+   sticking out of it are just for looks (blank, they never change). Tapping it pulls out a folded sheet that opens up
+   into a separate filing page, a typed index that doesn't look like the journal: categories, each holding cards.
+   Sample categories and cards only. */
 body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jpg) 0 0/100% 100% no-repeat;min-height:100dvh;overflow:hidden}
 .back{position:fixed;inset:0;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 30px}
-.back .label{position:relative;top:0;margin-bottom:6px}
+.back .label{position:relative;top:0}
 .foot2{position:fixed;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;justify-content:space-between;font-family:var(--printed);font-weight:700;font-size:12px;letter-spacing:.9px;color:var(--print)}
 
-/* the pocket: a kraft envelope half, stapled on at the sides and bottom, with a thumb notch cut in the top edge */
-.pocket{all:unset;cursor:pointer;position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);height:46%;max-height:330px;-webkit-tap-highlight-color:transparent;transform:rotate(-1.2deg)}
-.pocket .peek{position:absolute;left:10%;right:10%;height:60px;border-radius:2px;background:#fbf8ef;box-shadow:0 1px 1.5px rgba(40,30,10,.3);
- background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),linear-gradient(transparent 0);background-position:0 18px;background-repeat:no-repeat}
-.pocket .peek span{position:absolute;left:10px;top:-1px;font:400 17px/18px var(--list);color:#2f3a52;-webkit-text-stroke:.3px currentColor;filter:url(#listpen);white-space:nowrap}
-.pocket .p1{top:-66px;transform:rotate(-2.4deg);left:8%}
-.pocket .p2{top:-43px;transform:rotate(1.8deg);left:14%;right:6%}
-.pocket .p3{top:-20px;transform:rotate(-.8deg)}
-.pocket .peek{height:90px}
-.pocket .kraft{position:absolute;inset:0;border-radius:3px 3px 6px 6px;
- background:#b98b56 url(../next/assets/paper.jpg) 0 0/220% auto;background-blend-mode:multiply;
- box-shadow:0 1px 1px rgba(40,25,5,.35),0 8px 14px -8px rgba(40,25,5,.55);
- -webkit-mask:radial-gradient(circle 34px at 50% -12px,transparent 33px,#000 34px);mask:radial-gradient(circle 34px at 50% -12px,transparent 33px,#000 34px)}
-.pocket .kraft::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(rgba(255,240,210,.25),transparent)}
-.pocket .stamp{position:absolute;left:0;right:0;top:38%;text-align:center;font:400 30px/1 var(--head);color:#3a2a14;-webkit-text-stroke:.6px #3a2a14;filter:url(#mix);opacity:.85}
-.pocket .count{position:absolute;left:0;right:0;top:calc(38% + 40px);text-align:center;font:400 17px var(--list);color:#4a3518;filter:url(#listpen)}
-/* staples: two short silver legs each, pushed through at the sides and along the bottom */
-.staple{position:absolute;width:26px;height:6px;border:2px solid #8d8f93;border-bottom:0;border-radius:2px 2px 0 0;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 1px 1px rgba(0,0,0,.35)}
-.staple.v{width:6px;height:26px;border:2px solid #8d8f93;border-right:0;border-radius:2px 0 0 2px}
+/* the corner pocket: a kraft triangle stapled across the bottom-right corner. Blank cards stick out of its open edge. */
+.pocket{all:unset;cursor:pointer;position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);width:min(62vw,250px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.pocket .fake{position:absolute;width:62%;height:40%;right:12%;bottom:22%;background:#fbf8ef;border-radius:2px;box-shadow:0 1px 1.5px rgba(40,30,10,.3);
+ background-image:linear-gradient(#e46a5b 0 1.5px,transparent 1.5px),repeating-linear-gradient(transparent 0 11px,rgba(90,130,190,.35) 11px 12px);background-position:0 12px,0 13px;background-repeat:no-repeat,repeat}
+.pocket .f1{transform:rotate(-38deg);right:18%;bottom:30%}
+.pocket .f2{transform:rotate(-49deg);background-color:#f2ead4}
+.pocket .f3{transform:rotate(-58deg);right:6%;bottom:16%;width:50%}
+.pocket .kraft{position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);
+ background:#b98b56 url(../next/assets/paper.jpg) 0 0/260% auto;background-blend-mode:multiply;filter:drop-shadow(-2px -2px 3px rgba(40,25,5,.4))}
+/* the folded-over lip along the open (diagonal) edge */
+.pocket .lip{position:absolute;inset:0;clip-path:polygon(100% 0,100% 9%,9% 100%,0 100%);background:#a97c4a;opacity:.9}
+.pocket .stamp{position:absolute;right:9%;bottom:12%;transform:rotate(-45deg);transform-origin:100% 100%;font:400 22px var(--head);color:#3a2a14;-webkit-text-stroke:.5px #3a2a14;filter:url(#mix);opacity:.8;white-space:nowrap}
+.staple{position:absolute;width:22px;height:5px;border:2px solid #8b8d91;border-bottom:0;border-radius:2px 2px 0 0;box-shadow:0 1px 1px rgba(0,0,0,.35)}
 
-/* the cards, out of the pocket: fanned down the page, each showing its title on the red top line */
-.veil{position:fixed;inset:0;display:block;background:rgba(30,20,10,1);opacity:0;pointer-events:none;z-index:10}
+/* ---- the filing page: a separate sheet (typed, punched, a different paper), not the journal ---- */
+.veil{position:fixed;inset:0;display:block;background:#1d140a;opacity:0;pointer-events:none;z-index:10}
 .veil.on{pointer-events:auto}
-.fan{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 20px);bottom:20px;z-index:11;pointer-events:none}
-.ic{all:unset;cursor:pointer;position:absolute;left:50%;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;width:min(84vw,340px);height:150px;box-sizing:border-box;padding:6px 14px;border-radius:2px;pointer-events:auto;-webkit-tap-highlight-color:transparent;
- background:#fbf8ef url(../next/assets/paper.jpg) 0 0/300% auto;background-blend-mode:multiply;box-shadow:0 1px 2px rgba(40,30,10,.35),0 6px 12px -6px rgba(40,30,10,.45);
- background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px),url(../next/assets/paper.jpg);
- background-size:100% 100%,100% 100%,300% auto;background-position:0 32px,0 32px,0 0;background-repeat:no-repeat,no-repeat,no-repeat}
-.ic .t{display:block;font:400 22px/26px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ic .b{display:block;margin-top:6px;font:400 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor;overflow:hidden;max-height:96px}
-.ic.still .t,.ic.still .b{filter:url(#listpen)}
-.ic[hidden]{display:none}
-/* one card up big to read: taller, so the whole card shows */
-.ic.big{height:auto;min-height:220px;max-height:calc(100dvh - 60px);overflow:auto;z-index:12}
-.ic.big .b{max-height:none}
-.ic.big .b b{font-weight:400;-webkit-text-stroke:.9px currentColor}
+.sheet{position:fixed;left:50%;top:50%;z-index:11;width:min(92vw,400px);height:min(88dvh,720px);box-sizing:border-box;padding:22px 18px 18px 42px;overflow:auto;
+ background:#f4f1e8;background-image:repeating-linear-gradient(transparent 0 27px,rgba(120,150,170,.25) 27px 28px);background-position:0 70px;
+ box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 40px -14px rgba(0,0,0,.6);color:#26241f;font-family:'Special Elite','Courier New',monospace;transform-origin:85% 95%}
+.sheet[hidden]{display:none}
+/* punched holes down the left, and a red margin line */
+.sheet::before{content:"";position:absolute;left:12px;top:60px;bottom:40px;width:14px;background:radial-gradient(circle 6px at 7px 7px,#1d140a 5px,transparent 6px) 0 0/14px 33.3% repeat-y;opacity:.85}
+.sheet::after{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:1.2px solid rgba(201,68,45,.55)}
+.sheet.fold{overflow:hidden}
+.sheet.fold > *{visibility:hidden}
+.sheet h1{margin:0;font-size:24px;font-weight:400;letter-spacing:2px}
+.sheet .sub{font-size:13px;color:#6a665c;margin:2px 0 14px;letter-spacing:.5px}
+.sheet .no{position:absolute;right:16px;top:18px;font-size:13px;color:#a2372a;border:1.6px solid #a2372a;padding:3px 6px 1px;transform:rotate(6deg);opacity:.8;letter-spacing:1px}
+.cats{list-style:none;margin:0;padding:0}
+.cats button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:5px 0 0;min-height:56px;border-bottom:1px dashed rgba(38,36,31,.25);-webkit-tap-highlight-color:transparent}
+.cats .tab{flex:0 0 auto;width:34px;height:20px;border-radius:4px 4px 0 0;transform:translateY(3px)}
+.cats .nm{flex:1;font-size:19px;letter-spacing:.5px}
+.cats .ct{font-size:14px;color:#6a665c}
+.cats .ln{display:block;font-size:12.5px;color:#6a665c;margin-top:2px;letter-spacing:.2px}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.sheet .bar button{all:unset;cursor:pointer;font-size:15px;letter-spacing:1px;padding:8px 4px;color:#26241f}
+.sheet .bar .x{color:#a2372a}
+/* inside a category: its cards as index-card strips */
+.strips{display:grid;gap:10px;margin-top:4px}
+.strip{all:unset;cursor:pointer;display:block;box-sizing:border-box;padding:7px 12px 8px;background:#fdfbf4;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.2);
+ background-image:linear-gradient(#e46a5b 0 1.4px,transparent 1.4px);background-position:0 30px;background-repeat:no-repeat;-webkit-tap-highlight-color:transparent}
+.strip b{display:block;font-weight:400;font-size:17px;height:24px}
+.strip span{display:block;font-size:13px;color:#56534a;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* one card up big: a real index card, written in the journal's hand (it's his card) */
+.card2{position:fixed;left:50%;top:50%;z-index:13;width:min(88vw,360px);min-height:230px;box-sizing:border-box;padding:6px 16px 16px;border-radius:2px;
+ background:#fbf8ef;background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px);background-position:0 34px,0 34px;background-repeat:no-repeat,repeat;
+ box-shadow:0 2px 3px rgba(0,0,0,.3),0 16px 30px -12px rgba(0,0,0,.55)}
+.card2[hidden]{display:none}
+.card2 .t{font:400 23px/28px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink)}
+.card2 .b{margin-top:6px;font:400 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor}
+.card2 .b b{font-weight:400;-webkit-text-stroke:.9px currentColor}
+.card2.still .t,.card2.still .b{filter:url(#listpen)}
+.veil2{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.3);display:none}
+.veil2.on{display:block}
 .hint{position:fixed;right:8px;bottom:2px;font:400 14px var(--list);color:#6b5f4a;z-index:20}
 </style>
 </head>
@@ -61,68 +82,82 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
  <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
   <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
 </svg>
-<div class="back">
- <span class="label">Notes &amp; references:</span>
- <button type="button" class="pocket" id="pocket" aria-label="Open the pocket">
-  <span class="peek p1"><span>Fish tank</span></span><span class="peek p2"><span>Bass patterns</span></span><span class="peek p3"><span>Chairman</span></span>
-  <span class="kraft"></span>
-  <span class="stamp">Pocket</span><span class="count" id="count"></span>
-  <i class="staple v" style="left:6px;top:18%"></i><i class="staple v" style="left:6px;top:70%"></i>
-  <i class="staple v" style="right:6px;left:auto;top:22%;transform:scaleX(-1)"></i><i class="staple v" style="right:6px;left:auto;top:66%;transform:scaleX(-1)"></i>
-  <i class="staple" style="left:22%;bottom:8px;transform:rotate(180deg)"></i><i class="staple" style="right:22%;bottom:8px;transform:rotate(180deg)"></i>
- </button>
-</div>
+<div class="back"><span class="label">Notes:</span></div>
+<button type="button" class="pocket" id="pocket" aria-label="Open the reference file">
+ <span class="fake f1"></span><span class="fake f2"></span><span class="fake f3"></span>
+ <span class="kraft"></span><span class="lip"></span>
+ <span class="stamp">References</span>
+ <i class="staple" style="right:8px;top:14%;transform:rotate(90deg)"></i>
+ <i class="staple" style="right:8px;top:62%;transform:rotate(90deg)"></i>
+ <i class="staple" style="left:20%;bottom:6px"></i>
+ <i class="staple" style="left:64%;bottom:6px"></i>
+</button>
 <div class="foot2"><span>Vol. 1</span><span>2026</span></div>
 <div class="veil" id="veil"></div>
-<div class="fan" id="fan"></div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="veil2" id="veil2"></div>
+<div class="card2" id="card2" hidden></div>
 <div class="hint">test · sample cards</div>
 <script>
-// sample cards (made up, for the test). Each: a title, and the text (blank lines and **bold** allowed)
-const CARDS = [
-  { t: 'Chairman', b: '**Opening:** welcome, song, prayer.\n**Talk:** introduce the speaker and the talk.\n**After:** thank him, next week\'s talk, hand off to the Watchtower.' },
-  { t: 'Bass patterns', b: 'Early spring: slow jigs on the drop-offs.\nSummer mornings: topwater by the weeds.\nFall: crankbaits on the points.' },
-  { t: 'Fish tank', b: 'Water change every 2 weeks, about 25%.\nFilter rinse once a month (in tank water).\nFeed once a day, a pinch.' },
-  { t: 'Car', b: 'Oil: 0W-20, about 4.4 qt.\nTires: 35 psi.\nWipers: 26" and 16".' },
+// the filing system (made up, for the test): categories, each with cards. Card text allows **bold** and new lines.
+const FILE = [
+  { k: 'Meetings', c: '#7aa36b', cards: [
+    { t: 'Chairman', b: '**Opening:** welcome, song, prayer.\n**Talk:** introduce the speaker and the talk.\n**After:** thank him, next week\'s talk, hand off to the Watchtower.' },
+    { t: 'Cart witnessing', b: 'Set up 15 min early.\nTwo per cart.\nLog placements after.' } ] },
+  { k: 'Fishing', c: '#5f8fb5', cards: [
+    { t: 'Bass patterns', b: 'Early spring: slow jigs on the drop-offs.\nSummer mornings: topwater by the weeds.\nFall: crankbaits on the points.' },
+    { t: 'Pike', b: 'Steel leader.\nSpoons and spinners along weed edges.' },
+    { t: 'Boat checklist', b: 'Plug in. Lights. Life jackets.\nNet, pliers, license.' } ] },
+  { k: 'Home & car', c: '#c08a3e', cards: [
+    { t: 'Car', b: 'Oil: 0W-20, about 4.4 qt.\nTires: 35 psi.\nWipers: 26" and 16".' },
+    { t: 'Fish tank', b: 'Water change every 2 weeks, about 25%.\nFilter rinse once a month (in tank water).' } ] },
+  { k: 'People', c: '#b5687a', cards: [ { t: 'Gift ideas', b: 'Ideas go here as you think of them.' } ] },
+  { k: 'Misc.', c: '#8a8579', cards: [] },
 ];
 const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
-const pocket = document.getElementById('pocket'), fan = document.getElementById('fan'), veil = document.getElementById('veil');
-document.getElementById('count').textContent = CARDS.length + ' cards';
+const $ = id => document.getElementById(id), pocket = $('pocket'), sheet = $('sheet'), veil = $('veil'), card2 = $('card2'), veil2 = $('veil2');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const body = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-// where each card sits once fanned out (overlapping a little, each a touch crooked)
-const SPOT = i => ({ y: 10 + i * 118, rot: [-1.6, 1.2, -.6, 1.8, -1.1][i % 5] });
-let state = 'in', moving = false;
-fan.innerHTML = CARDS.map((c, i) => `<button type="button" class="ic" data-i="${i}" hidden><span class="t">${esc(c.t)}</span><span class="b">${body(c.b)}</span></button>`).join('');
-const cards = [...fan.querySelectorAll('.ic')];
-const place = (el, y, rot, k = 1) => el.style.transform = `translate(-50%, ${y}px) rotate(${rot}deg) scale(${k})`;
-const still = on => cards.forEach(c => c.classList.toggle('still', on));   // the ink filter only once nothing moves
-function fromPocket() { const p = pocket.getBoundingClientRect(), f = fan.getBoundingClientRect(); return p.top - f.top - 30; }
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const total = FILE.reduce((a, f) => a + f.cards.length, 0);
+let moving = false, cat = null;
 
-// out of the pocket: they rise out of it and spread down the page, in 3 drawings
-async function open() { if (moving || state !== 'in') return; moving = true; still(false);
-  const y0 = fromPocket(); veil.classList.add('on');
-  cards.forEach((c, i) => { c.hidden = false; c.classList.remove('big'); place(c, y0, 0, .9); });
-  for (const [t, v] of [[.35, .12], [.7, .26], [1, .38]]) { cards.forEach((c, i) => { const s = SPOT(i); place(c, y0 + (s.y - y0) * t, s.rot * t, .9 + .1 * t); }); veil.style.opacity = v; await sleep(TICK); }
-  state = 'fan'; still(true); moving = false; }
-// back into the pocket, in 3 drawings
-async function close() { if (moving) return; moving = true; still(false); const y0 = fromPocket();
-  cards.forEach(c => { c.classList.remove('big'); c.style.zIndex = ''; });
-  for (const [t, v] of [[.65, .26], [.3, .12], [0, 0]]) { cards.forEach((c, i) => { const s = SPOT(i); place(c, y0 + (s.y - y0) * t, s.rot * t, .9 + .1 * t); }); veil.style.opacity = v; await sleep(TICK); }
-  cards.forEach(c => c.hidden = true); veil.classList.remove('on'); state = 'in'; moving = false; }
-// one card comes up big (the others step aside), in 3 drawings; tap it again or outside to put it back in the fan
-async function lift(i) { if (moving) return; moving = true; still(false); const c = cards[i], s = SPOT(i);
-  cards.forEach((o, j) => { if (j !== i) o.hidden = true; });
-  c.style.zIndex = 12; c.classList.add('big');
-  for (const [t] of [[.4], [.8], [1]]) { place(c, s.y + (40 - s.y) * t, s.rot * (1 - t) - 1 * t, 1 + .06 * t); await sleep(TICK); }
-  state = 'big'; still(true); moving = false; }
-async function drop() { if (moving) return; moving = true; still(false); const c = cards.find(x => x.classList.contains('big')), i = +c.dataset.i, s = SPOT(i);
-  for (const [t] of [[.6], [.25], [0]]) { place(c, s.y + (40 - s.y) * t, s.rot * (1 - t) - 1 * t, 1 + .06 * t); await sleep(TICK); }
-  c.classList.remove('big'); c.style.zIndex = ''; cards.forEach(o => o.hidden = false); state = 'fan'; still(true); moving = false; }
+// the index: every category with a coloured file tab, how many cards, and the first few titles
+function drawIndex() { cat = null;
+  sheet.innerHTML = `<span class="no">FILE NO. 1</span><h1>REFERENCE FILE</h1><div class="sub">${FILE.length} sections · ${total} cards</div>
+    <ul class="cats">${FILE.map((f, i) => `<li><button type="button" data-cat="${i}"><span class="tab" style="background:${f.c}"></span>
+      <span class="nm">${esc(f.k)}<span class="ln">${f.cards.length ? f.cards.slice(0, 3).map(c => esc(c.t)).join(' · ') : 'empty'}</span></span><span class="ct">${f.cards.length}</span></button></li>`).join('')}</ul>
+    <div class="bar"><span></span><button type="button" class="x" data-close>FOLD UP ×</button></div>`; }
+// one section: its cards as strips
+function drawCat(i) { cat = i; const f = FILE[i];
+  sheet.innerHTML = `<span class="no" style="color:${f.c};border-color:${f.c}">${esc(f.k.toUpperCase())}</span><h1>${esc(f.k.toUpperCase())}</h1><div class="sub">${f.cards.length} card${f.cards.length === 1 ? '' : 's'}</div>
+    <div class="strips">${f.cards.map((c, j) => `<button type="button" class="strip" data-card="${j}"><b>${esc(c.t)}</b><span>${esc(c.b.replace(/\*\*/g, '').split('\n')[0])}</span></button>`).join('') || '<div class="sub">Nothing filed here yet.</div>'}</div>
+    <div class="bar"><button type="button" data-back>‹ INDEX</button><button type="button" class="x" data-close>FOLD UP ×</button></div>`; }
+
+// pulled out of the pocket folded small, then opened up to a full sheet, in 4 drawings (and back the same way)
+const FRAMES = [[.18, 62, 38, -40, .1], [.45, 34, 20, -18, .25], [.8, 8, 4, -5, .38], [1, 0, 0, -1, .45]];
+const at = ([k, dx, dy, rot]) => sheet.style.transform = `translate(calc(-50% + ${dx}vw), calc(-50% + ${dy}dvh)) rotate(${rot}deg) scale(${k}, ${Math.max(k * k, .08)})`;
+async function open() { if (moving) return; moving = true; drawIndex(); sheet.hidden = false; sheet.classList.add('fold'); veil.classList.add('on');
+  for (const f of FRAMES) { at(f); veil.style.opacity = f[4]; await sleep(TICK); }
+  sheet.classList.remove('fold'); moving = false; }
+async function close() { if (moving) return; moving = true; sheet.classList.add('fold');
+  for (const f of [...FRAMES].reverse().slice(1)) { at(f); veil.style.opacity = f[4]; await sleep(TICK); }
+  sheet.hidden = true; veil.style.opacity = 0; veil.classList.remove('on'); moving = false; }
+// a card lifted off the sheet to read, in 3 drawings
+async function showCard(c) { card2.innerHTML = `<div class="t">${esc(c.t)}</div><div class="b">${md(c.b)}</div>`; card2.hidden = false; card2.classList.remove('still'); veil2.classList.add('on');
+  for (const [k, y, r] of [[.6, 120, 5], [.9, 30, 2], [1, 0, -1.2]]) { card2.style.transform = `translate(-50%, calc(-50% + ${y}px)) rotate(${r}deg) scale(${k})`; await sleep(TICK); }
+  card2.classList.add('still'); }
+async function hideCard() { card2.classList.remove('still');
+  for (const [k, y, r] of [[.9, 30, 2], [.6, 120, 5]]) { card2.style.transform = `translate(-50%, calc(-50% + ${y}px)) rotate(${r}deg) scale(${k})`; await sleep(TICK); }
+  card2.hidden = true; veil2.classList.remove('on'); }
 
 pocket.addEventListener('click', open);
-fan.addEventListener('click', e => { const c = e.target.closest('.ic'); if (!c) return;
-  if (state === 'fan') lift(+c.dataset.i); else if (state === 'big') drop(); });
-veil.addEventListener('click', () => state === 'big' ? drop() : close());
+veil.addEventListener('click', close);
+veil2.addEventListener('click', hideCard); card2.addEventListener('click', hideCard);
+sheet.addEventListener('click', e => { if (moving) return;
+  const c = e.target.closest('[data-cat]'); if (c) return drawCat(+c.dataset.cat);
+  const k = e.target.closest('[data-card]'); if (k) return showCard(FILE[cat].cards[+k.dataset.card]);
+  if (e.target.closest('[data-back]')) return drawIndex();
+  if (e.target.closest('[data-close]')) return close(); });
 </script>
 </body>
 </html>
