@@ -8,6 +8,7 @@ import { renderCalendar } from './calendar.js';
 import { renderHome, journalDate } from './home.js';
 import { renderCabin } from './cabin.js';
 import { renderHabits } from './habits.js';
+import { renderTheo } from './theo.js';
 
 const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
 
@@ -19,7 +20,8 @@ export const PAGES = {
   cabin: { title: 'The cabin', heading: false, render: el => renderCabin(el, { onBack: () => go('today') }) },
   // Calendar: month view, week rundown and day pages (js/calendar.js); it writes its own heading
   sched: { title: 'Calendar', heading: false, render: el => renderCalendar(el) },
-  theo:  { title: 'Theocratic', render: el => { el.innerHTML = ''; } },
+  // Theocratic: assignments, LDC, responsibilities and dates behind cloth-tape tabs (js/theo.js)
+  theo:  { title: 'Theocratic', render: el => renderTheo(el) },
   money: { title: 'Finances', render: el => { el.innerHTML = ''; } },
   // Habits: a month tracker on the paper's grid; the habit to-dos on Home mark it (js/habits.js); it writes its own heading
   habits: { title: 'Habits', heading: false, render: el => renderHabits(el) },
@@ -45,6 +47,8 @@ export function showPage(key) {
   if (current !== 'today') stopScene();   // the scene only runs while Home is showing
   const p = PAGES[current], where = document.getElementById('where');
   where.textContent = p.title; where.hidden = p.heading === false;
+  document.querySelectorAll('.theo-only').forEach(n => n.remove());   // a page's own extras on the paper (Theocratic's tabs)
+  document.body.dataset.page = current;
   const ready = p.render(document.getElementById('page'));
   document.getElementById('content').scrollTop = 0;
   document.title = `${p.title} · Field Notes`;

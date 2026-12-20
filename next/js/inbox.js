@@ -5,23 +5,34 @@ export function initInbox() {
 
   // sample items, with the agent's best guess for each (made up, for the test)
   const ITEMS = [
-    { from: 'Email · dentist office', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-03', time: '2:00 pm', theo: false, imp: 0 },
-    { from: 'WhatsApp · cart group', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-05', time: '9:00 am', theo: true, imp: 0 },
-    { from: 'Email · state DMV', what: 'Renew car registration', kind: 'todo', due: '2026-12-15', theo: false, imp: 2 },
-    { from: 'Your capture', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
-    { from: 'NW Publisher', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-02', due: '2026-12-03', theo: true, imp: 1 },
+    // each unsure item shows where it came from, a short quote of it, and why the agent wasn't sure (decided 2026-12-19)
+    { from: 'Email · dentist office', src: 'Email from Bright Smile Dental, “Appointment reminder”, Dec 17', quote: 'We have you down for a cleaning on Thursday. Please call if you need to reschedule.', why: 'It says Thursday but not which one, or a time.', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-24', time: '2:00 pm', theo: false, imp: 0 },
+    { from: 'WhatsApp · cart group', src: 'WhatsApp, cart witnessing group, Dec 18', quote: 'Anyone free Saturday morning? Need one more for the 9 to 11 spot.', why: 'They asked for a volunteer. Not sure you said yes.', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-26', time: '9:00 am', theo: true, imp: 0 },
+    { from: 'Email · state DMV', src: 'Email from the state DMV, “Renewal notice”, Dec 16', quote: 'Your registration expires January 15. Renew online to avoid a late fee.', why: 'You have two cars. Not sure which one.', what: 'Renew car registration', kind: 'todo', due: '2027-01-15', theo: false, imp: 2 },
+    { from: 'Your capture', src: 'Your capture in the app, Dec 18, 8:42 pm', quote: 'printer paper', why: 'No date, and not sure how much it matters.', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
+    { from: 'NW Publisher', src: 'NW Publisher screenshot, Dec 13', quote: 'Bible Reading · (your name)', why: 'The screenshot cut off the date line.', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-22', due: '2026-12-23', theo: true, imp: 1 },
   ];
+  // the "Filed for you" note (decided 2026-12-19): information only, what the agent filed straight in since you last
+  // looked. It sits on top; "Got it" crumples it away. No undo here (that's done by telling the agent). Made up.
+  const FILED = { info: true, color: '#cfe2f6', since: 'Since Thursday', items: [
+    { what: 'Pay the water bill', kind: 'todo', when: 'due Mon Dec 28', imp: 1 },
+    { what: 'Family worship', kind: 'schedule', when: 'Mon Dec 21 · 7:00 pm', theo: true },
+    { what: 'Change the furnace filter', kind: 'todo', when: 'due Sat Jan 2', imp: 0 },
+    { what: 'Prepare Watchtower reading', kind: 'todo', when: 'due Sat Jan 9', imp: 2, theo: true },
+  ] };
   const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
   // each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
   const MESS = [[-3, 0, 0], [6, 9, -5], [-7, -10, 3], [9, 6, -11]];
   const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
   let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
+  queue.unshift(FILED);
 
   function drawStack() {
     if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }
     const n = Math.min(queue.length, 4);
     stack.innerHTML = Array.from({ length: n }, (_, k) => { const i = n - 1 - k, it = queue[i];
-      return `<span class="n${i === 0 ? ' top' : ''}" style="background:${it.color};transform:translate(${MESS[i][1]}px,${MESS[i][2]}px) rotate(${MESS[i][0]}deg)">${i === 0 ? it.what : ''}</span>`; }).join('') +
+      const face = it.info ? `<b>Filed for you</b><small>${it.items.length} things</small>` : it.what;
+      return `<span class="n${i === 0 ? ' top' : ''}${i === 0 && it.info ? ' info' : ''}" style="background:${it.color};transform:translate(${MESS[i][1]}px,${MESS[i][2]}px) rotate(${MESS[i][0]}deg)">${i === 0 ? face : ''}</span>`; }).join('') +
       `<span class="count">${queue.length}</span>`;
   }
   // the marks on the item's words, live while choosing
@@ -79,11 +90,17 @@ export function initInbox() {
   const hasDate = it => it.kind === 'schedule' ? !!it.on : !!(it.do || it.due);
   const notifyList = it => NOTIFY[it.kind === 'schedule' && it.time ? 'timed' : 'untimed'];
   const bell = it => hasDate(it) ? `<button type="button" class="bell${it.notify ? ' on' : ''}${justPicked === 'data-bell' ? ' ring' : ''}" data-bell aria-label="Notify before">${BELL}${it.notify ? `<span>${it.notify}</span>` : ''}</button>` : '';
+  // the info note: a list of what was filed, each with the marks it got (highlight, red underlines), and "Got it"
+  const lineMarks = x => `<span class="${x.theo ? 'hl' : ''}"><span class="${x.kind === 'todo' ? ['', 'u1', 'u2'][x.imp] : ''}">${x.what}</span></span>`;
+  const drawInfo = it => { big.innerHTML = `<div class="from">Filed for you</div><p class="sum">${it.since} · ${it.items.length} things went straight onto your list</p>
+      <ul>${it.items.map(x => `<li><span class="d">–</span><span class="w">${lineMarks(x)}<small>${x.kind === 'todo' ? 'to-do' : 'calendar'} · ${x.when}</small></span></li>`).join('')}</ul>
+      <div class="acts"><button type="button" class="pen file" data-act="toss">Got it</button></div>`; };
   function drawBig() { const it = cur;
-    big.style.background = it.color;
+    big.style.background = it.color; big.classList.toggle('info', !!it.info);
+    if (it.info) return drawInfo(it);
     const ring = RING; const _r = d => `<svg class="ring${d ? ' draw' : ''}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M18 7C36 1.5 72 1.8 88 8.6C99 13.4 99.2 27 87 32.8C68 40.4 30 40.2 13 33.6C1.4 29 .4 16.4 10 10.4C17 6 27 4.2 40 3.6C47 3.3 53 3.8 58 4.8"/></svg>`;
     const pen = (on, label, data) => `<button type="button" class="pen" aria-pressed="${on}" ${data}><span>${label}</span>${on ? ring(data === justPicked) : ''}</button>`;
-    big.innerHTML = `<div class="from">${it.from}</div>
+    big.innerHTML = `<div class="from">${it.from}</div>${it.src ? `<div class="src"><div class="where">${it.src}</div><blockquote>“${it.quote}”</blockquote><div class="why"><b>Not sure:</b> ${it.why}</div></div>` : ''}
       ${it.isNew ? `<textarea class="write" rows="2" placeholder="Write it here...">${esc(it.what)}</textarea>` : `<p class="what">${marked(it)}</p>`}<div class="guess"><span>${when(it)}</span>${bell(it)}</div>
       <div class="row"><span class="k">It's a...</span>${pen(it.kind === 'todo', 'To-do', 'data-kind="todo"')}${pen(it.kind === 'schedule', 'On the calendar', 'data-kind="schedule"')}</div>
       ${it.kind === 'todo' ? `<div class="row${justPicked === 'data-kind="todo"' ? ' in' : ''}"><span class="k">How important?</span>${['Not urgent', 'Important', 'Urgent'].map((t, i) => pen(it.imp === i, t, `data-imp="${i}"`)).join('')}</div>` : ''}

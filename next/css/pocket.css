@@ -1,0 +1,67 @@
+/* The reference pocket (moved in from lab/pocket.html, 2026-12-19): a kraft corner pocket stapled into the bottom-right
+   corner of the inside cover, two graph-paper cards tucked in it (just for looks). Tapping it pulls out a folded sheet
+   that opens into a separate typed filing page (sections, each holding cards). Picture cards open as their own
+   scrolling page with an exit button. Everything here is prefixed rf- so it never clashes with the journal's styles. */
+.rf-pocket{all:unset;cursor:pointer;position:absolute;right:0;bottom:0;width:min(48vw,190px);aspect-ratio:1;z-index:4;-webkit-tap-highlight-color:transparent}
+.rf-pocket .gp{position:absolute;right:7%;bottom:5%;width:80%;height:46%;border-radius:2px;box-shadow:-1px -1px 2px rgba(40,30,10,.3);
+ background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),#ebdfbf url(../assets/paper.jpg) 0 0/220% auto}
+.rf-pocket .g1{transform:rotate(-5deg);right:15%;bottom:9%}
+.rf-pocket .g2{transform:rotate(3deg);width:74%;height:42%}
+.rf-pocket .kraft{position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);
+ background:#b98b56 url(../assets/paper.jpg) 0 0/260% auto;background-blend-mode:multiply;filter:drop-shadow(-2px -2px 3px rgba(40,25,5,.4))}
+/* the folded-over lip along the open (diagonal) edge */
+.rf-pocket .lip{position:absolute;inset:0;clip-path:polygon(100% 0,100% 9%,9% 100%,0 100%);background:#a97c4a;opacity:.9}
+/* the label, lettered along the open edge */
+.rf-pocket .stamp{position:absolute;left:69%;top:71%;transform:translate(-50%,-50%) rotate(-45deg);font:400 21px var(--head);color:#2e200c;-webkit-text-stroke:.6px #2e200c;filter:url(#mix);opacity:.9;white-space:nowrap}
+/* staples: a thin silver bar with the two bent legs showing as dark dots */
+.rf-pocket .staple{position:absolute;width:20px;height:4px;border-radius:2px;background:linear-gradient(#e9ebee,#9a9da2 55%,#6f7277);box-shadow:0 1px 1px rgba(0,0,0,.45)}
+.rf-pocket .staple::before,.rf-pocket .staple::after{content:"";position:absolute;top:0;width:3px;height:4px;border-radius:1px;background:#4a4c50}
+.rf-pocket .staple::before{left:-1px}.rf-pocket .staple::after{right:-1px}
+
+/* ---- the filing page: a separate sheet (typed, punched, a different paper), not the journal ---- */
+.rf-veil{position:fixed;inset:0;z-index:60;background:#1d140a;opacity:0;pointer-events:none}
+.rf-veil.on{pointer-events:auto}
+.rf-sheet{position:fixed;left:50%;top:50%;z-index:61;width:min(92vw,400px);height:min(88dvh,720px);box-sizing:border-box;padding:22px 18px 18px 42px;overflow:auto;
+ background:#f4f1e8;background-image:repeating-linear-gradient(transparent 0 27px,rgba(120,150,170,.25) 27px 28px);background-position:0 70px;
+ box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 40px -14px rgba(0,0,0,.6);color:#26241f;font-family:'Special Elite','Courier New',monospace;transform-origin:85% 95%}
+.rf-sheet[hidden]{display:none}
+.rf-sheet::before{content:"";position:absolute;left:12px;top:60px;bottom:40px;width:14px;background:radial-gradient(circle 6px at 7px 7px,#1d140a 5px,transparent 6px) 0 0/14px 33.3% repeat-y;opacity:.85}
+.rf-sheet::after{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:1.2px solid rgba(201,68,45,.55)}
+.rf-sheet.fold{overflow:hidden}
+.rf-sheet.fold > *{visibility:hidden}
+.rf-sheet h1{margin:0;font-size:24px;font-weight:400;letter-spacing:2px}
+.rf-sheet .sub{font-size:13px;color:#6a665c;margin:2px 0 14px;letter-spacing:.5px}
+.rf-sheet .no{position:absolute;right:16px;top:50px;font-size:13px;color:#a2372a;border:1.6px solid #a2372a;padding:3px 6px 1px;transform:rotate(6deg);opacity:.8;letter-spacing:1px}
+.rf-cats{list-style:none;margin:0;padding:0}
+.rf-cats button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:5px 0 0;min-height:56px;border-bottom:1px dashed rgba(38,36,31,.25);-webkit-tap-highlight-color:transparent}
+.rf-cats .ftab{flex:0 0 auto;width:34px;height:20px;border-radius:4px 4px 0 0;transform:translateY(3px)}
+.rf-cats .nm{flex:1;font-size:19px;letter-spacing:.5px}
+.rf-cats .ct{font-size:14px;color:#6a665c}
+.rf-cats .ln{display:block;font-size:12.5px;color:#6a665c;margin-top:2px;letter-spacing:.2px}
+.rf-sheet .bar{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.rf-sheet .bar button{all:unset;cursor:pointer;font-size:15px;letter-spacing:1px;padding:8px 4px;color:#26241f}
+.rf-sheet .bar .x{color:#a2372a}
+/* inside a section: its cards as index-card strips */
+.rf-strips{display:grid;gap:10px;margin-top:4px}
+.rf-strip{all:unset;cursor:pointer;display:block;box-sizing:border-box;padding:7px 12px 8px;background:#fdfbf4;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
+.rf-strip b{display:block;font-weight:400;font-size:17px;line-height:22px;padding:0 12px 4px;margin:0 -12px;border-bottom:1.4px solid #e46a5b}
+.rf-strip span{display:block;font-size:13px;color:#56534a;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a text card up big: a real index card, written in the journal's hand */
+.rf-card{position:fixed;left:50%;top:50%;z-index:63;width:min(88vw,360px);min-height:230px;box-sizing:border-box;padding:6px 16px 16px;border-radius:2px;
+ background:#fbf8ef;background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px);background-position:0 34px,0 34px;background-repeat:no-repeat,repeat;
+ box-shadow:0 2px 3px rgba(0,0,0,.3),0 16px 30px -12px rgba(0,0,0,.55)}
+.rf-card[hidden]{display:none}
+.rf-card .t{font:400 23px/28px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink)}
+.rf-card .b{margin-top:6px;font:400 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor}
+.rf-card .b b{font-weight:400;-webkit-text-stroke:.9px currentColor}
+.rf-card.still .t,.rf-card.still .b{filter:url(#listpen)}
+.rf-veil2{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.3);display:none}
+.rf-veil2.on{display:block}
+/* a picture card's page: full screen, dark, the outline scrolls under a bar with the exit button */
+.rf-page{position:fixed;inset:0;z-index:65;background:#1b1814;display:flex;flex-direction:column}
+.rf-page[hidden]{display:none}
+.rf-page .cbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px 16px;color:#efe8d8;font:15px 'Special Elite','Courier New',monospace;letter-spacing:.5px}
+.rf-page .ct2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-page .exit{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;font-size:20px;color:#1b1814;background:#efe8d8;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.rf-page .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 20px)}
+.rf-page .scroll img{display:block;width:100%;height:auto;max-width:560px;margin:0 auto 12px}

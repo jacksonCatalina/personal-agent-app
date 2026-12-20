@@ -5,6 +5,7 @@ import { showPage } from './pages.js';
 import { initFlip } from './flip.js';
 import { initInbox } from './inbox.js';
 import { pageShown } from './home.js';
+import { initPocket } from './pocket.js';
 
 const $ = id => document.getElementById(id);
 
@@ -41,6 +42,8 @@ addEventListener('fn:go', e => { menu.mark(e.detail); showPage(e.detail); });
 $('owner').addEventListener('click', () => { menu.mark('settings'); showPage('settings'); flip.close(); });
 // the inbox: sticky notes on the inside cover, and the pen for writing a new one
 initInbox();
+// the reference pocket stapled into the cover's corner
+initPocket();
 
 // the blank page shows at once; once the fonts are in, the screen size has settled (re-measure first) and Home's
 // scene is in, the writing appears all at once, then the fisherman gets his cue. Never waits more than 2.5 seconds.

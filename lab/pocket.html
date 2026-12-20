@@ -156,7 +156,7 @@ function parseFile(text) { const out = []; let card = null;
     else if (card && line.trim()) card.b += (card.b ? '\n' : '') + line.trim(); }
   return out; }
 let FILE = [];
-fetch('references-sample.md', { cache: 'no-store' }).then(r => r.text()).then(t => { FILE = parseFile(t); }).catch(() => { FILE = BUILTIN; });
+fetch('../next/refs/references.md', { cache: 'no-store' }).then(r => r.text()).then(t => t.replace(/\]\(cards\//g, '](../next/refs/cards/')).then(t => new Response(t)).then(r => r.text()).then(t => { FILE = parseFile(t); }).catch(() => { FILE = BUILTIN; });
 const BUILTIN = [
   { k: 'Meetings', c: '#7aa36b', cards: [
     { t: 'Chairman', b: '**Opening:** welcome, song, prayer.\n**Talk:** introduce the speaker and the talk.\n**After:** thank him, next week\'s talk, hand off to the Watchtower.' },
