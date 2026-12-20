@@ -36,10 +36,10 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
 .staple.v{width:6px;height:26px;border:2px solid #8d8f93;border-right:0;border-radius:2px 0 0 2px}
 
 /* the cards, out of the pocket: fanned down the page, each showing its title on the red top line */
-.veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none;z-index:10}
+.veil{position:fixed;inset:0;display:block;background:rgba(30,20,10,1);opacity:0;pointer-events:none;z-index:10}
 .veil.on{pointer-events:auto}
 .fan{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 20px);bottom:20px;z-index:11;pointer-events:none}
-.ic{all:unset;cursor:pointer;position:absolute;left:50%;width:min(84vw,340px);height:150px;box-sizing:border-box;padding:6px 14px;border-radius:2px;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+.ic{all:unset;cursor:pointer;position:absolute;left:50%;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;width:min(84vw,340px);height:150px;box-sizing:border-box;padding:6px 14px;border-radius:2px;pointer-events:auto;-webkit-tap-highlight-color:transparent;
  background:#fbf8ef url(../next/assets/paper.jpg) 0 0/300% auto;background-blend-mode:multiply;box-shadow:0 1px 2px rgba(40,30,10,.35),0 6px 12px -6px rgba(40,30,10,.45);
  background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px),url(../next/assets/paper.jpg);
  background-size:100% 100%,100% 100%,300% auto;background-position:0 32px,0 32px,0 0;background-repeat:no-repeat,no-repeat,no-repeat}
