@@ -114,6 +114,20 @@ body{opacity:1!important}
 .paid{position:absolute;right:6px;top:-14px;padding:1px 8px;font:700 18px var(--printed);letter-spacing:2px;color:var(--red);border:2.4px solid var(--red);transform:rotate(-12deg);opacity:0}
 .tally{margin-top:4px;font:400 15px var(--list);color:#6b5f4a;filter:url(#listpen)}
 .tally span{letter-spacing:2px;color:var(--ink);font-size:20px}
+.hist{margin:10px 6px 14px 14px;padding:8px 10px 10px;border:1.5px solid var(--ink);border-radius:7px 4px 8px 5px/5px 8px 4px 7px;cursor:pointer}
+.hist .ht{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.hist .hm{font:400 26px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix)}
+.hist .hl{font:400 20px var(--list);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.hist .hl.in{color:var(--green)} .hist .hl.up{color:var(--red)}
+.hbar{position:relative;height:12px;margin:6px 0 2px;border:1.3px solid var(--ink);border-radius:3px}
+.hbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(-55deg,rgba(29,24,18,.5) 0 1.3px,transparent 1.3px 4px)}
+.hbar i.o{background:repeating-linear-gradient(-55deg,rgba(201,68,45,.7) 0 1.3px,transparent 1.3px 4px)}
+.hbar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.6px dashed var(--ink)}
+.hcard{font:400 16px var(--list);color:#3d3326;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.hcard .ok{color:var(--green)} .hcard .over{color:var(--red)}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin-top:6px;font:400 17px/1.2 var(--list);-webkit-text-stroke:.35px currentColor;filter:url(#listpen)}
+.hgrid b{display:block;font-weight:400;font-size:13px;color:#5a4f3e;-webkit-text-stroke:.2px currentColor}
+.hist .hn{margin-top:6px;font:400 15px var(--list);color:#7a4b1c;filter:url(#listpen)}
 .divide{margin:16px 10px 6px 14px;border-top:1.6px dashed rgba(29,24,18,.3)}
 </style>
 </head>
@@ -155,6 +169,13 @@ const BOAT = { start: 18000, left: 11240, thisMonth: 310, payoff: 'Mar 2030' };
 const CAP1 = { start: 4800, left: 2160, thisMonth: 400, payoff: 'Jun 2027', payments: 7 };
 
 const margin = t => `<div class="margin">${t}</div>`;
+// past months (made up): card spent vs the $2,000, income, fixed, business, left over, Capital One + boat left at month end
+const HISTORY = [
+  { m: 'November 2026', reset: 'Sunday', card: 1940, income: 5900, fixed: 2123, biz: 410, cap1: 2560, boat: 11550, note: 'Under the card budget by $60.' },
+  { m: 'October 2026', reset: 'Thursday', card: 2210, income: 6050, fixed: 2131, biz: 820, cap1: 2960, boat: 11860, note: 'Car repair put the card $210 over.' },
+  { m: 'September 2026', reset: 'Tuesday', card: 1875, income: 5850, fixed: 2098, biz: 300, cap1: 3360, boat: 12170, note: '' },
+  { m: 'August 2026', reset: 'Saturday', card: 2050, income: 5700, fixed: 2098, biz: 560, cap1: 3760, boat: 12480, note: '' },
+];
 // this week's money as bills sticking out of the envelope: $100 each (the last one the odd amount); spent bills are
 // crossed out, the one being spent is torn down to what's left of it
 function bills(allow, spent) {
@@ -246,6 +267,18 @@ const SECTIONS = [
         <div class="cbar">${cells}<span class="paid" id="paid">PAID</span></div>${facts(CAP1)}
         <div class="tally">payments made: <span>${'|'.repeat(CAP1.payments).replace(/\|\|\|\|\|/g, '<s>||||</s> ')}</span></div></div>
       ${margin(`At ${$m(CAP1.thisMonth)} a month Capital One is gone by ${CAP1.payoff}. Another $100 a month would bring it to about April.`)}`; } },
+  { flag: 'History', color: '#7a5a8a', html: () => {
+    const lo = h => h.income - h.fixed - h.card - h.biz;
+    const avg = HISTORY.reduce((a, h) => a + lo(h), 0) / HISTORY.length;
+    return `<h2 class="sec"><u>Past months</u></h2>
+      <p class="resets">Average left over: <b style="color:var(--green)">${$m(avg)}</b> a month</p>
+      ${HISTORY.map(h => { const d = 2000 - h.card, pct = Math.min(130, h.card / 2000 * 100);
+        return `<div class="hist"><div class="ht"><span class="hm">${h.m}</span><span class="hl ${lo(h) >= 0 ? 'in' : 'up'}">${$m(lo(h))} left over</span></div>
+          <div class="hbar"><i style="width:${(pct / 130 * 100).toFixed(1)}%" class="${d < 0 ? 'o' : ''}"></i><u style="left:${(100 / 130 * 100).toFixed(1)}%"></u></div>
+          <div class="hcard">Card ${$m(h.card)} of $2,000 · <span class="${d < 0 ? 'over' : 'ok'}">${d < 0 ? $m(-d) + ' over' : $m(d) + ' under'}</span></div>
+          <div class="hgrid"><div><b>income</b>${$m(h.income)}</div><div><b>fixed</b>${$m(h.fixed)}</div><div><b>business</b><span style="color:var(--blue)">${$m(h.biz)}</span></div>
+            <div><b>Capital One left</b>${$m(h.cap1)}</div><div><b>boat left</b>${$m(h.boat)}</div><div><b>reset day</b>${h.reset.slice(0, 3)}</div></div>
+          ${h.note ? `<div class="hn">${h.note}</div>` : ''}</div>`; }).join('')}`; } },
 ];
 
 const page = document.getElementById('page'), front = document.getElementById('front');
