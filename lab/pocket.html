@@ -6,7 +6,7 @@
 <title>Pocket test · Field Notes</title>
 <link rel="stylesheet" href="../next/css/fonts.css">
 <link rel="stylesheet" href="../next/css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
 <style>
 /* TEST (2026-12-19, Jackson): a kraft CORNER pocket stapled into the bottom corner of the inside back cover. The cards
    sticking out of it are just for looks (blank, they never change). Tapping it pulls out a folded sheet that opens up
@@ -18,7 +18,7 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
 .foot2{position:fixed;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;justify-content:space-between;font-family:var(--printed);font-weight:700;font-size:12px;letter-spacing:.9px;color:var(--print)}
 
 /* the corner pocket: a kraft triangle stapled across the bottom-right corner. Blank cards stick out of its open edge. */
-.pocket{all:unset;cursor:pointer;position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);width:min(62vw,250px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.pocket{all:unset;cursor:pointer;position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);width:min(62vw,250px);aspect-ratio:1;-webkit-tap-highlight-color:transparent}
 .pocket .fake{position:absolute;width:62%;height:40%;right:12%;bottom:22%;background:#fbf8ef;border-radius:2px;box-shadow:0 1px 1.5px rgba(40,30,10,.3);
  background-image:linear-gradient(#e46a5b 0 1.5px,transparent 1.5px),repeating-linear-gradient(transparent 0 11px,rgba(90,130,190,.35) 11px 12px);background-position:0 12px,0 13px;background-repeat:no-repeat,repeat}
 .pocket .f1{transform:rotate(-38deg);right:18%;bottom:30%}
@@ -28,7 +28,7 @@ body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jp
  background:#b98b56 url(../next/assets/paper.jpg) 0 0/260% auto;background-blend-mode:multiply;filter:drop-shadow(-2px -2px 3px rgba(40,25,5,.4))}
 /* the folded-over lip along the open (diagonal) edge */
 .pocket .lip{position:absolute;inset:0;clip-path:polygon(100% 0,100% 9%,9% 100%,0 100%);background:#a97c4a;opacity:.9}
-.pocket .stamp{position:absolute;right:9%;bottom:12%;transform:rotate(-45deg);transform-origin:100% 100%;font:400 22px var(--head);color:#3a2a14;-webkit-text-stroke:.5px #3a2a14;filter:url(#mix);opacity:.8;white-space:nowrap}
+.pocket .stamp{position:absolute;right:16%;bottom:20%;transform:rotate(-45deg);transform-origin:100% 100%;font:400 22px var(--head);color:#3a2a14;-webkit-text-stroke:.5px #3a2a14;filter:url(#mix);opacity:.8;white-space:nowrap}
 .staple{position:absolute;width:22px;height:5px;border:2px solid #8b8d91;border-bottom:0;border-radius:2px 2px 0 0;box-shadow:0 1px 1px rgba(0,0,0,.35)}
 
 /* ---- the filing page: a separate sheet (typed, punched, a different paper), not the journal ---- */
