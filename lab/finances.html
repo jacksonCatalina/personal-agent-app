@@ -53,7 +53,12 @@ body{opacity:1!important}
 .env .face{position:relative;padding:62px 12px 12px 14px;color:#2a1e10}
 .env .left{font:400 40px/1 var(--head);-webkit-text-stroke:.9px #2a1e10;filter:url(#mix)}
 .env .of{font:400 19px var(--list);-webkit-text-stroke:.4px currentColor;margin-top:2px;filter:url(#listpen)}
-.env .wk{position:absolute;right:12px;top:10px;font:400 15px var(--list);color:#3a2a14;filter:url(#listpen)}
+.stamp-g{position:absolute;right:12px;top:10px;z-index:2;width:76px;padding:5px;background:#f7f1e1;transform:rotate(4deg);box-shadow:0 1px 2px rgba(0,0,0,.3);
+ -webkit-mask:radial-gradient(circle 3px,transparent 2.6px,#000 3px) -3px -3px/8px 8px;mask:radial-gradient(circle 3px,transparent 2.6px,#000 3px) -3px -3px/8px 8px}
+.stamp-g .in{border:1.3px solid #4f7a45;padding:3px 2px 2px;text-align:center;background:#eef2e2}
+.stamp-g svg{display:block;width:100%;height:auto}
+.stamp-g .pc{font:400 13px var(--list);color:#1d1812;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.env .wk{position:absolute;left:44px;top:12px;font:400 15px var(--list);color:#3a2a14;filter:url(#listpen)}
 /* the receipt pinned under it */
 .rcpt{position:relative;margin:2px 30px 8px 34px;padding:10px 12px 14px;background:#fbfaf4;font:13px/1.55 'Courier New',monospace;color:#333;transform:rotate(.8deg);box-shadow:0 1px 2px rgba(0,0,0,.2);
  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 4px at 50% 100%,transparent 3.5px,#000 4px) bottom/9px 6px repeat-x;
@@ -157,6 +162,19 @@ function bills(allow, spent) {
     const keep = Math.round((1 - used / v) * 100);
     const cut = cls === ' torn' ? Math.round((100 - keep) / 100 * 12) : 0;
     return `<div class="bill${cls}" style="--r:${[-6, 3, -2, 5, -4, 2][i % 6]}deg;--cut:${cut}px"><span>$${Math.round(cls === ' torn' ? v - used : v)}</span></div>`; }).join('')}</div>`; }
+// a postage stamp with a gauge on it: the needle runs from F (all of this week's money left) to E (none left)
+function stamp(f) {
+  const p = Math.max(0, Math.min(1, f)), ang = -90 + 180 * p;
+  const ticks = Array.from({ length: 9 }, (_, i) => { const a = (-90 + i * 22.5) * Math.PI / 180, r1 = i % 2 ? 20 : 18;
+    return `<path d="M${(32 + Math.sin(a) * r1).toFixed(1)} ${(38 - Math.cos(a) * r1).toFixed(1)}L${(32 + Math.sin(a) * 23).toFixed(1)} ${(38 - Math.cos(a) * 23).toFixed(1)}"/>`; }).join('');
+  return `<div class="stamp-g"><div class="in"><svg viewBox="0 0 64 46" aria-hidden="true">
+    <path d="M9 38 A23 23 0 0 1 55 38" fill="none" stroke="#1d1812" stroke-width="1.4"/>
+    <path d="M9 38 A23 23 0 0 1 16 21.7" fill="none" stroke="#c9442d" stroke-width="3" opacity=".7"/>
+    <g stroke="#1d1812" stroke-width="1.1">${ticks}</g>
+    <text x="5" y="45" font-size="8" font-family="Shadows Into Light Two" fill="#c9442d">E</text><text x="55" y="45" font-size="8" font-family="Shadows Into Light Two" fill="#2f6b3a">F</text>
+    <g class="needle" data-a="${ang.toFixed(1)}" transform="rotate(-90 32 38)"><path d="M32 38 L32 18" stroke="#1d1812" stroke-width="1.8" stroke-linecap="round"/></g>
+    <circle cx="32" cy="38" r="2.6" fill="#1d1812"/></svg>
+    <div class="pc">${Math.round(p * 100)}% left</div></div></div>`; }
 // the week's daily budget, drawn on the envelope: same rule as the month (this week's allowance split evenly over its
 // days; whatever a finished day leaves or overspends is split over the days still to come)
 function dayRow(a, b, weekAllow) {
@@ -176,7 +194,7 @@ const SECTIONS = [
           : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
     const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
     return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
-      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4</div>
+      <div class="envwrap"><div class="env" id="env"><span class="tape"></span><div class="wk">week ${CUR + 1} of 4</div>${stamp(left / B.allow[CUR])}
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div>
         ${dayRow(a, b, B.allow[CUR])}</div></div></div>
       <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
@@ -235,6 +253,7 @@ let cur = 0, busy = false;
 // once the section is in: the envelope's pencil shading rises, the boat moves up the lake (3 drawings each)
 async function settle(i) {
   const sh = page.querySelector('.shade'); if (sh) { const h = +sh.dataset.h; for (const f of [.35, .7, 1]) { sh.style.height = (h * f) + '%'; await wait(TICK); } }
+  const nd = page.querySelector('.needle'); if (nd) { const to = +nd.dataset.a; for (const f of [.35, .7, 1]) { nd.setAttribute('transform', `rotate(${(-90 + (to + 90) * f).toFixed(1)} 32 38)`); await wait(TICK); } }
   const boat = page.querySelector('#boat'); if (boat) { const t = boat.getAttribute('transform'), x = +/translate\(([\d.]+)/.exec(t)[1];
     for (const f of [.4, .75, 1]) { boat.setAttribute('transform', `translate(${(30 + (x - 30) * f).toFixed(1)} 60)`); await wait(TICK); } } }
 const draw = i => { page.innerHTML = `<div class="sect">${SECTIONS[i].html()}</div>`; tabs.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i)); settle(i); };
