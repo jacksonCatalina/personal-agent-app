@@ -2,7 +2,7 @@
 // ink-and-watercolour hand as the lake scene: a stone fireplace whose fire flickers on the beat, mounts on the walls (a
 // big tiger musky, a walleye, a European whitetail skull, a smallmouth and a rainbow trout) with brass plaques of
 // lifetime achievements, a little gallery of pictures, a bear rug and two dogs asleep in the chairs. Tap a mount or a
-// painting to see it up close. Only the fire moves. The achievement numbers are samples for now.
+// painting to see it up close. Only the fire moves. The achievement numbers stay blank until real data is in.
 // ---- helpers: the same hand as the lake scene (ink #1d1812, watercolour fills, wobbly lines) ----
 function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const f1 = n => (+n).toFixed(1), K = '#1d1812', W = 200, H = 230;
@@ -14,13 +14,13 @@ const hl = (r, x0, y0, x1, y1, amp = .5) => { const n = Math.max(2, Math.round(M
 // a lumpy closed blob (stones, knots)
 const blob = (r, x, y, rx, ry) => { let d = ''; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI * 2, k = 1 + (r() - .5) * .22; d += (i ? ' L' : 'M') + f1(x + Math.cos(a) * rx * k) + ' ' + f1(y + Math.sin(a) * ry * k); } return d + 'Z'; };
 
-// ---- the achievements (sample numbers; the real ones come from the app, and some Claude fills in) ----
+// ---- the achievements (blank until the real numbers come from the app, and some Claude fills in) ----
 const ACH = {
-  musky:   { what: 'To-dos finished', num: '412', sub: 'X\'d out since day one' },
-  walleye: { what: 'Longest habit streak', num: '34', sub: 'days in a row · Bible reading' },
-  deer:    { what: 'LDC days so far', num: '7', sub: 'days on Local Design/Construction' },
-  bass:    { what: 'Weeks without missing', num: '12', sub: 'weeks of daily Bible reading' },
-  trout:   { what: 'Date nights', num: '18', sub: 'and counting' },
+  musky:   { what: 'To-dos finished', num: '—', sub: 'X\'d out since day one' },
+  walleye: { what: 'Longest habit streak', num: '—', sub: 'days in a row' },
+  deer:    { what: 'LDC days so far', num: '—', sub: 'days on Local Design/Construction' },
+  bass:    { what: 'Weeks without missing', num: '—', sub: 'weeks of daily Bible reading' },
+  trout:   { what: 'Date nights', num: '—', sub: 'and counting' },
 };
 
 // ---- the room: a dark log cabin lit by the fire (loosely after a rustic cabin living room Jackson liked) ----

@@ -1,31 +1,21 @@
-// The inbox on the inside cover (moved in from lab/inbox.html, 2026-11-29). Sample items only; filing doesn't save
+// The inbox on the inside cover (moved in from lab/inbox.html, 2026-11-29). Empty for now; filing doesn't save
 // anywhere yet (that comes when the to-dos and calendar are hooked up).
 export function initInbox() {
 
 
-  // sample items, with the agent's best guess for each (made up, for the test)
+  // the items, with the agent's best guess for each
   const ITEMS = [
-    // each unsure item shows where it came from, a short quote of it, and why the agent wasn't sure (decided 2026-12-19)
-    { from: 'Email · dentist office', src: 'Email from Bright Smile Dental, “Appointment reminder”, Dec 17', quote: 'We have you down for a cleaning on Thursday. Please call if you need to reschedule.', why: 'It says Thursday but not which one, or a time.', what: 'Cleaning appointment', kind: 'schedule', on: '2026-12-24', time: '2:00 pm', theo: false, imp: 0 },
-    { from: 'WhatsApp · cart group', src: 'WhatsApp, cart witnessing group, Dec 18', quote: 'Anyone free Saturday morning? Need one more for the 9 to 11 spot.', why: 'They asked for a volunteer. Not sure you said yes.', what: 'Cart witnessing shift', kind: 'schedule', on: '2026-12-26', time: '9:00 am', theo: true, imp: 0 },
-    { from: 'Email · state DMV', src: 'Email from the state DMV, “Renewal notice”, Dec 16', quote: 'Your registration expires January 15. Renew online to avoid a late fee.', why: 'You have two cars. Not sure which one.', what: 'Renew car registration', kind: 'todo', due: '2027-01-15', theo: false, imp: 2 },
-    { from: 'Your capture', src: 'Your capture in the app, Dec 18, 8:42 pm', quote: 'printer paper', why: 'No date, and not sure how much it matters.', what: 'Buy printer paper', kind: 'todo', theo: false, imp: 0 },
-    { from: 'NW Publisher', src: 'NW Publisher screenshot, Dec 13', quote: 'Bible Reading · (your name)', why: 'The screenshot cut off the date line.', what: 'Prepare Bible reading for Thursday', kind: 'todo', do: '2026-12-22', due: '2026-12-23', theo: true, imp: 1 },
+    // the real captures and unsure items go here (each with from, src, quote, why) once filing is hooked up
   ];
   // the "Filed for you" note (decided 2026-12-19): information only, what the agent filed straight in since you last
-  // looked. It sits on top; "Got it" crumples it away. No undo here (that's done by telling the agent). Made up.
-  const FILED = { info: true, color: '#cfe2f6', since: 'Since Thursday', items: [
-    { what: 'Pay the water bill', kind: 'todo', when: 'due Mon Dec 28', imp: 1 },
-    { what: 'Family worship', kind: 'schedule', when: 'Mon Dec 21 · 7:00 pm', theo: true },
-    { what: 'Change the furnace filter', kind: 'todo', when: 'due Sat Jan 2', imp: 0 },
-    { what: 'Prepare Watchtower reading', kind: 'todo', when: 'due Sat Jan 9', imp: 2, theo: true },
-  ] };
+  // looked. It sits on top; "Got it" crumples it away. No undo here (that's done by telling the agent).
+  const FILED = { info: true, color: '#cfe2f6', since: '', items: [] };   // what the agent filed straight in (none yet)
   const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
   // each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
   const MESS = [[-3, 0, 0], [6, 9, -5], [-7, -10, 3], [9, 6, -11]];
   const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
   let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
-  queue.unshift(FILED);
+  if (FILED.items.length) queue.unshift(FILED);
 
   function drawStack() {
     if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }

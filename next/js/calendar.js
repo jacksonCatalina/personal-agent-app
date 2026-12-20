@@ -1,10 +1,10 @@
-// The Calendar page (moved in from lab/calendar.html, 2026-11-29). Sample items only until the real calendar is
+// The Calendar page (moved in from lab/calendar.html, 2026-11-29). Empty until the real calendar is
 // hooked up. renderCalendar(el) draws it into the page; its own pages (day, week) turn over inside the app's page.
 const MARKUP = "<div id=\"cal-stack\"><div class=\"sheet\" id=\"cal-month\"></div></div>\n<svg class=\"flayer\" aria-hidden=\"true\"><g fill=\"#1d1208\"><polygon id=\"cal-sh1\" opacity=\".06\"/><polygon id=\"cal-sh2\" opacity=\".06\"/><polygon id=\"cal-sh3\" opacity=\".07\"/></g></svg>\n<div class=\"flapback\" id=\"cal-flap\"></div>\n<svg class=\"flayer\" aria-hidden=\"true\">\n <defs><clipPath id=\"cal-flapClip\"><polygon id=\"cal-flapClipP\"/></clipPath></defs>\n <g clip-path=\"url(#cal-flapClip)\"><path id=\"cal-hatch\" stroke=\"#5a4526\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\" opacity=\".45\"/></g>\n <g fill=\"none\" stroke=\"#1d1812\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon id=\"cal-edge2\" stroke-width=\".7\" opacity=\".35\"/><polygon id=\"cal-edge\" stroke-width=\"1.5\"/></g>\n</svg>";
 export function renderCalendar(root) {
   root.innerHTML = '<div class="cal">' + MARKUP + '</div>';
 
-  // ---- sample items (made up) ----
+  // ---- the items (none until the real calendar is hooked up) ----
   const CATS = [['theo', 'Theocratic'], ['appt', 'Appointments'], ['money', 'Bills & money'], ['family', 'Family & friends'], ['other', 'Everything else']];
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -13,41 +13,7 @@ export function renderCalendar(root) {
   const T = n => iso(addDays(today, n));
   // kind: cal (has a time or is on a day) | todo (do = do it on, due = due by)
   const ITEMS = [
-    { kind: 'cal', on: T(1), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(6), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
-    { kind: 'cal', on: T(8), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(13), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
-    { kind: 'cal', on: T(4), time: '2:00 pm', what: 'Dentist cleaning', cat: 'appt' },
-    { kind: 'cal', on: T(6), time: '9:00 am', what: 'Cart witnessing', cat: 'theo' },
-    { kind: 'cal', on: T(2), time: '6:00 pm', what: 'Dinner with Mom & Dad', cat: 'family' },
-    { kind: 'cal', on: T(9), time: '8:00 am', what: 'Oil change', cat: 'other' },
-    { kind: 'cal', on: T(12), time: '5:30 pm', what: 'Game night at the Smiths', cat: 'family' },
-    { kind: 'cal', on: T(2), what: 'Rent due', cat: 'money' },
-    { kind: 'todo', do: T(0), what: 'Family worship', cat: 'theo', imp: 1 },
-    { kind: 'todo', do: T(1), due: T(3), what: 'Prepare Bible reading', cat: 'theo', imp: 1, bold: true },
-    { kind: 'todo', due: T(16), what: 'Renew car registration', cat: 'money', imp: 2 },
-    { kind: 'todo', do: T(0), what: 'Buy printer paper', cat: 'other', imp: 0 },
-    { kind: 'todo', do: T(3), what: 'Call about the gutters', cat: 'other', imp: 0 },
-    { kind: 'todo', due: T(5), what: 'Pay boat loan', cat: 'money', imp: 1 },
-    { kind: 'todo', do: T(-1), what: 'Clean out the truck', cat: 'other', imp: 0 },
-    // earlier in the month, so the whole page has something on it
-    { kind: 'cal', on: T(-27), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-22), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-20), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-15), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-13), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-8), time: '10:00 am', what: 'Weekend meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-6), time: '7:00 pm', what: 'Midweek meeting', cat: 'theo' },
-    { kind: 'cal', on: T(-28), what: 'Rent due', cat: 'money' },
-    { kind: 'cal', on: T(-24), time: '3:30 pm', what: 'Eye doctor', cat: 'appt' },
-    { kind: 'cal', on: T(-18), time: '6:00 pm', what: 'Cousins over', cat: 'family' },
-    { kind: 'cal', on: T(-3), time: '1:00 pm', what: 'Thanksgiving dinner', cat: 'family' },
-    { kind: 'cal', on: T(-11), time: '9:00 am', what: 'LDC build day', cat: 'theo' },
-    { kind: 'todo', do: T(-17), what: 'Winterize the boat', cat: 'other', imp: 1 },
-    { kind: 'todo', due: T(-10), what: 'Pay phone bill', cat: 'money', imp: 0 },
-    { kind: 'todo', do: T(-9), what: 'Rake the yard', cat: 'other', imp: 0 },
-    { kind: 'todo', do: T(-5), what: 'Return library books', cat: 'other', imp: 0 },
-    { kind: 'todo', do: T(10), what: 'Birthday card for Grandma', cat: 'family', imp: 1 },
+    // the real calendar items and to-dos go here once they're hooked up
   ];
   let shown = new Set(CATS.map(c => c[0])), month = new Date(today.getFullYear(), today.getMonth(), 1);
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

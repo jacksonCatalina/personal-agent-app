@@ -37,13 +37,13 @@ const WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'];
 
 // ---- the habits, saved on this phone: { next, habits: [{ id, name, icon, freq, created, done: [day keys] }] } ----
 const KEY = 'fn.habits', MAX = 6;
-// a first set to start from (change or remove any of them); no made-up history
-const STARTERS = [['Bible reading', 'bible', 'day'], ['Sleep by 11', 'sleep', 'day'], ['Run', 'run', 'week'], ['Date night', 'love', 'week'], ['Budget check', 'save', 'month']];
+// no starter habits: the old made-up starters were removed 2026-12-19, and any of them never marked done are cleared
+// from the phone once (ones with marks are kept, since those are real)
+const OLD_STARTERS = ['Bible reading', 'Sleep by 11', 'Run', 'Date night', 'Budget check'];
 function load() {
   let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { s = null; }
-  if (!s || !Array.isArray(s.habits)) { const t = dayKey(new Date());
-    s = { next: STARTERS.length + 1, habits: STARTERS.map(([name, icon, freq], i) => ({ id: i + 1, name, icon, freq, created: t, done: [] })) };
-    save(s); }
+  if (!s || !Array.isArray(s.habits)) { s = { next: 1, habits: [], clean: 1 }; save(s); }
+  if (!s.clean) { s.habits = s.habits.filter(h => !(OLD_STARTERS.includes(h.name) && !h.done.length)); s.clean = 1; save(s); }
   return s;
 }
 const save = s => localStorage.setItem(KEY, JSON.stringify(s));

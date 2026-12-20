@@ -1,7 +1,7 @@
 // Home: the taped-in scene (js/scene.js) with today's to-dos under it, then today's schedule and the next few days.
 // Checking a to-do off X's out its box and scribbles out the words in 3 drawings at the app's beat, then the fisherman
 // catches a fish. Checked to-dos stay checked (and can be un-checked) until midnight; then they're locked in as done
-// and leave Home. Sample items only until the real to-dos and calendar are hooked up.
+// and leave Home. Empty until the real to-dos and calendar are hooked up.
 import { getSettings, timeOfDay, guyFor } from './settings.js';
 import { mountScene } from './scene.js';
 import { habitsForDay, markHabit } from './habits.js';
@@ -13,29 +13,21 @@ export const journalDate = d => `${DAYS[d.getDay()]} ${pad(d.getMonth() + 1)}-${
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 
-// ---- sample items (same kinds and categories as the Calendar) ----
-const TODAY = [
-  { time: '9:30 am', what: 'Field service', cat: 'theo' },
-  { time: '1:00 pm', what: 'Lunch with the Smiths', cat: 'family' },
-  { time: '6:00 pm', what: 'Sunday info input', cat: 'other' },
-];
-const TODOS = [
-  { what: 'Clean out the truck', note: 'from yesterday', late: true },
-  { what: 'Pay phone bill', note: 'due today', cat: 'money' },
-  { what: 'Family worship', cat: 'theo' },
-  { what: 'Buy printer paper' },
-];
-const SOON = [[1, '7:00 Midweek meeting'], [2, 'Rent due'], [2, '6:00 Dinner with Mom & Dad'], [4, '2:00 Dentist']];
+// ---- the real items go here once the to-dos and calendar are hooked up (nothing fake in the meantime) ----
+const TODAY = [];   // { time: '9:30 am', what, cat }
+const TODOS = [];   // { what, note, late, cat }
+const SOON = [];    // [days from today, 'text']
 
 // ---- what's checked today ----
 // { date, checked: [today's checked to-dos], done: [locked in on earlier days] }. On a new day, yesterday's checks
-// are locked in. (Samples only: once every sample is done, the list comes back so there's always something to try.)
+// are locked in. 
 const KEY = 'fn.home';
 function loadState(today) {
   let st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
   st = st && Array.isArray(st.checked) ? st : { date: today, checked: [], done: [] };
   if (st.date !== today) { st.done.push(...st.checked); st.checked = []; st.date = today; }
-  if (!TODOS.some(t => !st.done.includes(t.what))) st.done = [];
+
+
   localStorage.setItem(KEY, JSON.stringify(st));
   return st;
 }
@@ -99,7 +91,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     ${todos.length || habits.length ? todos.map(todoHTML).join('') + habits.map(habitHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
-    <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.map(n =>
+    <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
       `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
