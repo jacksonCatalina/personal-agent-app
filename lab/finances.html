@@ -136,8 +136,7 @@ const SECTIONS = [
           : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
     const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
     return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
-      <div class="env" id="env"><span class="tape"></span><div class="shade" data-h="${Math.min(100, SPENT[CUR] / B.allow[CUR] * 100).toFixed(0)}"></div>
-        <div class="wk">week ${CUR + 1} of 4</div>
+      <div class="env" id="env"><span class="tape"></span>        <div class="wk">week ${CUR + 1} of 4</div>
         <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div></div></div>
       <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
         <div class="r tot"><span class="s">MAIN CARD · THIS WEEK</span><span>${SPENT[CUR].toFixed(2)}</span></div></div>
