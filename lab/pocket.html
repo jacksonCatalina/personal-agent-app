@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pocket test · Field Notes</title>
+<link rel="stylesheet" href="../next/css/fonts.css">
+<link rel="stylesheet" href="../next/css/app.css">
+<style>
+/* TEST (2026-12-19, Jackson's idea): a kraft pocket stapled onto the inside back cover, the way people add one to their
+   Field Notes. It holds index cards he keeps as references. Tap the pocket: the cards come out and fan down the page
+   (3 drawings on the beat). Tap a card: it comes up big to read. Tap outside: everything goes back in. Sample cards only. */
+body{opacity:1!important;margin:0;background:#e9c64a url(../next/assets/cover.jpg) 0 0/100% 100% no-repeat;min-height:100dvh;overflow:hidden}
+.back{position:fixed;inset:0;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 30px}
+.back .label{position:relative;top:0;margin-bottom:6px}
+.foot2{position:fixed;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;justify-content:space-between;font-family:var(--printed);font-weight:700;font-size:12px;letter-spacing:.9px;color:var(--print)}
+
+/* the pocket: a kraft envelope half, stapled on at the sides and bottom, with a thumb notch cut in the top edge */
+.pocket{all:unset;cursor:pointer;position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);height:46%;max-height:330px;-webkit-tap-highlight-color:transparent;transform:rotate(-1.2deg)}
+.pocket .peek{position:absolute;left:10%;right:10%;height:60px;border-radius:2px;background:#fbf8ef;box-shadow:0 1px 1.5px rgba(40,30,10,.3);
+ background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),linear-gradient(transparent 0);background-position:0 18px;background-repeat:no-repeat}
+.pocket .peek span{position:absolute;left:10px;top:-1px;font:400 17px/18px var(--list);color:#2f3a52;-webkit-text-stroke:.3px currentColor;filter:url(#listpen);white-space:nowrap}
+.pocket .p1{top:-44px;transform:rotate(-3deg);left:8%}
+.pocket .p2{top:-30px;transform:rotate(2.5deg);left:14%;right:6%}
+.pocket .p3{top:-16px;transform:rotate(-.8deg)}
+.pocket .kraft{position:absolute;inset:0;border-radius:3px 3px 6px 6px;
+ background:#b98b56 url(../next/assets/paper.jpg) 0 0/220% auto;background-blend-mode:multiply;
+ box-shadow:0 1px 1px rgba(40,25,5,.35),0 8px 14px -8px rgba(40,25,5,.55);
+ -webkit-mask:radial-gradient(circle 34px at 50% -12px,transparent 33px,#000 34px);mask:radial-gradient(circle 34px at 50% -12px,transparent 33px,#000 34px)}
+.pocket .kraft::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(rgba(255,240,210,.25),transparent)}
+.pocket .stamp{position:absolute;left:0;right:0;top:38%;text-align:center;font:400 30px/1 var(--head);color:#3a2a14;-webkit-text-stroke:.6px #3a2a14;filter:url(#mix);opacity:.85}
+.pocket .count{position:absolute;left:0;right:0;top:calc(38% + 40px);text-align:center;font:400 17px var(--list);color:#4a3518;filter:url(#listpen)}
+/* staples: two short silver legs each, pushed through at the sides and along the bottom */
+.staple{position:absolute;width:26px;height:6px;border:2px solid #8d8f93;border-bottom:0;border-radius:2px 2px 0 0;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 1px 1px rgba(0,0,0,.35)}
+.staple.v{width:6px;height:26px;border:2px solid #8d8f93;border-right:0;border-radius:2px 0 0 2px}
+
+/* the cards, out of the pocket: fanned down the page, each showing its title on the red top line */
+.veil{position:fixed;inset:0;background:rgba(30,20,10,.38);opacity:0;pointer-events:none;z-index:10}
+.veil.on{pointer-events:auto}
+.fan{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 20px);bottom:20px;z-index:11;pointer-events:none}
+.ic{all:unset;cursor:pointer;position:absolute;left:50%;width:min(84vw,340px);height:150px;box-sizing:border-box;padding:6px 14px;border-radius:2px;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+ background:#fbf8ef url(../next/assets/paper.jpg) 0 0/300% auto;background-blend-mode:multiply;box-shadow:0 1px 2px rgba(40,30,10,.35),0 6px 12px -6px rgba(40,30,10,.45);
+ background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px),url(../next/assets/paper.jpg);
+ background-size:100% 100%,100% 100%,300% auto;background-position:0 32px,0 32px,0 0;background-repeat:no-repeat,no-repeat,no-repeat}
+.ic .t{display:block;font:400 22px/26px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic .b{display:block;margin-top:6px;font:400 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor;overflow:hidden;max-height:96px}
+.ic.still .t,.ic.still .b{filter:url(#listpen)}
+.ic[hidden]{display:none}
+/* one card up big to read: taller, so the whole card shows */
+.ic.big{height:auto;min-height:220px;max-height:calc(100dvh - 60px);overflow:auto;z-index:12}
+.ic.big .b{max-height:none}
+.ic.big .b b{font-weight:400;-webkit-text-stroke:.9px currentColor}
+.hint{position:fixed;right:8px;bottom:2px;font:400 14px var(--list);color:#6b5f4a;z-index:20}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<div class="back">
+ <span class="label">Notes &amp; references:</span>
+ <button type="button" class="pocket" id="pocket" aria-label="Open the pocket">
+  <span class="peek p1"><span>Fish tank</span></span><span class="peek p2"><span>Bass patterns</span></span><span class="peek p3"><span>Chairman</span></span>
+  <span class="kraft"></span>
+  <span class="stamp">Pocket</span><span class="count" id="count"></span>
+  <i class="staple v" style="left:6px;top:18%"></i><i class="staple v" style="left:6px;top:70%"></i>
+  <i class="staple v" style="right:6px;left:auto;top:22%;transform:scaleX(-1)"></i><i class="staple v" style="right:6px;left:auto;top:66%;transform:scaleX(-1)"></i>
+  <i class="staple" style="left:22%;bottom:8px;transform:rotate(180deg)"></i><i class="staple" style="right:22%;bottom:8px;transform:rotate(180deg)"></i>
+ </button>
+</div>
+<div class="foot2"><span>Vol. 1</span><span>2026</span></div>
+<div class="veil" id="veil"></div>
+<div class="fan" id="fan"></div>
+<div class="hint">test · sample cards</div>
+<script>
+// sample cards (made up, for the test). Each: a title, and the text (blank lines and **bold** allowed)
+const CARDS = [
+  { t: 'Chairman', b: '**Opening:** welcome, song, prayer.\n**Talk:** introduce the speaker and the talk.\n**After:** thank him, next week\'s talk, hand off to the Watchtower.' },
+  { t: 'Bass patterns', b: 'Early spring: slow jigs on the drop-offs.\nSummer mornings: topwater by the weeds.\nFall: crankbaits on the points.' },
+  { t: 'Fish tank', b: 'Water change every 2 weeks, about 25%.\nFilter rinse once a month (in tank water).\nFeed once a day, a pinch.' },
+  { t: 'Car', b: 'Oil: 0W-20, about 4.4 qt.\nTires: 35 psi.\nWipers: 26" and 16".' },
+];
+const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
+const pocket = document.getElementById('pocket'), fan = document.getElementById('fan'), veil = document.getElementById('veil');
+document.getElementById('count').textContent = CARDS.length + ' cards';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const body = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+// where each card sits once fanned out (overlapping a little, each a touch crooked)
+const SPOT = i => ({ y: 10 + i * 118, rot: [-1.6, 1.2, -.6, 1.8, -1.1][i % 5] });
+let state = 'in', moving = false;
+fan.innerHTML = CARDS.map((c, i) => `<button type="button" class="ic" data-i="${i}" hidden><span class="t">${esc(c.t)}</span><span class="b">${body(c.b)}</span></button>`).join('');
+const cards = [...fan.querySelectorAll('.ic')];
+const place = (el, y, rot, k = 1) => el.style.transform = `translate(-50%, ${y}px) rotate(${rot}deg) scale(${k})`;
+const still = on => cards.forEach(c => c.classList.toggle('still', on));   // the ink filter only once nothing moves
+function fromPocket() { const p = pocket.getBoundingClientRect(), f = fan.getBoundingClientRect(); return p.top - f.top - 30; }
+
+// out of the pocket: they rise out of it and spread down the page, in 3 drawings
+async function open() { if (moving || state !== 'in') return; moving = true; still(false);
+  const y0 = fromPocket(); veil.classList.add('on');
+  cards.forEach((c, i) => { c.hidden = false; c.classList.remove('big'); place(c, y0, 0, .9); });
+  for (const [t, v] of [[.35, .12], [.7, .26], [1, .38]]) { cards.forEach((c, i) => { const s = SPOT(i); place(c, y0 + (s.y - y0) * t, s.rot * t, .9 + .1 * t); }); veil.style.opacity = v; await sleep(TICK); }
+  state = 'fan'; still(true); moving = false; }
+// back into the pocket, in 3 drawings
+async function close() { if (moving) return; moving = true; still(false); const y0 = fromPocket();
+  cards.forEach(c => { c.classList.remove('big'); c.style.zIndex = ''; });
+  for (const [t, v] of [[.65, .26], [.3, .12], [0, 0]]) { cards.forEach((c, i) => { const s = SPOT(i); place(c, y0 + (s.y - y0) * t, s.rot * t, .9 + .1 * t); }); veil.style.opacity = v; await sleep(TICK); }
+  cards.forEach(c => c.hidden = true); veil.classList.remove('on'); state = 'in'; moving = false; }
+// one card comes up big (the others step aside), in 3 drawings; tap it again or outside to put it back in the fan
+async function lift(i) { if (moving) return; moving = true; still(false); const c = cards[i], s = SPOT(i);
+  cards.forEach((o, j) => { if (j !== i) o.hidden = true; });
+  c.style.zIndex = 12; c.classList.add('big');
+  for (const [t] of [[.4], [.8], [1]]) { place(c, s.y + (40 - s.y) * t, s.rot * (1 - t) - 1 * t, 1 + .06 * t); await sleep(TICK); }
+  state = 'big'; still(true); moving = false; }
+async function drop() { if (moving) return; moving = true; still(false); const c = cards.find(x => x.classList.contains('big')), i = +c.dataset.i, s = SPOT(i);
+  for (const [t] of [[.6], [.25], [0]]) { place(c, s.y + (40 - s.y) * t, s.rot * (1 - t) - 1 * t, 1 + .06 * t); await sleep(TICK); }
+  c.classList.remove('big'); c.style.zIndex = ''; cards.forEach(o => o.hidden = false); state = 'fan'; still(true); moving = false; }
+
+pocket.addEventListener('click', open);
+fan.addEventListener('click', e => { const c = e.target.closest('.ic'); if (!c) return;
+  if (state === 'fan') lift(+c.dataset.i); else if (state === 'big') drop(); });
+veil.addEventListener('click', () => state === 'big' ? drop() : close());
+</script>
+</body>
+</html>

@@ -37,8 +37,8 @@ const homeReady = showPage('today');
 const menu = initMenu($('items'), key => { showPage(key); flip.close(); });
 // a page asking to go to another page (Home's "Coming up" opens the Calendar)
 addEventListener('fn:go', e => { menu.mark(e.detail); showPage(e.detail); });
-// Settings hides behind "Vol. 1" at the foot of the cover
-$('vol').addEventListener('click', () => { menu.mark('settings'); showPage('settings'); flip.close(); });
+// Settings hides behind the JH initials at the top of the cover
+$('owner').addEventListener('click', () => { menu.mark('settings'); showPage('settings'); flip.close(); });
 // the inbox: sticky notes on the inside cover, and the pen for writing a new one
 initInbox();
 

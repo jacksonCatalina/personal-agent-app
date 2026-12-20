@@ -41,6 +41,7 @@ html,body{min-height:var(--fullh,100%)}
 .dash{border-bottom:2px dashed var(--print)}
 .hand{font-family:var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink);filter:url(#mix)}
 .owner{padding:0 0 2px;line-height:0}.owner svg{display:block}
+button.owner{all:unset;display:block;cursor:pointer;padding:0 0 2px;line-height:0;-webkit-tap-highlight-color:transparent}   /* tap the JH: Settings */
 .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .items button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 0 4px;box-sizing:border-box}
 .items button:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}

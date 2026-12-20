@@ -57,15 +57,15 @@
 <nav class="cover" aria-label="Menu">
  <div class="card">
   <div class="box"><span class="label">This book is property of:</span>
-   <div class="owner" role="img" aria-label="J. H."><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></div>
+   <!-- Settings hides behind the JH initials (changed from "Vol. 1", 2026-12-19) -->
+   <button type="button" class="owner" id="owner" aria-label="Settings"><svg width="126" height="62" viewBox="540 905 410 202" fill="none" stroke="#1d1812" stroke-linecap="round" stroke-linejoin="round" filter="url(#mix)"><path id="jh" stroke-width="8"/><use href="#jh" transform="translate(2.5 -2.5)"/></svg></button>
    <div class="dash"></div></div>
   <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
   <!-- the inbox: new items from the agent wait here as sticky notes; the brass pen writes a new one -->
   <div class="box inbox"><span class="label">Inbox:</span><button type="button" class="stack" id="stack" aria-label="Inbox"></button>
    <div class="sorted" id="sorted" hidden>All sorted ✓</div></div>
   <button type="button" class="newpen" id="newpen" aria-label="Write a new item"><img src="assets/pen.svg" alt="" draggable="false"></button>
-  <!-- Settings hides behind "Vol. 1" -->
-  <div class="foot"><button type="button" class="vol" id="vol" aria-label="Settings">Vol. 1</button><span>2026</span></div>
+  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
  </div>
  <div class="spine"></div>
  <div class="rest"></div>
