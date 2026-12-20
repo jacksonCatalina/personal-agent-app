@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Finances test · Field Notes</title>
+<!-- everything resolves inside the real app, so the paper, fonts and pens are the real ones -->
+<base href="../next/">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/theo.css">
+<style>
+/* TEST (2026-12-19): the Finances page. Tape tabs like Theocratic: Week (card budget: $500 a week, 4 weeks a month,
+   leftover/overspend split over the weeks left), Month (ledger: income, fixed, card, business, left over), Payoffs
+   (boat on the lake, Capital One bar). Numbers first; the drawings support them. Made-up numbers only. */
+body{opacity:1!important}
+.leaf{padding-right:60px}
+:root{--green:#2f6b3a;--red:#c9442d;--blue:#2c5a8c}
+.fin .lab{font:400 16px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
+.fin .num{font:400 26px/1.1 var(--list);-webkit-text-stroke:.7px currentColor;filter:url(#listpen)}
+.fin .margin{position:relative;margin:16px 6px 4px 22px;padding:6px 10px;font:400 17px/1.25 var(--list);color:#7a4b1c;-webkit-text-stroke:.3px currentColor;border-left:2px solid #d9a63e;transform:rotate(-1deg);filter:url(#listpen)}
+.fin .margin::before{content:"note:";display:block;font-size:13px;letter-spacing:1px;color:#a07a3a}
+/* ---- Week: the envelope ---- */
+.env{position:relative;margin:14px 8px 6px 16px;height:150px;border-radius:3px;transform:rotate(-1.2deg);cursor:pointer;
+ background:#c49a63 url(assets/paper.jpg) 0 0/220% auto;background-blend-mode:multiply;box-shadow:0 2px 3px rgba(40,25,5,.35)}
+.env::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 52%);background:#b38650;opacity:.85}
+.env .tape{position:absolute;top:-10px;left:42%;width:70px;height:22px;background:rgba(240,232,200,.75);transform:rotate(4deg);box-shadow:0 1px 1px rgba(0,0,0,.15)}
+/* pencil shading for what's been spent, rising from the bottom */
+.env .shade{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 3px 3px;background:repeating-linear-gradient(-55deg,rgba(40,30,20,.32) 0 1.2px,transparent 1.2px 5px);transition:none}
+.env .face{position:absolute;left:16px;right:14px;bottom:12px;color:#2a1e10}
+.env .left{font:400 40px/1 var(--head);-webkit-text-stroke:.9px #2a1e10;filter:url(#mix)}
+.env .of{font:400 19px var(--list);-webkit-text-stroke:.4px currentColor;margin-top:2px;filter:url(#listpen)}
+.env .wk{position:absolute;right:12px;top:10px;font:400 15px var(--list);color:#3a2a14;filter:url(#listpen)}
+/* the receipt pinned under it */
+.rcpt{position:relative;margin:2px 30px 8px 34px;padding:10px 12px 14px;background:#fbfaf4;font:13px/1.55 'Courier New',monospace;color:#333;transform:rotate(.8deg);box-shadow:0 1px 2px rgba(0,0,0,.2);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 4px at 50% 100%,transparent 3.5px,#000 4px) bottom/9px 6px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 4px at 50% 100%,transparent 3.5px,#000 4px) bottom/9px 6px repeat-x}
+.rcpt .pin{position:absolute;top:-6px;left:50%;width:10px;height:10px;border-radius:50%;background:#b5523f;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.rcpt .r{display:flex;gap:8px}.rcpt .r .s{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcpt .tot{border-top:1px dashed #999;margin-top:4px;padding-top:4px;font-weight:700}
+/* the month's 4 weeks as pen boxes */
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 4px 0 14px}
+.wbox{position:relative;padding:5px 4px 6px;text-align:center;border:1.6px solid var(--ink);border-radius:6px 3px 7px 4px/4px 7px 3px 6px;min-height:84px}
+.wbox .d{font:400 13px var(--list);color:#6b5f4a;filter:url(#listpen)}
+.wbox .a{font:400 20px var(--list);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.wbox .s{font:400 14px var(--list);color:#6b5f4a;filter:url(#listpen)}
+.wbox .m{font:400 14px var(--list);filter:url(#listpen)}
+.wbox.done{background:repeating-linear-gradient(-55deg,rgba(40,30,20,.12) 0 1px,transparent 1px 6px)}
+.wbox .ok{color:var(--green)} .wbox .over{color:var(--red)}
+.wbox.now{border-width:2.4px}
+.wbox.now::after{content:"";position:absolute;inset:-7px -5px;border:1.6px solid var(--red);border-radius:50%;transform:rotate(-3deg)}
+.wbox.over::before{content:"";position:absolute;right:-6px;top:-8px;width:22px;height:22px;border:1.6px solid var(--red);border-radius:50%}
+.carry{font:400 14px var(--list);color:var(--green);text-align:center;filter:url(#listpen)}
+/* ---- Month: the ledger ---- */
+.ledger{margin:10px 6px 4px 14px;padding:4px 10px 8px;background:linear-gradient(90deg,transparent 0 calc(100% - 96px),rgba(201,68,45,.35) calc(100% - 96px) calc(100% - 95px),transparent calc(100% - 95px)),#f6efd9;
+ background-image:linear-gradient(90deg,transparent calc(100% - 96px),rgba(201,68,45,.4) calc(100% - 96px) calc(100% - 95px),transparent 0),repeating-linear-gradient(transparent 0 31px,rgba(90,130,190,.3) 31px 32px);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ledger .row{display:flex;align-items:baseline;min-height:32px;cursor:pointer}
+.ledger .row .n{flex:1;font:400 21px var(--list);-webkit-text-stroke:.5px currentColor;filter:url(#listpen)}
+.ledger .row .n small{font-size:14px;color:#6b5f4a;margin-left:6px;-webkit-text-stroke:.2px currentColor}
+.ledger .row .v{width:90px;text-align:right;font:400 22px var(--list);-webkit-text-stroke:.55px currentColor;filter:url(#listpen)}
+.ledger .in{color:var(--green)} .ledger .out{color:var(--ink)} .ledger .biz{color:var(--blue)}
+.ledger .chg{font:400 14px var(--list);margin-left:6px}
+.ledger .up{color:var(--red)} .ledger .down{color:var(--green)}
+.ledger .total{border-top:1.6px solid var(--ink);box-shadow:0 -4px 0 -2.4px var(--ink);margin-top:6px;padding-top:4px}
+.ledger .total .n{font:400 26px var(--head);-webkit-text-stroke:.6px currentColor;filter:url(#mix)}
+.ledger .total .v{font-size:27px}
+.ledger .hd{font:400 14px var(--list);letter-spacing:1px;color:#6b5f4a;text-transform:uppercase;margin-top:6px}
+.stamp{display:inline-block;margin-left:8px;padding:0 5px;font:700 10px/16px var(--printed);letter-spacing:1px;color:var(--blue);border:1.4px solid var(--blue);border-radius:2px;transform:rotate(-4deg);opacity:.85;vertical-align:3px}
+.bizbar{margin:8px 10px 0 18px;height:16px;border:1.4px solid var(--blue);border-radius:3px;position:relative}
+.bizbar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(-55deg,rgba(44,90,140,.45) 0 1.4px,transparent 1.4px 5px)}
+/* ---- Payoffs ---- */
+.pay{margin:10px 6px 8px 14px;cursor:pointer}
+.pay .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+.pay .ttl{font:400 28px var(--head);-webkit-text-stroke:.6px var(--ink);filter:url(#mix)}
+.pay .big{font:400 30px/1 var(--list);-webkit-text-stroke:.7px currentColor;filter:url(#listpen)}
+.pay .facts{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:6px;font:400 17px/1.3 var(--list);-webkit-text-stroke:.35px currentColor;filter:url(#listpen)}
+.pay .facts b{font-weight:400;color:#6b5f4a;-webkit-text-stroke:.2px currentColor;display:block;font-size:13px}
+.lake{display:block;width:100%;height:auto;margin:4px 0}
+.cbar{position:relative;display:grid;grid-template-columns:repeat(10,1fr);height:26px;margin:10px 0 4px;border:1.6px solid var(--ink);border-radius:4px 2px 5px 3px}
+.cbar i{border-right:1px solid rgba(29,24,18,.35)}.cbar i:last-child{border:0}
+.cbar i.f{background:repeating-linear-gradient(-55deg,rgba(29,24,18,.55) 0 1.4px,transparent 1.4px 4px)}
+.cbar i.p{background:linear-gradient(90deg,transparent 0 0) ,repeating-linear-gradient(-55deg,rgba(29,24,18,.55) 0 1.4px,transparent 1.4px 4px) 0 0/var(--p) 100% no-repeat}
+.paid{position:absolute;right:6px;top:-14px;padding:1px 8px;font:700 18px var(--printed);letter-spacing:2px;color:var(--red);border:2.4px solid var(--red);transform:rotate(-12deg);opacity:0}
+.tally{margin-top:4px;font:400 15px var(--list);color:#6b5f4a;filter:url(#listpen)}
+.tally span{letter-spacing:2px;color:var(--ink);font-size:20px}
+.divide{margin:16px 10px 6px 14px;border-top:1.6px dashed rgba(29,24,18,.3)}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="mix" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.25" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+ <filter id="listpen" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.85 1.32" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+</svg>
+<div class="paper" id="front"><main class="content" id="content"><div class="leaf"><h1 class="where">Finances</h1><div id="page" class="home th fin"></div></div></main></div>
+<script>
+const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
+const $m = n => '$' + Math.round(n).toLocaleString('en-US');
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// ---- the 4-week month (decided 2026-12-19): Sun–Sat weeks; while there are more than 4, the shorter end piece
+// joins its neighbour ----
+function monthWeeks(y, m) { const last = new Date(y, m + 1, 0).getDate(), ch = []; let s = 1;
+  for (let d = 1; d <= last; d++) if (new Date(y, m, d).getDay() === 6 || d === last) { ch.push([s, d]); s = d + 1; }
+  while (ch.length > 4) { const a = ch[0][1] - ch[0][0], b = ch.at(-1)[1] - ch.at(-1)[0];
+    if (a < b) { ch[1][0] = ch[0][0]; ch.shift(); } else { ch.at(-2)[1] = ch.at(-1)[1]; ch.pop(); } }
+  return ch; }
+// $500 a week; whatever a finished week leaves (or overspends) is split evenly over the weeks still to come
+function budget(spent, cur) { const allow = [500, 500, 500, 500], carry = [0, 0, 0, 0];
+  for (let j = 0; j < cur; j++) { const diff = allow[j] - spent[j]; carry[j] = diff; for (let k = j + 1; k < 4; k++) allow[k] += diff / (3 - j); }
+  return { allow, carry }; }
+
+// ---- made-up sample numbers (December, today = Sat Dec 19) ----
+const Y = 2026, M = 11, TODAY = 19;
+const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
+const SPENT = [455, 590, 0, 0];
+const CHARGES = [['Dec 13', 'Grocery store', 84.12], ['Dec 14', 'Gas station', 41.5], ['Dec 15', 'Pharmacy', 18.9], ['Dec 17', 'Grocery store', 96.4], ['Dec 18', 'Hardware store', 27.35], ['Dec 19', 'Coffee shop', 9.75]];
+SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
+const B = budget(SPENT, CUR);
+const INCOME = [['Paycheck', 'BMO', 2100], ['Paycheck', 'BMO', 2100], ['Business deposits', 'Chase business', 1650]];
+const FIXED = [['Rent', 1420, 1420], ['Boat loan', 310, 310], ['Electric & gas', 128, 104], ['Phone', 95, 95], ['Car insurance', 142, 142], ['Subscriptions', 38, 52]];   // [name, this month, last month]
+const BUSINESS = 640;
+const BOAT = { start: 18000, left: 11240, thisMonth: 310, payoff: 'Mar 2030' };
+const CAP1 = { start: 4800, left: 2160, thisMonth: 400, payoff: 'Jun 2027', payments: 7 };
+
+const margin = t => `<div class="margin">${t}</div>`;
+const SECTIONS = [
+  { flag: 'Week', color: '#4f7a45', html: () => {
+    const [a, b] = W[CUR], left = B.allow[CUR] - SPENT[CUR];
+    const wb = (i) => { const [s, e] = W[i], done = i < CUR, now = i === CUR, d = B.allow[i] - SPENT[i];
+      return `<div class="wbox${done ? ' done' : ''}${now ? ' now' : ''}${done && d < 0 ? ' over' : ''}"><div class="d">${MON[M]} ${s}–${e}</div>
+        <div class="a">${$m(B.allow[i])}</div>
+        ${done ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m ${d < 0 ? 'over' : 'ok'}">${d < 0 ? 'over ' + $m(-d) : '✓ ' + $m(d) + ' under'}</div>`
+          : now ? `<div class="s">spent ${$m(SPENT[i])}</div><div class="m">${$m(left)} left</div>` : `<div class="s">to come</div>`}</div>`; };
+    const carries = B.carry.slice(0, CUR).map((c, j) => `${c >= 0 ? '+' : '−'}${$m(Math.abs(c) / (3 - j))} a week from ${MON[M]} ${W[j][0]}–${W[j][1]}`).join(' · ');
+    return `<h2 class="sec"><u>This week</u> <small>${MON[M]} ${a}–${b}</small></h2>
+      <div class="env" id="env"><span class="tape"></span><div class="shade" data-h="${Math.min(100, SPENT[CUR] / B.allow[CUR] * 100).toFixed(0)}"></div>
+        <div class="wk">week ${CUR + 1} of 4</div>
+        <div class="face"><div class="left">${$m(left)} left</div><div class="of">spent ${$m(SPENT[CUR])} of ${$m(B.allow[CUR])} this week</div></div></div>
+      <div class="rcpt"><span class="pin"></span>${CHARGES.map(c => `<div class="r"><span>${c[0]}</span><span class="s">${c[1]}</span><span>${c[2].toFixed(2)}</span></div>`).join('')}
+        <div class="r tot"><span class="s">MAIN CARD · THIS WEEK</span><span>${SPENT[CUR].toFixed(2)}</span></div></div>
+      <h3 class="sub">The month <small>$500 × 4 = $2,000</small></h3>
+      <div class="weeks">${[0, 1, 2, 3].map(wb).join('')}</div>
+      <p class="carry">${carries}</p>
+      ${margin(`Week 2 went ${$m(SPENT[1] - B.allow[1])} over, so the last two weeks are a bit tighter. ${$m(left)} to finish this one.`)}`; } },
+  { flag: 'Month', color: '#86672a', html: () => {
+    const inc = INCOME.reduce((a, x) => a + x[2], 0), fix = FIXED.reduce((a, x) => a + x[1], 0), fixLast = FIXED.reduce((a, x) => a + x[2], 0);
+    const card = SPENT.reduce((a, x) => a + x, 0), lo = inc - fix - card - BUSINESS;
+    const chg = (now, was) => now === was ? '' : `<span class="chg ${now > was ? 'up' : 'down'}">${now > was ? '↑' : '↓'} ${$m(Math.abs(now - was))}</span>`;
+    return `<h2 class="sec"><u>December</u> <small>so far</small></h2>
+      <div class="ledger">
+        <div class="hd">Money in</div>
+        ${INCOME.map(x => `<div class="row in"><span class="n">${x[0]}<small>${x[1]}</small></span><span class="v">${$m(x[2])}</span></div>`).join('')}
+        <div class="hd">Money out</div>
+        <div class="row out"><span class="n">Fixed expenses<small>${FIXED.length} bills</small>${chg(fix, fixLast)}</span><span class="v">${$m(fix)}</span></div>
+        ${FIXED.map(x => `<div class="row out" style="min-height:26px"><span class="n" style="font-size:16px;padding-left:16px">${x[0]}${chg(x[1], x[2])}</span><span class="v" style="font-size:17px">${$m(x[1])}</span></div>`).join('')}
+        <div class="row out"><span class="n">Main card<small>weeks 1–${CUR + 1}</small></span><span class="v">${$m(card)}</span></div>
+        <div class="row biz"><span class="n">Business<span class="stamp">NOT IN BUDGET</span></span><span class="v">${$m(BUSINESS)}</span></div>
+        <div class="row total ${lo >= 0 ? 'in' : 'up'}"><span class="n">Left over</span><span class="v">${$m(lo)}</span></div>
+      </div>
+      <h3 class="sub" style="color:var(--blue);-webkit-text-stroke-color:var(--blue)">Business <small>running total, no limit</small></h3>
+      <div class="bizbar"><i style="width:${Math.min(100, BUSINESS / 1000 * 100)}%"></i></div>
+      <p class="carry" style="color:var(--blue)">${$m(BUSINESS)} this month · resets Jan 1</p>
+      ${margin(`Fixed bills are ${$m(fix - fixLast)} more than November: electric &amp; gas went up with the cold.`)}`; } },
+  { flag: 'Payoffs', color: '#3f6a86', html: () => {
+    const pb = 1 - BOAT.left / BOAT.start, pc = 1 - CAP1.left / CAP1.start;
+    // the lake: shoreline, the dock at the right (paid off), the boat where the loan is now; mile markers = $ left
+    const bx = 30 + pb * 250;
+    const lake = `<svg class="lake" viewBox="0 0 320 110" aria-hidden="true">
+      <path d="M6 70 C40 58 70 74 110 66 S190 58 230 68 S290 72 314 62 L314 104 L6 104 Z" fill="rgba(90,140,180,.18)" stroke="#1d1812" stroke-width="1.4"/>
+      <path d="M20 86 h18 M70 92 h22 M130 84 h16 M190 94 h20 M250 86 h18" stroke="rgba(44,90,140,.5)" stroke-width="1.2" stroke-linecap="round"/>
+      <g stroke="#1d1812" stroke-width="1.6" fill="none"><path d="M286 64 h28 M290 64 v14 M300 64 v14 M310 64 v14"/></g>
+      ${[0, .25, .5, .75].map(f => `<g transform="translate(${30 + f * 250} 50)"><path d="M0 0 v12" stroke="#1d1812" stroke-width="1.2"/><text x="0" y="-3" text-anchor="middle" font-size="10" font-family="Shadows Into Light Two" fill="#6b5f4a">${$m(BOAT.start * (1 - f))}</text></g>`).join('')}
+      <text x="300" y="44" text-anchor="middle" font-size="11" font-family="Shadows Into Light Two" fill="#2f6b3a">paid off</text>
+      <g id="boat" transform="translate(${bx} 60)"><path d="M-16 0 h32 l-6 9 h-20 z" fill="#f3ecd8" stroke="#1d1812" stroke-width="1.5" stroke-linejoin="round"/><path d="M-2 0 v-16 l11 13 z" fill="#f3ecd8" stroke="#1d1812" stroke-width="1.3"/></g>
+    </svg>`;
+    const cells = Array.from({ length: 10 }, (_, i) => { const f = pc * 10 - i; return f >= 1 ? '<i class="f"></i>' : f > 0 ? `<i class="p" style="--p:${(f * 100).toFixed(0)}%"></i>` : '<i></i>'; }).join('');
+    const facts = o => `<div class="facts"><div><b>left</b>${$m(o.left)}</div><div><b>paid so far</b>${$m(o.start - o.left)} · ${Math.round((1 - o.left / o.start) * 100)}%</div><div><b>this month</b>${$m(o.thisMonth)}</div><div><b>paid off around</b>${o.payoff}</div></div>`;
+    return `<h2 class="sec"><u>Paying off</u></h2>
+      <div class="pay"><div class="top"><span class="ttl">The boat</span><span class="big">${$m(BOAT.left)} left</span></div>${lake}${facts(BOAT)}</div>
+      <div class="divide"></div>
+      <div class="pay"><div class="top"><span class="ttl">Capital One</span><span class="big">${$m(CAP1.left)} left</span></div>
+        <div class="cbar">${cells}<span class="paid" id="paid">PAID</span></div>${facts(CAP1)}
+        <div class="tally">payments made: <span>${'|'.repeat(CAP1.payments).replace(/\|\|\|\|\|/g, '<s>||||</s> ')}</span></div></div>
+      ${margin(`At ${$m(CAP1.thisMonth)} a month Capital One is gone by ${CAP1.payoff}. Another $100 a month would bring it to about April.`)}`; } },
+];
+
+const page = document.getElementById('page'), front = document.getElementById('front');
+front.insertAdjacentHTML('beforeend', `<div class="edges" aria-hidden="true"></div><nav class="tabs" aria-label="Sections">${SECTIONS.map((s, i) =>
+  `<button type="button" class="tab" data-i="${i}" style="top:calc(env(safe-area-inset-top,0px) + ${112 + i * 112}px);--tc:${s.color}" aria-label="${s.flag}"><span>${s.flag}</span></button>`).join('')}</nav>`);
+const tabs = front.querySelector('.tabs');
+let cur = 0, busy = false;
+// once the section is in: the envelope's pencil shading rises, the boat moves up the lake (3 drawings each)
+async function settle(i) {
+  const sh = page.querySelector('.shade'); if (sh) { const h = +sh.dataset.h; for (const f of [.35, .7, 1]) { sh.style.height = (h * f) + '%'; await wait(TICK); } }
+  const boat = page.querySelector('#boat'); if (boat) { const t = boat.getAttribute('transform'), x = +/translate\(([\d.]+)/.exec(t)[1];
+    for (const f of [.4, .75, 1]) { boat.setAttribute('transform', `translate(${(30 + (x - 30) * f).toFixed(1)} 60)`); await wait(TICK); } } }
+const draw = i => { page.innerHTML = `<div class="sect">${SECTIONS[i].html()}</div>`; tabs.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i)); settle(i); };
+draw(cur);
+tabs.addEventListener('click', async e => { const t = e.target.closest('.tab'); if (!t || busy) return; const i = +t.dataset.i; if (i === cur) return;
+  busy = true; cur = i; draw(i); t.classList.remove('on'); t.classList.add('f1'); document.getElementById('content').scrollTop = 0;
+  const s = page.querySelector('.sect');
+  for (const st of ['s1', 's2', '']) { s.className = 'sect ' + st; if (!st) { t.classList.remove('f1'); t.classList.add('on'); } await wait(TICK); }
+  busy = false; });
+</script>
+</body>
+</html>
