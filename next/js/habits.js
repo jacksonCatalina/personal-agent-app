@@ -114,7 +114,8 @@ function draw() {
     const wk = wd === 'Su' && d > 1 ? ' wk0' : '';
     g += `<span class="dl${fut}${d === todayN ? ' today' : ''}${t}">${d}<small>${wd}</small></span>` +
       H.map(h => { const done = h.done.includes(k);
-        return `<span class="c${fut}${t}${h.freq !== 'day' && !done && k >= h.created && covered(h, dt) ? ' cov' : ''}${h.freq === 'week' ? wk : ''}">${done ? X(h.id * 40 + d) : ''}</span>`; }).join('') +
+        const can = !fut && k >= h.created ? ` data-h="${h.id}" data-k="${k}"` : '';   // past days and today can be marked here (tap, then confirm)
+        return `<span class="c${fut}${t}${h.freq !== 'day' && !done && k >= h.created && covered(h, dt) ? ' cov' : ''}${h.freq === 'week' ? wk : ''}"${can}>${done ? X(h.id * 40 + d) : ''}</span>`; }).join('') +
       (plus ? `<span class="c new${t}"></span>` : ''); }
   g += `<span class="tot lab">done</span>` + H.map(h => `<span class="tot">${total(h, y, m, last, todayN)}</span>`).join('') + (plus ? '<span class="tot new"></span>' : '');
   const asOf = cur ? now : new Date(y, m, DAYS);
@@ -122,13 +123,14 @@ function draw() {
   el.innerHTML = `<div class="hb"><h1 class="title">Habits</h1>
     <div class="mhead"><button type="button" class="mv" data-mv="-1" aria-label="Last month"${canBack ? '' : ' hidden'}>‹</button>${MONTHS[m]} ${y}<button type="button" class="mv" data-mv="1" aria-label="Next month"${canFwd ? '' : ' hidden'}>›</button></div>
     <div class="view">${g}</div>
-    <p class="hnote">Tap + to add a habit (up to ${MAX}); tap a habit's name to change or remove it. Habits show up on Home as to-dos: X one out there and it's marked here. Weekly ones ("wk") stay on Home until they're done that week, monthly ones ("mo") until they're done that month.</p></div>`;
+    <p class="hnote">Tap + to add a habit (up to ${MAX}); tap a habit's name to change or remove it. Habits show up on Home as to-dos: X one out there and it's marked here. You can also tap a box here, then ✓ to mark it (or take a mark back). Weekly ones ("wk") stay on Home until they're done that week, monthly ones ("mo") until they're done that month.</p></div>`;
   const hb = el.firstElementChild;
   hb.addEventListener('click', e => {
     const mv = e.target.closest('[data-mv]');
     if (mv) { const d = new Date(view.y, view.m + +mv.dataset.mv, 1); view = { y: d.getFullYear(), m: d.getMonth() }; return draw(); }
     if (e.target.closest('[data-add]')) return openCard(null);
-    const ed = e.target.closest('[data-edit]'); if (ed) openCard(+ed.dataset.edit);
+    const ed = e.target.closest('[data-edit]'); if (ed) return openCard(+ed.dataset.edit);
+    const c = e.target.closest('.c[data-k]'); if (c) ask(c);
   });
   snap(); document.fonts.ready.then(snap);
 }
@@ -150,6 +152,41 @@ function snap() { const g = document.querySelector('.hb .gb'), leaf = g?.closest
   g.style.marginLeft = (OX + k * CELL - x).toFixed(2) + 'px';
   g.style.marginTop = ((((OY - yy) % CELL) + CELL) % CELL).toFixed(2) + 'px'; }
 addEventListener('resize', snap);
+
+// ---- marking a box on the tracker (decided 2026-12-19, "option 2"): a tap only circles the box in pencil and asks
+// "Mark Tue Dec 16?" with a written ✓ and ✗. Only ✓ marks it (or takes the mark back). A stray tap, ✗, tapping
+// anywhere else, scrolling, or leaving it a few seconds: the circle fades away in 3 drawings and nothing changes. ----
+const WDL = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+let askEl = null, askCell = null, askTimer = 0;
+function ask(cell) {
+  if (askCell === cell) return;
+  dismiss(true);
+  const id = +cell.dataset.h, k = cell.dataset.k, h = load().habits.find(x => x.id === id); if (!h) return;
+  const d = parse(k), done = h.done.includes(k), label = `${WDL[d.getDay()]} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
+  askCell = cell; cell.classList.add('ask');
+  askEl = document.createElement('div'); askEl.className = 'hask'; askEl.setAttribute('role', 'dialog');
+  askEl.innerHTML = `<b>${done ? 'Take back' : 'Mark'} ${label}?</b><small>${esc(h.name)}</small>
+    <span class="yn"><button type="button" data-yes aria-label="Yes">✓</button><button type="button" data-no aria-label="No">✗</button></span>`;
+  document.body.appendChild(askEl);
+  // just under the box (or above it near the bottom of the screen), kept on screen
+  const r = cell.getBoundingClientRect(), w = askEl.offsetWidth, hgt = askEl.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const top = r.bottom + 8 + hgt < innerHeight - 8 ? r.bottom + 8 : r.top - 8 - hgt;
+  askEl.style.left = left + 'px'; askEl.style.top = top + 'px';
+  askEl.addEventListener('click', e => { e.stopPropagation();
+    if (e.target.closest('[data-yes]')) { markHabit(id, d, !done); dismiss(true); draw(); }
+    else if (e.target.closest('[data-no]')) dismiss(); });
+  askTimer = setTimeout(() => dismiss(), 5000);
+}
+async function dismiss(now) {
+  clearTimeout(askTimer); const el = askEl, cell = askCell; askEl = askCell = null; if (!el) return;
+  if (now) { el.remove(); cell.classList.remove('ask'); return; }
+  el.classList.add('fade'); cell.classList.add('fade');
+  await wait(501); el.remove(); cell.classList.remove('ask', 'fade');
+}
+// anything else tapped, or the page scrolled: the question goes away
+document.addEventListener('pointerdown', e => { if (askEl && !askEl.contains(e.target) && e.target.closest('.c[data-k]') !== askCell) dismiss(); }, true);
+addEventListener('scroll', () => { if (askEl) dismiss(); }, true);
 
 // ---- the habit card: add one, or change / remove one (a note card over the page, lands in 3 drawings) ----
 const TICK = 125, wait = ms => new Promise(r => setTimeout(r, ms));
