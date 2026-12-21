@@ -53,6 +53,11 @@ function catReceipt(card) {
   return `<div class="rcpt cats" hidden><span class="pin"></span><div class="r hd2"><span class="s">${MONTH.toUpperCase()} · BY CATEGORY</span></div>
     ${cats.length ? cats.map(line).join('') : `<div class="r none">${BEFORE ? 'starts Jan 1' : 'nothing sorted yet'}</div>`}
     <div class="r tot"><span class="s">MAIN CARD TOTAL</span><span>${tot.toFixed(2)}</span></div></div>`; }
+// the fixed bills, rolled up under their total until tapped (Jackson, 2026-12-20: "a drop down with a total")
+function fixedReceipt(tot) {
+  return `<div class="rcpt cats" hidden><span class="pin"></span><div class="r hd2"><span class="s">FIXED BILLS · EACH MONTH</span></div>
+    ${FIXED.map(([n, v]) => `<div class="r"><span class="s">${n}</span><span>${v.toFixed(2)}</span></div>`).join('')}
+    <div class="r tot"><span class="s">FIXED TOTAL</span><span>${tot.toFixed(2)}</span></div></div>`; }
 const margin = t => t ? `<div class="margin">${t}</div>` : '';
 const empty = t => `<p class="empty">${t}</p>`;
 // a postage stamp with a gauge on it: the needle runs from F (all of this week's money left) to E (none left)
@@ -109,8 +114,8 @@ const SECTIONS = [
         ${INCOME.map(x => `<div class="row in"><span class="n">${x[0]}<small>${x[1]}</small></span><span class="v">${$m(x[2])}</span></div>`).join('')}
         ${INCOME.length ? '' : '<div class="row in"><span class="n">nothing yet</span><span class="v">$0</span></div>'}
         <div class="hd">Money out</div>
-        <div class="row out"><span class="n">Fixed bills${FIXED.length ? chg(fix, fixLast) : '<small>not loaded yet</small>'}</span><span class="v">${$m(fix)}</span></div>
-        ${FIXED.map(x => `<div class="row out" style="min-height:26px"><span class="n" style="font-size:16px;padding-left:16px">${x[0]}${chg(x[1], x[2])}</span><span class="v" style="font-size:17px">${$m(x[1])}</span></div>`).join('')}
+        <div class="row out${FIXED.length ? ' catsbtn' : ''}"${FIXED.length ? ' role="button" tabindex="0" aria-expanded="false"' : ''}><span class="n">Fixed bills${FIXED.length ? `<small>${FIXED.length} bills · tap ▾</small>${chg(fix, fixLast)}` : '<small>not loaded yet</small>'}</span><span class="v">${$m(fix)}</span></div>
+        ${FIXED.length ? fixedReceipt(fix) : ''}
         <div class="row out catsbtn" role="button" tabindex="0" aria-expanded="false"><span class="n">Main card<small>weeks 1–${CUR + 1} · tap ▾</small></span><span class="v">${$m(card)}</span></div>
         ${catReceipt(card)}
         <div class="row biz"><span class="n">Business<span class="stamp">NOT IN BUDGET</span></span><span class="v">${$m(BUSINESS)}</span></div>
