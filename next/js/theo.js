@@ -48,10 +48,12 @@ const SECTIONS = [
   { flag: 'LDC', color: '#86672a', html: () => { const today = ymdL(new Date());
     const L = (D.ldc || []).filter(l => !l.date || (l.end || l.date) >= today), crews = D.ldcCrews || [];
     const r = l => row(l.date ? span(l.date, l.end) : '–', esc(l.what), esc(l.note || ''));
-    const other = L.filter(l => !crews.includes(l.crew));
-    return H('LDC') + crews.map(c => { const mine = L.filter(l => l.crew === c);
-        return SUB(esc(c), mine.length ? `${mine.length}` : '') + (mine.map(r).join('') || none('nothing for now')); }).join('') +
-      (other.length ? (crews.length ? SUB('Other') : '') + other.map(r).join('') : crews.length ? '' : none('nothing yet')); } },
+    // any other group name (e.g. "PCC training") gets its own heading after the crews; no group at all → "Other"
+    const extra = [...new Set(L.filter(l => l.crew && !crews.includes(l.crew)).map(l => l.crew))], loose = L.filter(l => !l.crew);
+    const grp = c => { const mine = L.filter(l => l.crew === c);
+      return SUB(esc(c), mine.length ? `${mine.length}` : '') + (mine.map(r).join('') || none('nothing for now')); };
+    return H('LDC') + [...crews, ...extra].map(grp).join('') +
+      (loose.length ? (crews.length || extra.length ? SUB('Other') : '') + loose.map(r).join('') : crews.length || extra.length ? '' : none('nothing yet')); } },
   { flag: 'Responsibilities', color: '#3f6a86', html: () => H('Responsibilities') +
     (Object.entries(D.responsibilities || {}).map(([g, items]) => SUB(esc(g)) + items.map(r =>
       open(esc(r.what), esc(r.note || '')) + (/^Carts/.test(r.what) ? offers() : '') + (r.open || []).map(o => `<div class="it sub2"${hand(o)}><span class="bul">·</span><span class="w"><span class="tx">${esc(o)}</span></span></div>`).join('')).join('')).join('') || none('nothing yet')) },
