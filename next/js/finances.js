@@ -35,7 +35,7 @@ function loadData() {
   if (CUR >= 0 && CHARGES.length) SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
   B = budget(SPENT, CUR);
   INCOME = m.income || [];            // ['LLC deposits', 'Chase 1216', 2100]
-  FIXED = m.fixed || [];              // [name, this month, last month]
+  FIXED = d.fixed || [];              // [name, this month, last month]: the usual monthly bills, shown every month (2026-12-20)
   BUSINESS = m.business || 0;
   BOAT = d.boat || null;              // { start, left, thisMonth, payoff }
   CAP1 = d.cap1 || null;              // { start, left, thisMonth, payoff, payments }
