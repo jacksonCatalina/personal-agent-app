@@ -39,39 +39,39 @@
 .big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
 .big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:12px}
-#big .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
-#big .row .k{font:400 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
+:is(#big,#ed) .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
+:is(#big,#ed) .row .k{font:400 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
 /* choices are just words written on the note; the picked one gets a pen circle drawn around it */
-#big .pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
-#big .pen .ring{position:absolute;left:-9px;top:-4px;width:calc(100% + 17px);height:calc(100% + 7px);overflow:visible;pointer-events:none}
-#big .pen .ring path{fill:none;stroke:#1d1812;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len,2000);stroke-dashoffset:0}
+:is(#big,#ed) .pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
+:is(#big,#ed) .pen .ring{position:absolute;left:-9px;top:-4px;width:calc(100% + 17px);height:calc(100% + 7px);overflow:visible;pointer-events:none}
+:is(#big,#ed) .pen .ring path{fill:none;stroke:#1d1812;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len,2000);stroke-dashoffset:0}
 /* a new pick: the circle is drawn around it in three strokes of the pen (on the beat, not smooth) */
-#big .pen .ring.draw path{animation:ring 668ms steps(4,end) both}
+:is(#big,#ed) .pen .ring.draw path{animation:ring 668ms steps(4,end) both}
 @keyframes ring{from{stroke-dashoffset:var(--len,2000)}to{stroke-dashoffset:0}}
 /* switching to To-do: the importance line is written in, top to bottom, in steps */
 .big{perspective:700px}
-#big .row.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
-#big .row.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
+:is(#big,#ed) .row.in{transform-origin:50% 0;animation:unfold 501ms steps(3,end) both}
+:is(#big,#ed) .row.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
 @keyframes unfold{0%{transform:rotateX(-90deg);max-height:0;margin-top:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:40px;opacity:.85}100%{transform:rotateX(0);max-height:90px;opacity:1}}
-#big .acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-#big .acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
+:is(#big,#ed) .acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+:is(#big,#ed) .acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
 /* "File it" with a hand-drawn arrow; "Toss" crossed through */
-#big .acts .file::after{content:" \2192";font-family:var(--list)}
-#big .acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
+:is(#big,#ed) .acts .file::after{content:" \2192";font-family:var(--list)}
+:is(#big,#ed) .acts .toss{color:#6b5f4a;-webkit-text-stroke:.35px #6b5f4a}
 /* the little month page that unfolds for "Pick a day" (folds like the importance line, in steps) */
-#big .month{margin:6px 0 2px;padding:6px 4px 4px;border-top:1.4px dashed rgba(29,24,18,.35);border-bottom:1.4px dashed rgba(29,24,18,.35)}
-#big .month.in{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) both}
-#big .month.out{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) reverse both}
+:is(#big,#ed) .month{margin:6px 0 2px;padding:6px 4px 4px;border-top:1.4px dashed rgba(29,24,18,.35);border-bottom:1.4px dashed rgba(29,24,18,.35)}
+:is(#big,#ed) .month.in{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) both}
+:is(#big,#ed) .month.out{transform-origin:50% 0;animation:unfoldPage 501ms steps(3,end) reverse both}
 @keyframes unfoldPage{0%{transform:rotateX(-90deg);max-height:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:160px;opacity:.85}100%{transform:rotateX(0);max-height:480px;opacity:1}}
-#big .month{overflow:hidden}
-#big .tgrid{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:0}
-#big .trow{display:flex;justify-content:space-around;margin-top:4px}
-#big .mhead{display:flex;align-items:center;justify-content:space-between}
-#big .mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
-#big .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
-#big .wd{font:400 15px var(--list);color:#7a5a22}
-#big .pen.day{padding:2px 0 0;font-size:18px;text-align:center}
-#big .pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
+:is(#big,#ed) .month{overflow:hidden}
+:is(#big,#ed) .tgrid{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:0}
+:is(#big,#ed) .trow{display:flex;justify-content:space-around;margin-top:4px}
+:is(#big,#ed) .mhead{display:flex;align-items:center;justify-content:space-between}
+:is(#big,#ed) .mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
+:is(#big,#ed) .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
+:is(#big,#ed) .wd{font:400 15px var(--list);color:#7a5a22}
+:is(#big,#ed) .pen.day{padding:2px 0 0;font-size:18px;text-align:center}
+:is(#big,#ed) .pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
 .big{max-height:calc(100dvh - 24px);overflow:auto}
 /* the notify-before bell beside the date line: faint when off; it rings (two wiggles on the beat) when tapped */
 .big .guess{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -82,11 +82,11 @@
 .bell.ring svg{animation:ring2 334ms steps(2,end) both}
 @keyframes ring2{0%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}100%{transform:rotate(0)}}
 /* the marks: green highlighter, red pen underline (one or two wobbly lines), bold = pressed harder */
-#big .hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
-#big .u1,#big .u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
-#big .u1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4C10 3 20 5.4 30 4.2S50 3 60 4.6' fill='none' stroke='%23c9442d' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
-#big .u2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10'%3E%3Cpath d='M0 3C10 2 20 4.4 30 3.2S50 2 60 3.6M0 7.6C12 6.8 22 8.6 34 7.4S52 7 60 8' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
-#big .b{-webkit-text-stroke:1.15px var(--ink)}
+:is(#big,#ed) .hl{background:linear-gradient(100deg,rgba(132,196,96,0) 0,rgba(132,196,96,.55) 4%,rgba(132,196,96,.5) 96%,rgba(132,196,96,0) 100%) 0 62%/100% 72% no-repeat}
+:is(#big,#ed) .u1,:is(#big,#ed) .u2{background-repeat:repeat-x;background-position:0 100%;padding-bottom:6px!important}
+:is(#big,#ed) .u1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4C10 3 20 5.4 30 4.2S50 3 60 4.6' fill='none' stroke='%23c9442d' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+:is(#big,#ed) .u2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10'%3E%3Cpath d='M0 3C10 2 20 4.4 30 3.2S50 2 60 3.6M0 7.6C12 6.8 22 8.6 34 7.4S52 7 60 8' fill='none' stroke='%23c9442d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+:is(#big,#ed) .b{-webkit-text-stroke:1.15px var(--ink)}
 
 /* the "Filed for you" note (2026-12-19): information only, pale blue, on top of the stack */
 .stack .top.info{padding-top:20px}
@@ -102,9 +102,9 @@
 #big.info .acts{justify-content:flex-end}
 .big.landed .sum,.big.landed li{filter:url(#listpen)}
 /* where an unsure item came from: the exact source, a short quote of it, and why the agent wasn't sure */
-#big .src{font-family:var(--list);color:#5a4a2a;margin:-2px 0 12px;padding-bottom:10px;border-bottom:1.4px dashed rgba(29,24,18,.3)}
-#big .src .where{all:unset;display:block;font-family:var(--list);font-size:16px;line-height:1.2;color:#5a4a2a}
-#big .src blockquote{margin:6px 0 6px 4px;padding-left:10px;border-left:2px solid rgba(29,24,18,.35);font-size:18px;line-height:1.2;color:var(--ink);-webkit-text-stroke:.25px var(--ink)}
-#big .src .why{font-size:16px;line-height:1.2;color:#9a3a24}
-#big .src .why b{font-weight:400;-webkit-text-stroke:.5px #9a3a24}
+:is(#big,#ed) .src{font-family:var(--list);color:#5a4a2a;margin:-2px 0 12px;padding-bottom:10px;border-bottom:1.4px dashed rgba(29,24,18,.3)}
+:is(#big,#ed) .src .where{all:unset;display:block;font-family:var(--list);font-size:16px;line-height:1.2;color:#5a4a2a}
+:is(#big,#ed) .src blockquote{margin:6px 0 6px 4px;padding-left:10px;border-left:2px solid rgba(29,24,18,.35);font-size:18px;line-height:1.2;color:var(--ink);-webkit-text-stroke:.25px var(--ink)}
+:is(#big,#ed) .src .why{font-size:16px;line-height:1.2;color:#9a3a24}
+:is(#big,#ed) .src .why b{font-weight:400;-webkit-text-stroke:.5px #9a3a24}
 .big.landed .src{filter:url(#listpen)}

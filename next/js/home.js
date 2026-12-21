@@ -29,7 +29,7 @@ function fromTasks(now) {
     const n = days(t.due);
     if (n <= 0 || (t.from && t.from <= today)) todos.push({ what: t.text, line: t.line, done, pri: t.pri, late: n < 0,
       note: n < 0 ? `was due ${short(t.due)}` : n > 0 ? `due ${short(t.due)}` : '' });
-    else if (n <= 7 && !done) soon.push([n, t.text]);
+    else if (n <= 7 && !done) soon.push([n, t.text, t.pri]);
   };
   parseTasks(md).forEach(t => add(t, false));
   doneToday(md, today).forEach(t => add(t, true));
@@ -59,7 +59,7 @@ function loadState(today) {
 
 // ---- the pen marks ----
 // a little random number generator seeded from the words, so each line's marks look the same every time
-const seeded = (txt, k) => { let s = [...txt].reduce((a, c) => a * k + c.charCodeAt(0) | 0, 7) >>> 0; return () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296; };
+export const seeded = (txt, k) => { let s = [...txt].reduce((a, c) => a * k + c.charCodeAt(0) | 0, 7) >>> 0; return () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296; };
 // the box, and the X that goes in it (two strokes, drawn one after the other)
 const BOX = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3.4 6.2 C3 10.5 3.3 15 3.6 19.4 C8 19.8 12.6 19.6 17.3 19.9 C17.6 15.3 17.4 10.6 17.6 6 C13 5.6 8.1 6 3.4 6.2 Z" fill="none" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
   <path class="x1" d="M5.6 8.3 C8.6 11.2 12.4 14.8 15.6 17.9" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/>
@@ -78,9 +78,9 @@ function scribble(txt) {
   return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true" style="overflow:visible">${p(1, '#9a8f78')}${p(1.3, '#5e5546', '0 1.2 97.6 1.2')}${p(1.6, '#2e271e', '0 2.6 94.8 2.6')}</svg>`;
 }
 // hand-placed: every line sits a touch left or right of the margin and tilts a hair, like writing down a page by hand
-const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
+export const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
   return ` style="translate:${((r() - .4) * 6).toFixed(1)}px ${((r() - .5) * 1.6).toFixed(1)}px;rotate:${((r() - .5) * rot * 2).toFixed(2)}deg"`; };
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // when the app opens, the fisherman holds his ready-to-cast pose while the page loads; once it's shown
 // (main.js calls pageShown) he waits a moment, then casts
@@ -91,8 +91,8 @@ let firstRender = true;
 
 // where the cabin sits in the scene picture (the same spot in every season and time), as fractions of the picture
 const CABIN = { x0: .21, x1: .44, y0: .33, y1: .49 };
-// draw Home into el. onCalendar: open the Calendar (from "Coming up"). onCabin: go inside the cabin (tap the cabin).
-export function renderHome(el, { onCalendar, onCabin } = {}) {
+// draw Home into el. onTodos: open the To-dos page (tap "Coming up", 2026-12-20). onCabin: go inside the cabin (tap the cabin).
+export function renderHome(el, { onTodos, onCabin } = {}) {
   const now = new Date(), today = dayKey(now), st = loadState(today), save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
   const { todos, soon: SOON, backlog: BACKLOG } = fromTasks(now);
@@ -125,8 +125,8 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     ${todos.length || habits.length ? todos.map(todoHTML).join('') + habits.map(habitHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
-    <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
-      `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button>
+    <button type="button" class="soon" aria-label="Coming up: open all to-dos"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">all to-dos ›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
+      SOON.filter(s => s[0] === n).map((s, i) => `<span class="row${i ? ' same' : ''}"${hand('soon' + n + s[1])}><span class="d">${i ? '' : SHORT[T(n).getDay()]}</span><span class="${s[2] ? `pri${s[2]}` : ''}">${esc(s[1])}</span></span>`).join('')).join('')}</button>
     <h2 class="sec"${hand('Backlog', .8)}><u>Backlog</u> <small>${backlog.length ? `${backlog.length} waiting` : ''}</small></h2>
     ${backlog.length ? backlog.map(blHTML).join('') : '<p class="empty">Nothing waiting.</p>'}
     ${backlog.length > BL_SHOW ? `<button type="button" class="blmore"${hand('blmore')}>+ ${backlog.length - BL_SHOW} more</button>` : ''}</div></div>`;
@@ -152,7 +152,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
       for (const s of steps) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); }
       if (!b.classList.contains('bl')) { if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo(); }   // a fish is caught, or swims back (not for the backlog)
       delete b.dataset.busy; count(); return; }
-    if (e.target.closest('.soon')) onCalendar?.();
+    if (e.target.closest('.soon')) onTodos?.();
     const sc = e.target.closest('.scene');
     if (sc) { const r = sc.querySelector('img').getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       if (fx > CABIN.x0 && fx < CABIN.x1 && fy > CABIN.y0 && fy < CABIN.y1) onCabin?.(); }

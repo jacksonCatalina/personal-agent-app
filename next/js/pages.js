@@ -10,6 +10,7 @@ import { renderCabin } from './cabin.js';
 import { renderHabits } from './habits.js';
 import { renderTheo } from './theo.js';
 import { renderFinances } from './finances.js';
+import { renderTodos } from './todos.js';
 import { getCfg, setCfg, isSetUp, readFile, sync } from './data.js';
 
 const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
@@ -35,7 +36,9 @@ function wireSync(el) { const box = el.querySelector('.sync'), msg = box.querySe
 export const PAGES = {
   // Home: the taped-in landscape with the living scene (fish, fisherman, pile, plants) and the day in its sky, then
   // today's to-dos, today's schedule and the next few days (js/home.js). "Coming up" opens the Calendar.
-  today: { title: 'Home', heading: false, render: el => renderHome(el, { onCalendar: () => go('sched'), onCabin: () => go('cabin') }) },
+  today: { title: 'Home', heading: false, render: el => renderHome(el, { onTodos: () => go('todos'), onCabin: () => go('cabin') }) },
+  // To-dos: every to-do by category, tap one to edit it (js/todos.js); opened from "Coming up" on Home
+  todos: { title: 'To-dos', render: el => renderTodos(el) },
   // the cabin: an Easter egg, in through the cabin in Home's scene, not in the menu (js/cabin.js)
   cabin: { title: 'The cabin', heading: false, render: el => renderCabin(el, { onBack: () => go('today') }) },
   // Calendar: month view, week rundown and day pages (js/calendar.js); it writes its own heading
@@ -83,6 +86,6 @@ const refreshToday = () => { if (current !== 'today') return;
   if (!s || s.dataset.scene !== want || dateShown !== dateNow) PAGES.today.render(document.getElementById('page')); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshToday(); sync(); } });
 // fresh data arrived from GitHub: redraw the page showing if it uses it (not Settings, so typing isn't lost)
-addEventListener('fn:synced', () => { if (current === 'today' || current === 'money' || current === 'theo') showPage(current); });
+addEventListener('fn:synced', () => { if (['today', 'money', 'theo', 'todos'].includes(current)) showPage(current); });
 setInterval(sync, 10 * 60 * 1000);
 setInterval(refreshToday, 5 * 60 * 1000);

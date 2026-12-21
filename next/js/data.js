@@ -24,6 +24,7 @@ async function gh(path, opts = {}) {
   return r.json();
 }
 const remember = (path, text) => { try { localStorage.setItem(CACHE + path, text); } catch {} };
+export const setCached = remember;   // a change shown at once, before GitHub has it (put back if the write fails)
 
 // the last copy on this phone (null if none yet)
 export const cached = path => { try { return localStorage.getItem(CACHE + path); } catch { return null; } };
@@ -75,8 +76,11 @@ export function parseTasks(md) {
     let rest = t[1].replace(/\s*[—–-]?\s*(from|added)\s+\d{4}-\d{2}-\d{2}/gi, '');
     const due = (rest.match(/\bdue\s+(\d{4}-\d{2}-\d{2})\b/i) || rest.match(/\b(\d{4}-\d{2}-\d{2})\b/) || [])[1] || null;
     const pri = (rest.match(/^(!{1,2})\s/) || [])[1]?.length || 0;
-    const text = rest.replace(/\s*[—–-]\s*due\s+\d{4}-\d{2}-\d{2}\s*$/i, '').replace(/^!{1,2}\s+/, '').trim();
-    tasks.push({ line, text, due, from, added, pri, backlog: /^backlog$/i.test(section) || !due });
+    let text = rest.replace(/\s*[—–-]\s*due\s+\d{4}-\d{2}-\d{2}\s*$/i, '').replace(/^!{1,2}\s+/, '').trim();
+    // an optional category tag at the end of the text: #theo, #money or #home (set from the To-dos page)
+    const cat = (text.match(/\s#(theo|money|home)$/) || [])[1] || null;
+    if (cat) text = text.slice(0, -(cat.length + 2)).trim();
+    tasks.push({ line, text, due, from, added, pri, cat, backlog: /^backlog$/i.test(section) || !due });
   });
   return tasks;
 }
@@ -95,6 +99,27 @@ export function completeTask(md, line) {
   const doneLine = `- [x] ${line.replace(/^\s*[-*]\s+\[ \]\s+/, '')} (done ${ymd()})`;
   const d = lines.findIndex(l => /^##\s+Done\s*$/i.test(l));
   if (d === -1) lines.push('', '## Done', doneLine); else lines.splice(d + 1, 0, doneLine);
+  return lines.join('\n');
+}
+// a to-do written out as a tasks.md line (the format in CLAUDE.md)
+export const composeTask = ({ text, pri, cat, from, due, added }) =>
+  `- [ ] ${pri ? '!'.repeat(pri) + ' ' : ''}${text.replace(/\s+/g, ' ').trim()}${cat ? ' #' + cat : ''}` +
+  (due ? `${from ? ` — from ${from}` : ''} — due ${due}` : ` — added ${added || ymd()}`);
+// put a line at the top of a section (after the section's note, if it has one); a missing section goes before Done
+function insertIn(lines, section, line) {
+  const h = lines.findIndex(l => new RegExp(`^##\\s+${section}\\s*$`, 'i').test(l));
+  let at = h === -1 ? lines.findIndex(l => /^##\s+Done\s*$/i.test(l)) : h + 1;
+  if (at === -1) at = lines.length;
+  if (h === -1) { lines.splice(at, 0, `## ${section}`, line, ''); return; }
+  while (/^\s*<!--/.test(lines[at] || '')) { while (at < lines.length && !/-->/.test(lines[at])) at++; at++; }
+  lines.splice(at, 0, line);
+}
+// edit a to-do: swap its line for a new one (moved to the right section), or remove it (newLine null)
+export function replaceTask(md, line, newLine, section) {
+  const lines = md.split('\n'), i = lines.indexOf(line);
+  if (i === -1) return md;
+  lines.splice(i, 1);
+  if (newLine) insertIn(lines, section, newLine);
   return lines.join('\n');
 }
 // un-check (same day): put the line back where it belongs
