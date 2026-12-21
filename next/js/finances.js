@@ -2,6 +2,7 @@
 // card: $500 a week, 4 weeks a month as close to 7 days as possible, a named reset day; leftover/overspend split over
 // what's left; daily budget + stamp gauge on the envelope; receipt), Month (ledger), Payoffs (boat, Capital One),
 // History. Information only. Numbers first, drawings support them. Real data only; empty until it's loaded.
+import { cachedJSON } from './data.js';
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 const $m = n => '$' + Math.round(n).toLocaleString('en-US');
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -23,18 +24,25 @@ const START = new Date(2027, 0, 1), NOW = new Date(), BEFORE = NOW < START, D = 
 const Y = D.getFullYear(), M = D.getMonth(), TODAY = D.getDate();
 const MONTH = D.toLocaleDateString('en-US', { month: 'long' });
 const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
-const CHARGES = [];          // this week's main-card charges: ['Jan 2', 'Store', 12.34]
-const SPENT = [0, 0, 0, 0];  // main card spent in each week of the month
-const CATS = [];             // main card this month by category: ['Groceries', 412.33] (tap "Main card" on Month to see)
-SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
-const B = budget(SPENT, CUR);
-const INCOME = [];           // ['Paycheck', 'BMO', 2100]
-const FIXED = [];            // [name, this month, last month]
-const BUSINESS = 0;
-const BOAT = null;           // { start, left, thisMonth, payoff }
-const CAP1 = null;           // { start, left, thisMonth, payoff, payments }
-const HISTORY = [];          // one entry per finished month: { m, reset, card, income, fixed, biz, cap1, boat, note }
-const NOTE = '';             // the agent's margin note for the month
+// The real numbers come from finances/app.json in the private notes repo (js/data.js), which the agent writes from
+// Era (hooked up 2026-12-20). The month's budget parts only count when the file is for the month showing.
+let CHARGES, SPENT, CATS, B, INCOME, FIXED, BUSINESS, BOAT, CAP1, HISTORY, NOTE, UPDATED;
+function loadData() {
+  const d = cachedJSON('finances/app.json') || {}, mk = `${Y}-${String(M + 1).padStart(2, '0')}`, m = d.month === mk ? d : {};
+  CHARGES = m.charges || [];          // this week's main-card charges: ['Jan 2', 'Store', 12.34]
+  SPENT = (m.spent || [0, 0, 0, 0]).slice();  // main card spent in each week of the month
+  CATS = m.cats || [];                // main card this month by category: ['Groceries', 412.33]
+  if (CUR >= 0 && CHARGES.length) SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
+  B = budget(SPENT, CUR);
+  INCOME = m.income || [];            // ['LLC deposits', 'Chase 1216', 2100]
+  FIXED = m.fixed || [];              // [name, this month, last month]
+  BUSINESS = m.business || 0;
+  BOAT = d.boat || null;              // { start, left, thisMonth, payoff }
+  CAP1 = d.cap1 || null;              // { start, left, thisMonth, payoff, payments }
+  HISTORY = d.history || [];          // one entry per finished month: { m, reset, card, income, fixed, biz, cap1, boat, note }
+  NOTE = m.note || d.note || '';      // the agent's margin note
+  UPDATED = d.updated || '';
+}
 
 // the month's main-card spending by category, as a receipt that unrolls under the "Main card" ledger line.
 // Biggest first; every line shows the dollars and its share, with a pencil-hatched bar for the share.
@@ -132,7 +140,8 @@ const SECTIONS = [
       <div class="pay"><div class="top"><span class="ttl">Capital One</span><span class="amt">${CAP1 ? $m(CAP1.left) + ' left' : ''}</span></div>
         <div class="cbar">${cells}<span class="paid" id="paid">PAID</span></div>${facts(CAP1)}
         <div class="tally">payments made: <span>${'|'.repeat(CAP1 ? CAP1.payments : 0).replace(/\|\|\|\|\|/g, '<s>||||</s> ')}</span></div></div>
-      `; } },
+      ${UPDATED ? `<p class="resets">balances as of ${UPDATED}</p>` : ''}
+      ${margin(NOTE)}`; } },
   { flag: 'History', color: '#7a5a8a', html: () => {
     const lo = h => h.income - h.fixed - h.card - h.biz;
     const avg = HISTORY.reduce((a, h) => a + lo(h), 0) / HISTORY.length;
@@ -161,6 +170,7 @@ function catsKey(e) { const b = e.target.closest('.catsbtn'); if (b && (e.key ==
 
 let cur = 0;
 export function renderFinances(el) {
+  loadData();
   const front = document.getElementById('front');
   front.insertAdjacentHTML('beforeend', `<div class="edges theo-only" aria-hidden="true"></div><nav class="tabs theo-only" aria-label="Sections">${SECTIONS.map((s, i) =>
     `<button type="button" class="tab" data-i="${i}" style="top:calc(env(safe-area-inset-top,0px) + ${112 + i * 112}px);--tc:${s.color}" aria-label="${s.flag}"><span>${s.flag}</span></button>`).join('')}</nav>`);

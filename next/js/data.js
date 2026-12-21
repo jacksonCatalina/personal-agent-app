@@ -1,0 +1,113 @@
+// The real data (added 2026-12-20). The app holds no personal data itself: it reads and writes the files in Jackson's
+// private GitHub repo with a token kept only on this phone (the same 'pa-cfg' the old app uses, so a phone that's
+// already set up just works). The last copy of each file is kept on the phone so pages draw at once and work offline;
+// sync() then fetches fresh copies and tells the page to redraw if anything changed.
+const CFG_KEY = 'pa-cfg', CACHE = 'pa-cache:';
+export const FILES = ['tasks.md', 'finances/app.json'];
+
+export const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)); } catch { return null; } };
+export const setCfg = c => localStorage.setItem(CFG_KEY, JSON.stringify(c));
+export const isSetUp = () => !!getCfg()?.token;
+
+const b64decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const b64encode = s => { let bin = ''; new TextEncoder().encode(s).forEach(x => (bin += String.fromCharCode(x))); return btoa(bin); };
+
+async function gh(path, opts = {}) {
+  const c = getCfg();
+  if (!c?.token) throw new Error('Not set up yet. Open Settings.');
+  const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const r = await fetch(url, { ...opts, cache: 'no-store',
+    headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  if (!r.ok) { const body = await r.json().catch(() => ({}));
+    const err = new Error(r.status === 401 ? 'Token rejected. Check Settings.' : r.status === 404 ? `Not found: ${path}` : `${r.status} ${body.message || ''}`);
+    err.status = r.status; throw err; }
+  return r.json();
+}
+const remember = (path, text) => { try { localStorage.setItem(CACHE + path, text); } catch {} };
+
+// the last copy on this phone (null if none yet)
+export const cached = path => { try { return localStorage.getItem(CACHE + path); } catch { return null; } };
+export const cachedJSON = path => { try { return JSON.parse(cached(path)); } catch { return null; } };
+
+export async function readFile(path) {
+  const j = await gh(path);
+  const text = b64decode(j.content).replace(/\r\n/g, '\n');
+  remember(path, text);
+  return { text, sha: j.sha };
+}
+
+// read, change, write back; one retry if the file changed underneath
+export async function updateFile(path, transform, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { text, sha } = await readFile(path);
+    const next = transform(text);
+    if (next === text) return text;
+    try { await gh(path, { method: 'PUT', body: JSON.stringify({ message, content: b64encode(next), sha }) }); remember(path, next); return next; }
+    catch (e) { if (attempt === 0 && (e.status === 409 || e.status === 422)) continue; throw e; }
+  }
+}
+
+// fetch fresh copies of every file; if any changed, fire 'fn:synced' so the page showing can redraw
+let syncing = null;
+export function sync() {
+  if (!isSetUp()) return Promise.resolve(false);
+  return syncing ||= (async () => {
+    let changed = false;
+    for (const f of FILES) { const before = cached(f);
+      try { const { text } = await readFile(f); if (text !== before) changed = true; } catch (e) { console.warn('sync', f, e.message); } }
+    syncing = null;
+    if (changed) dispatchEvent(new CustomEvent('fn:synced'));
+    return changed;
+  })();
+}
+
+// ---- tasks.md (same format the agent writes; see CLAUDE.md) ----
+const pad = n => String(n).padStart(2, '0');
+export const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export function parseTasks(md) {
+  const tasks = []; let section = '';
+  (md || '').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach(line => {
+    const h = line.match(/^##\s+(.*)/); if (h) { section = h[1].trim(); return; }
+    const t = line.match(/^\s*[-*]\s+\[ \]\s+(.*)$/);
+    if (!t || /^done$/i.test(section)) return;
+    const from = (t[1].match(/\bfrom\s+(\d{4}-\d{2}-\d{2})\b/i) || [])[1] || null;
+    const added = (t[1].match(/\badded\s+(\d{4}-\d{2}-\d{2})\b/i) || [])[1] || null;
+    let rest = t[1].replace(/\s*[—–-]?\s*(from|added)\s+\d{4}-\d{2}-\d{2}/gi, '');
+    const due = (rest.match(/\bdue\s+(\d{4}-\d{2}-\d{2})\b/i) || rest.match(/\b(\d{4}-\d{2}-\d{2})\b/) || [])[1] || null;
+    const pri = (rest.match(/^(!{1,2})\s/) || [])[1]?.length || 0;
+    const text = rest.replace(/\s*[—–-]\s*due\s+\d{4}-\d{2}-\d{2}\s*$/i, '').replace(/^!{1,2}\s+/, '').trim();
+    tasks.push({ line, text, due, from, added, pri, backlog: /^backlog$/i.test(section) || !due });
+  });
+  return tasks;
+}
+// what was checked off today (they stay on Home, checked, until midnight): [{ text, line (the open form) }]
+export function doneToday(md, today = ymd()) {
+  const out = [];
+  (md || '').split('\n').forEach(l => { const m = l.match(/^\s*-\s+\[x\]\s+(.*)\s+\(done (\d{4}-\d{2}-\d{2})\)\s*$/i);
+    if (m && m[2] === today) { const t = parseTasks(`- [ ] ${m[1]}`)[0]; if (t) out.push({ ...t, line: `- [ ] ${m[1]}` }); } });
+  return out;
+}
+// check off: move the line to "## Done" as "- [x] text (done YYYY-MM-DD)"
+export function completeTask(md, line) {
+  const lines = md.split('\n'), i = lines.indexOf(line);
+  if (i === -1) return md;
+  lines.splice(i, 1);
+  const doneLine = `- [x] ${line.replace(/^\s*[-*]\s+\[ \]\s+/, '')} (done ${ymd()})`;
+  const d = lines.findIndex(l => /^##\s+Done\s*$/i.test(l));
+  if (d === -1) lines.push('', '## Done', doneLine); else lines.splice(d + 1, 0, doneLine);
+  return lines.join('\n');
+}
+// un-check (same day): put the line back where it belongs
+export function uncompleteTask(md, line) {
+  const lines = md.split('\n'), body = line.replace(/^\s*[-*]\s+\[ \]\s+/, '');
+  const i = lines.findIndex(l => l.startsWith(`- [x] ${body} (done `));
+  if (i === -1) return md;
+  lines.splice(i, 1);
+  const backlog = /\badded\s+\d{4}/.test(line) || !/\d{4}-\d{2}-\d{2}/.test(line);
+  const h = lines.findIndex(l => backlog ? /^##\s+Backlog\s*$/i.test(l) : /^##\s+This week\s*$/i.test(l));
+  let at = h === -1 ? lines.findIndex(l => /^##\s+Done\s*$/i.test(l)) : h + 1;
+  if (at === -1) at = lines.length;
+  while (h !== -1 && /^\s*<!--/.test(lines[at] || '')) { while (at < lines.length && !/-->/.test(lines[at])) at++; at++; }   // after the section's note
+  lines.splice(at, 0, line);
+  return lines.join('\n');
+}

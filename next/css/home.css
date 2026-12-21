@@ -24,6 +24,8 @@
 .home .note.late{color:#c9442d}
 /* the backlog at the bottom of Home: lines past the first 3 wait rolled up behind "+ N more" */
 .home .todo.bl.more{display:none}
+/* "!!" in tasks.md = important + urgent (red ink), "!" = important (heavier ink) */
+.home .tx.pri2{color:#a3301c;-webkit-text-stroke-color:#a3301c} .home .tx.pri1{-webkit-text-stroke-width:.8px}
 .home .blmore{all:unset;display:block;cursor:pointer;margin:2px 8px 6px 46px;font:400 17px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;filter:url(#listpen)}
 .home .empty{font:400 17px var(--list);color:#6b5f4a;-webkit-text-stroke:.3px currentColor;margin:4px 8px;filter:url(#listpen)}
 

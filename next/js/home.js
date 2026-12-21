@@ -5,6 +5,7 @@
 import { getSettings, timeOfDay, guyFor } from './settings.js';
 import { mountScene } from './scene.js';
 import { habitsForDay, markHabit } from './habits.js';
+import { cached, parseTasks, doneToday, updateFile, completeTask, uncompleteTask, ymd } from './data.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const pad = n => String(n).padStart(2, '0');
@@ -13,12 +14,34 @@ export const journalDate = d => `${DAYS[d.getDay()]} ${pad(d.getMonth() + 1)}-${
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 
-// ---- the real items go here once the to-dos and calendar are hooked up (nothing fake in the meantime) ----
-const TODAY = [];   // { time: '9:30 am', what, cat }
-const TODOS = [];   // { what, note, late, cat }
-const SOON = [];    // [days from today, 'text']
-const BACKLOG = []; // to-dos with no date yet, newest first: { what, added: 'YYYY-MM-DD' } (tasks.md "## Backlog")
+// ---- the real items: read from tasks.md in the private notes repo (js/data.js), hooked up 2026-12-20 ----
+const TODAY = [];   // { time: '9:30 am', what, cat } (calendar events: not hooked up yet; iCloud has no feed)
 const BL_SHOW = 3;  // how many backlog lines show before "+ N more"
+// sort tasks.md into Home's lists: to do now (due today or overdue, or a prep to-do whose "from" day has come),
+// coming up (due in the next 7 days), and the backlog (no date). What was checked off today stays, checked.
+function fromTasks(now) {
+  const md = cached('tasks.md'), today = ymd(now), todos = [], soon = [], backlog = [];
+  const days = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); };
+  const short = s => { const [y, m, d] = s.split('-').map(Number); return `${SHORT[new Date(y, m - 1, d).getDay()]} ${m}/${d}`; };
+  const add = (t, done) => {
+    if (t.from && t.from > today) return;
+    if (t.backlog) { backlog.push({ what: t.text, added: t.added, line: t.line, done }); return; }
+    const n = days(t.due);
+    if (n <= 0 || (t.from && t.from <= today)) todos.push({ what: t.text, line: t.line, done, pri: t.pri, late: n < 0,
+      note: n < 0 ? `was due ${short(t.due)}` : n > 0 ? `due ${short(t.due)}` : '' });
+    else if (n <= 7 && !done) soon.push([n, t.text]);
+  };
+  parseTasks(md).forEach(t => add(t, false));
+  doneToday(md, today).forEach(t => add(t, true));
+  todos.sort((a, b) => b.pri - a.pri || (b.late - a.late));
+  backlog.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+  return { todos, soon: soon.sort((a, b) => a[0] - b[0]), backlog };
+}
+// writing a check (or un-check) back to tasks.md, one at a time in the order tapped
+let writes = Promise.resolve();
+const writeCheck = (line, on, what) => (writes = writes.then(() =>
+  updateFile('tasks.md', md => on ? completeTask(md, line) : uncompleteTask(md, line), `${on ? 'Done' : 'Not done'}: ${what} (from phone)`))
+  .catch(e => console.warn('could not save the check', e.message)));
 
 // ---- what's checked today ----
 // { date, checked: [today's checked to-dos], done: [locked in on earlier days] }. On a new day, yesterday's checks
@@ -72,11 +95,11 @@ const CABIN = { x0: .21, x1: .44, y0: .33, y1: .49 };
 export function renderHome(el, { onCalendar, onCabin } = {}) {
   const now = new Date(), today = dayKey(now), st = loadState(today), save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
-  const todos = TODOS.filter(t => !st.done.includes(t.what));
+  const { todos, soon: SOON, backlog: BACKLOG } = fromTasks(now);
   const T = n => { const d = new Date(now); d.setDate(d.getDate() + n); return d; };
-  const todoHTML = t => { const on = st.checked.includes(t.what);
-    return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
-      `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
+  const todoHTML = t => { const on = t.done;
+    return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
+      `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}${t.pri ? ` pri${t.pri}` : ''}">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
       `${t.note ? `<span class="note${t.late ? ' late' : ''}">${esc(t.note)}</span>` : ''}</span></button>`; };
   // the habits to do today (js/habits.js): X-ing one out marks the Habits tracker; weekly / monthly ones say so
   const habits = habitsForDay(now);
@@ -86,11 +109,11 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
   const days = [...new Set(SOON.map(s => s[0]))];
   // the backlog (decided 2026-12-20): undated to-dos at the bottom of Home. Checking one off scribbles it out like a
   // to-do, but no fish (no deadline). Each says how long it's been waiting. Dating one moves it out (done by the agent).
-  const backlog = BACKLOG.filter(t => !st.done.includes(t.what));
+  const backlog = BACKLOG;
   const waited = s => { const [y, m, d] = s.split('-').map(Number), n = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5);
     return n < 1 ? 'added today' : n < 7 ? `${n} day${n > 1 ? 's' : ''}` : n < 60 ? `${Math.round(n / 7)} wk${n >= 11 ? 's' : ''}` : `${Math.round(n / 30)} mos`; };
-  const blHTML = (t, i) => { const on = st.checked.includes(t.what);
-    return `<button type="button" class="it todo bl${on ? ' s3' : ''}${i >= BL_SHOW ? ' more' : ''}" data-w="${esc(t.what)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
+  const blHTML = (t, i) => { const on = t.done;
+    return `<button type="button" class="it todo bl${on ? ' s3' : ''}${i >= BL_SHOW ? ' more' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
       `<span class="col"><span class="w"><span class="tx">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
       `${t.added ? `<span class="note">${waited(t.added)}</span>` : ''}</span></button>`; };
 
@@ -111,7 +134,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
   // one fish in the pond for each to-do still to do (on a fresh day)
   // first open: he waits until the page is in, then a moment more; any later redraw of Home: just the moment
   const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
-  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length + habits.filter(h => !h.done).length });
+  const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.filter(t => !t.done).length + habits.filter(h => !h.done).length });
 
   const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.bl):not(.s3)').length; left.textContent = n ? `${n} left` : home.querySelector('.todo:not(.bl)') ? 'all done' : ''; };
   count();
@@ -124,7 +147,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     if (b) { if (b.dataset.busy) return; b.dataset.busy = 1;
       const on = !b.classList.contains('s3'), w = b.dataset.w; b.setAttribute('aria-pressed', on);
       if (b.dataset.h) markHabit(+b.dataset.h, now, on);   // a habit: marks (or un-marks) today on the tracker
-      else { st.checked = st.checked.filter(x => x !== w); if (on) st.checked.push(w); save(); }
+      else if (b.dataset.line) writeCheck(b.dataset.line, on, w);   // a to-do: checked off (or back on) in tasks.md
       const steps = on ? ['s1', 's2', 's3'] : ['s2', 's1', ''];
       for (const s of steps) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); }
       if (!b.classList.contains('bl')) { if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo(); }   // a fish is caught, or swims back (not for the backlog)

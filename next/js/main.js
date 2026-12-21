@@ -6,6 +6,7 @@ import { initFlip } from './flip.js';
 import { initInbox } from './inbox.js';
 import { pageShown } from './home.js';
 import { initPocket } from './pocket.js';
+import { sync } from './data.js';
 
 const $ = id => document.getElementById(id);
 
@@ -51,6 +52,9 @@ let shown = false;
 const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready'); pageShown(); };
 Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
 setTimeout(show, 2500);
+
+// fetch fresh to-dos and money from the private notes repo (pages draw from the phone's last copy meanwhile)
+setTimeout(sync, 1200);
 
 // cache the app on the phone so it opens instantly next time (and works offline)
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -10,8 +10,27 @@ import { renderCabin } from './cabin.js';
 import { renderHabits } from './habits.js';
 import { renderTheo } from './theo.js';
 import { renderFinances } from './finances.js';
+import { getCfg, setCfg, isSetUp, readFile, sync } from './data.js';
 
 const go = key => dispatchEvent(new CustomEvent('fn:go', { detail: key }));
+
+// Settings → Sync: where the real data comes from (the private notes repo on GitHub). The token stays on this phone.
+const escA = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function syncBox() { const c = getCfg() || {};
+  return `<section class="setting sync"><h2 class="setting-name">Sync</h2>
+    <p class="setting-note">Your to-dos and money come from your private notes on GitHub. This stays on this phone.</p>
+    <label>GitHub owner<input name="owner" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escA(c.owner || 'jacksonCatalina')}"></label>
+    <label>Repo<input name="repo" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escA(c.repo || 'personal-agent')}"></label>
+    <label>Access token<input name="token" type="password" autocomplete="off" placeholder="github_pat_…" value="${escA(c.token || '')}"></label>
+    <div class="sync-row"><button type="button" class="sync-save">Save &amp; sync</button></div>
+    <p class="setting-note sync-msg">${isSetUp() ? 'Set up.' : 'Not set up yet.'}</p></section>`; }
+function wireSync(el) { const box = el.querySelector('.sync'), msg = box.querySelector('.sync-msg');
+  box.querySelector('.sync-save').addEventListener('click', async () => {
+    const v = n => box.querySelector(`[name=${n}]`).value.trim();
+    setCfg({ owner: v('owner'), repo: v('repo'), token: v('token') });
+    msg.textContent = 'Syncing…';
+    try { await readFile('tasks.md'); await sync(); msg.textContent = 'Synced. All set.'; }
+    catch (e) { msg.textContent = e.message; } }); }
 
 export const PAGES = {
   // Home: the taped-in landscape with the living scene (fish, fisherman, pile, plants) and the day in its sky, then
@@ -36,7 +55,8 @@ export const PAGES = {
     el.innerHTML = group('season', 'Season', SEASONS) +
       group('summerGuy', 'Summer fisherman', GUYS.summer) +
       group('winterGuy', 'Winter fisherman', GUYS.winter) +
-      group('time', 'Time of day', TIMES, 'Follow the clock: night, sunrise and sunset, and midday change with the time.');
+      group('time', 'Time of day', TIMES, 'Follow the clock: night, sunrise and sunset, and midday change with the time.') + syncBox();
+    wireSync(el);
     el.querySelectorAll('.choices').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       const v = b.dataset.v; setSetting(c.dataset.key, v === 'true' ? true : v === 'false' ? false : v); PAGES.settings.render(el); }));
   } },
@@ -61,5 +81,8 @@ const refreshToday = () => { if (current !== 'today') return;
   const s = document.querySelector('.scene'), want = `${getSettings().season}-${timeOfDay()}-${guyFor()}`;
   const dateNow = journalDate(new Date()), dateShown = document.querySelector('.sky-date')?.textContent;
   if (!s || s.dataset.scene !== want || dateShown !== dateNow) PAGES.today.render(document.getElementById('page')); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshToday(); sync(); } });
+// fresh data arrived from GitHub: redraw the page showing if it uses it (not Settings, so typing isn't lost)
+addEventListener('fn:synced', () => { if (current === 'today' || current === 'money') showPage(current); });
+setInterval(sync, 10 * 60 * 1000);
 setInterval(refreshToday, 5 * 60 * 1000);
