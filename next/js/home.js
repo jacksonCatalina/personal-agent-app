@@ -6,6 +6,7 @@ import { getSettings, timeOfDay, guyFor } from './settings.js';
 import { mountScene } from './scene.js';
 import { habitsForDay, markHabit } from './habits.js';
 import { eventsOn } from './calendar.js';
+import { billsDue, markBill } from './bills.js';
 import { cached, parseTasks, doneToday, updateFile, completeTask, uncompleteTask, ymd } from './data.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -34,6 +35,12 @@ function fromTasks(now) {
   };
   parseTasks(md).forEach(t => add(t, false));
   doneToday(md, today).forEach(t => add(t, true));
+  // monthly bills (js/bills.js): due or late and not paid → To do (late ones stay, red, until checked: they must not be
+  // missed); paid today → stays checked till midnight; due in the next 7 days → Coming up
+  billsDue(now, 7).forEach(b => { const n = days(b.due);
+    if (b.paid) { if (b.paid === today) todos.push({ what: b.what, bill: b.key, done: true, pri: b.imp, note: '' }); return; }
+    if (n <= 0) todos.push({ what: b.what, bill: b.key, done: false, pri: n < 0 ? 2 : b.imp, late: n < 0, note: n < 0 ? `was due ${short(b.due)}` : 'due today' });
+    else soon.push([n, b.what, b.imp]); });
   todos.sort((a, b) => b.pri - a.pri || (b.late - a.late));
   backlog.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   return { todos, soon: soon.sort((a, b) => a[0] - b[0]), backlog };
@@ -114,7 +121,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
   const { todos, soon: SOON, backlog: BACKLOG } = fromTasks(now), TODAY = eventsOn(today);
   const T = n => { const d = new Date(now); d.setDate(d.getDate() + n); return d; };
   const todoHTML = t => { const on = t.done;
-    return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
+    return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" ${t.bill ? `data-bill="${esc(t.bill)}"` : `data-line="${esc(t.line)}"`} aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
       `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}${t.pri ? ` pri${t.pri}` : ''}">${esc(t.what)}</span><span class="strike"></span></span>` +
       `${t.note ? `<span class="note${t.late ? ' late' : ''}">${esc(t.note)}</span>` : ''}</span></button>`; };
   // the habits to do today (js/habits.js): X-ing one out marks the Habits tracker; weekly / monthly ones say so
@@ -169,6 +176,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     if (b) { if (b.dataset.busy) return; b.dataset.busy = 1;
       const on = !b.classList.contains('s3'), w = b.dataset.w; b.setAttribute('aria-pressed', on);
       if (b.dataset.h) markHabit(+b.dataset.h, now, on);   // a habit: marks (or un-marks) today on the tracker
+      else if (b.dataset.bill) markBill(b.dataset.bill, on);   // a bill: this month marked paid (or not)
       else if (b.dataset.line) writeCheck(b.dataset.line, on, w);   // a to-do: checked off (or back on) in tasks.md
       if (on) layStrikes(b);
       const steps = on ? ['s1', 's2', 's3'] : ['s2', 's1', ''];

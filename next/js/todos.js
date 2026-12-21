@@ -4,6 +4,7 @@
 // showing on Home, how important, the category; or mark it done, or delete it (tap twice). Saves straight to tasks.md.
 import { cached, parseTasks, updateFile, setCached, completeTask, replaceTask, composeTask, ymd } from './data.js';
 import { hand, esc } from './home.js';
+import { billsDue } from './bills.js';
 
 const TICK = 167, sleep = ms => new Promise(r => setTimeout(r, ms));
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -34,17 +35,23 @@ export function renderTodos(el) {
       `<span class="w"><span class="tx${t.pri ? ` pri${t.pri}` : ''}">${esc(t.text)}</span>${note ? `<span class="note">${note}</span>` : ''}</span></button>`; };
   const sorted = all.map((t, i) => [t, i]).sort(([a], [b]) => (a.due || '9999').localeCompare(b.due || '9999') || (b.added || '').localeCompare(a.added || ''));
   const urgent = sorted.filter(([t]) => groupOf(t) === 'urgent');
+  // monthly bills (js/bills.js): every unpaid one through the next month, late ones first in red. Checked off on Home.
+  const bl = billsDue(new Date(), 31).filter(b => !b.paid), billN = bl.length;
+  const billsHTML = bl.length ? `<h3 class="tdg${bl.some(b => daysTo(b.due) < 0) ? ' late' : ''}"${hand('bills')}>Bills to pay</h3>` + bl.map(b => { const n = daysTo(b.due);
+    return `<div class="it trow"${hand(b.key)}><span class="tm${n < 0 ? ' late' : ''}">${n < 0 ? `was ${short(b.due)}` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : short(b.due)}</span>` +
+      `<span class="w"><span class="tx${n < 0 ? ' pri2' : b.imp ? ` pri${b.imp}` : ''}">${esc(b.what)}</span><span class="note">monthly · check it off on Home when it's due</span></span></div>`; }).join('') : '';
   el.innerHTML = `<div class="home td"><p class="tdsum"${hand('tdsum')}>${all.length} to-dos · <span class="${late ? 'late' : ''}">${late} overdue</span> · ${week} this week</p>` +
     (msg ? `<p class="tdmsg">${esc(msg)}</p>` : '') +
     // every urgent undated to-do in one block at the very top, whatever its category (Jackson, 2026-12-20)
     (urgent.length ? `<h2 class="sec"${hand('Urgent', .8)}><u>Urgent</u> <small>${urgent.length} · no date</small></h2>` + urgent.map(([t, i]) => row(t, i)).join('') : '') +
-    CATS.map(([c, name]) => { const mine = sorted.filter(([t]) => catOf(t) === c && groupOf(t) !== 'urgent'); if (!mine.length) return '';
-      return `<h2 class="sec"${hand(name, .8)}><u>${name}</u> <small>${mine.length}</small></h2>` + GROUPS.map(([g, gname]) => {
+    CATS.map(([c, name]) => { const mine = sorted.filter(([t]) => catOf(t) === c && groupOf(t) !== 'urgent'), bills = c === 'money' ? billsHTML : '';
+      if (!mine.length && !bills) return '';
+      return `<h2 class="sec"${hand(name, .8)}><u>${name}</u> <small>${mine.length + (c === 'money' ? billN : 0)}</small></h2>` + bills + GROUPS.map(([g, gname]) => {
         const these = mine.filter(([t]) => groupOf(t) === g); if (!these.length) return '';
         return `<h3 class="tdg${g === 'late' || g === 'urgent' ? ' late' : ''}"${hand(c + g)}>${gname}</h3>` + these.map(([t, i]) => row(t, i)).join(''); }).join(''); }).join('') +
     (all.length ? '' : '<p class="empty">No to-dos. Nice.</p>') + '</div>';
   msg = '';
-  el.firstElementChild.addEventListener('click', e => { const b = e.target.closest('.trow'); if (b) openEdit(all[+b.dataset.i], b, () => renderTodos(el)); });
+  el.firstElementChild.addEventListener('click', e => { const b = e.target.closest('.trow[data-i]'); if (b) openEdit(all[+b.dataset.i], b, () => renderTodos(el)); });
 }
 
 // ---- the edit note ----
