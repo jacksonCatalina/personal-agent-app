@@ -43,8 +43,15 @@ const SECTIONS = [
     return H('Assignments') + nextBox + SUB('To prepare', up.length ? `${up.length} coming` : '') +
       (up.filter(a => a !== nx).map(a => row(short(a.date), esc(a.what), from(a) <= today ? `prepare by ${by(a)}` : `start ${short(from(a))}`, cls(a))).join('') || none('nothing else yet')) +
       SUB('Duties', duties.length ? `${duties.length}` : '') + (duties.map(d => row(short(d.date), esc(d.what))).join('') || none('nothing yet')); } },
-  { flag: 'LDC', color: '#86672a', html: () => H('LDC') +
-    ((D.ldc || []).filter(l => (l.end || l.date) >= ymdL(new Date())).map(l => row(span(l.date, l.end), esc(l.what), esc(l.note || ''))).join('') || none('nothing yet')) },
+  // LDC (2026-12-20): projects grouped under each crew Jackson is on; a crew with nothing coming says "nothing for now".
+  // Anything without a crew (a training waiting on an answer) goes under "Other"; undated ones show a dash.
+  { flag: 'LDC', color: '#86672a', html: () => { const today = ymdL(new Date());
+    const L = (D.ldc || []).filter(l => !l.date || (l.end || l.date) >= today), crews = D.ldcCrews || [];
+    const r = l => row(l.date ? span(l.date, l.end) : '–', esc(l.what), esc(l.note || ''));
+    const other = L.filter(l => !crews.includes(l.crew));
+    return H('LDC') + crews.map(c => { const mine = L.filter(l => l.crew === c);
+        return SUB(esc(c), mine.length ? `${mine.length}` : '') + (mine.map(r).join('') || none('nothing for now')); }).join('') +
+      (other.length ? (crews.length ? SUB('Other') : '') + other.map(r).join('') : crews.length ? '' : none('nothing yet')); } },
   { flag: 'Responsibilities', color: '#3f6a86', html: () => H('Responsibilities') +
     (Object.entries(D.responsibilities || {}).map(([g, items]) => SUB(esc(g)) + items.map(r =>
       open(esc(r.what), esc(r.note || '')) + (/^Carts/.test(r.what) ? offers() : '') + (r.open || []).map(o => `<div class="it sub2"${hand(o)}><span class="bul">·</span><span class="w"><span class="tx">${esc(o)}</span></span></div>`).join('')).join('')).join('') || none('nothing yet')) },

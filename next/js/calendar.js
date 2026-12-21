@@ -12,7 +12,7 @@ function realItems(today, iso, addDays, asDate) {
   const span = (from, to, add) => { for (let d = asDate(from), end = asDate(to || from); d <= end; d = addDays(d, 1)) add(iso(d)); };
   const C = cachedJSON('congregation/app.json') || {};
   (C.dates || []).forEach(x => span(x.date, x.end, on => out.push({ kind: 'cal', on, what: esc(x.what), cat: 'theo' })));
-  (C.ldc || []).forEach(x => span(x.date, x.end, on => out.push({ kind: 'cal', on, what: esc(x.what), cat: 'theo' })));
+  (C.ldc || []).filter(x => x.date).forEach(x => span(x.date, x.end, on => out.push({ kind: 'cal', on, what: esc(x.what), cat: 'theo' })));
   const K = cachedJSON('calendar/app.json') || {};
   const from = addDays(today, -62), to = addDays(today, 400);   // the months anyone will page to
   (K.events || []).forEach(x => {
