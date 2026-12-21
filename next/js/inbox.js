@@ -1,24 +1,50 @@
-// The inbox on the inside cover (moved in from lab/inbox.html, 2026-11-29). Empty for now; filing doesn't save
-// anywhere yet (that comes when the to-dos and calendar are hooked up).
+// The inbox on the inside cover (moved in from lab/inbox.html, 2026-11-29; hooked up 2026-12-20). The agent writes
+// inbox/app.json in the private notes repo: things it wasn't sure about (from email, WhatsApp, etc.; Jackson's rule:
+// only set-in-stone things like NW Publisher get filed straight in) as notes with its best guess, and a "Filed for you"
+// list of what it did file. "File it" writes the item into tasks.md (a to-do) or calendar/app.json (on the calendar)
+// and takes it out of the inbox; "Toss" just takes it out. A new note from the pen is filed the same way.
+import { cachedJSON, cached, setCached, updateFile, composeTask, addTask, ymd } from './data.js';
+import { catOf } from './todos.js';
 export function initInbox() {
-
-
-  // the items, with the agent's best guess for each
-  const ITEMS = [
-    // the real captures and unsure items go here (each with from, src, quote, why) once filing is hooked up
-  ];
+  const INBOX = 'inbox/app.json';
   // the "Filed for you" note (decided 2026-12-19): information only, what the agent filed straight in since you last
   // looked. It sits on top; "Got it" crumples it away. No undo here (that's done by telling the agent).
-  const FILED = { info: true, color: '#cfe2f6', since: '', items: [] };   // what the agent filed straight in (none yet)
   const COLORS = ['#fff6cf', '#fde9cc', '#f7f4d4', '#eef4d6', '#fbe5d2'];   // soft, a little faded, like the cover
   // each note in the stack sits a little crooked and off-square: [tilt, nudge x, nudge y]
   const MESS = [[-3, 0, 0], [6, 9, -5], [-7, -10, 3], [9, 6, -11]];
   const stack = document.getElementById('stack'), big = document.getElementById('big'), veil = document.getElementById('veil');
-  let queue = ITEMS.map((x, i) => ({ ...x, color: COLORS[i % COLORS.length], bold: false }));
-  if (FILED.items.length) queue.unshift(FILED);
+  let queue = [];
+  function load() { const J = cachedJSON(INBOX) || {};
+    queue = (J.items || []).map((x, i) => ({ imp: 0, theo: false, kind: 'todo', ...x, color: COLORS[i % COLORS.length], bold: false }));
+    const F = J.filed || {}; if ((F.items || []).length) queue.unshift({ info: true, color: '#cfe2f6', since: F.since || '', items: F.items }); }
+  load();
+  // fresh copies came in: redraw the stack (not while a note is open)
+  addEventListener('fn:synced', () => { if (!veil.classList.contains('on')) { load(); drawStack(); } });
+
+  // ---- saving what's done with a note (shown at once on this phone, then written to GitHub) ----
+  let writes = Promise.resolve();
+  const editJSON = (path, fn) => text => { const j = text ? JSON.parse(text) : {}; fn(j); return JSON.stringify(j, null, 2) + '\n'; };
+  const save = (path, transform, message) => { try { setCached(path, transform(cached(path) || '')); } catch {}
+    writes = writes.then(() => updateFile(path, transform, message)).catch(e => console.warn('inbox: could not save', path, e.message)); };
+  const dropItem = id => save(INBOX, editJSON(INBOX, j => { j.items = (j.items || []).filter(x => x.id !== id); }), 'Inbox: sorted one (from phone)');
+  function fileIt(it) {
+    const what = it.what.trim(); if (!what) return;
+    if (it.kind === 'schedule') {
+      if (it.on) save('calendar/app.json', editJSON('calendar/app.json', j => { (j.events ||= []).push({ date: it.on, time: it.time || undefined, what, cat: it.theo ? 'theo' : 'other' }); }), `Calendar: ${what} (from phone inbox)`);
+      else save('tasks.md', md => addTask(md, composeTask({ text: what + ' (no day yet)', pri: 0, added: ymd() }), 'Backlog'), `Added: ${what} (from phone inbox)`);
+    } else {
+      const due = it.due || it.do || null, from = it.due && it.do && it.do < it.due ? it.do : null;
+      const guess = catOf({ text: what }), cat = it.theo ? (guess === 'theo' ? null : 'theo') : null;
+      const line = composeTask({ text: what, pri: it.imp || 0, cat, from, due, added: ymd() });
+      const n = due ? Math.round((new Date(due + 'T00:00') - new Date(ymd() + 'T00:00')) / 864e5) : null;
+      save('tasks.md', md => addTask(md, line, !due ? 'Backlog' : n <= 7 ? 'This week' : 'Upcoming'), `Added: ${what} (from phone inbox)`);
+    }
+    if (it.id) dropItem(it.id);
+  }
 
   function drawStack() {
     if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }
+    stack.hidden = false; document.getElementById('sorted').hidden = true;
     const n = Math.min(queue.length, 4);
     stack.innerHTML = Array.from({ length: n }, (_, k) => { const i = n - 1 - k, it = queue[i];
       const face = it.info ? `<b>Filed for you</b><small>${it.items.length} things</small>` : it.what;
@@ -114,6 +140,11 @@ export function initInbox() {
     big.classList.add('landed'); moving = false; }
   async function close(how) { if (moving) return; if (how === 'file' && cur.isNew && !cur.what.trim()) return big.querySelector('.write')?.focus();
     moving = true; const it = cur; if (!it.isNew) queue.shift(); big.classList.remove('landed');
+    // save it: filed into the to-dos / calendar, or just out of the inbox; "Got it" clears the Filed for you list
+    if (it.info) save(INBOX, editJSON(INBOX, j => { j.filed = { since: '', items: [] }; }), 'Inbox: Filed for you seen (from phone)');
+    else if (how === 'file') fileIt(it);
+    else if (it.id) dropItem(it.id);
+    dispatchEvent(new CustomEvent('fn:synced'));   // the page underneath (Home, Calendar…) shows the new to-do at once
     if (how === 'toss')   // crumpled smaller and smaller, then gone
       await steps([[0, 30, 8, .7, .3], [-20, 110, -18, .4, .18], [-40, 190, 30, .16, .06]]);
     else {                 // filed: swept up and off to the side

@@ -3,7 +3,7 @@
 // already set up just works). The last copy of each file is kept on the phone so pages draw at once and work offline;
 // sync() then fetches fresh copies and tells the page to redraw if anything changed.
 const CFG_KEY = 'pa-cfg', CACHE = 'pa-cache:';
-export const FILES = ['tasks.md', 'finances/app.json', 'congregation/app.json', 'calendar/app.json'];
+export const FILES = ['tasks.md', 'finances/app.json', 'congregation/app.json', 'calendar/app.json', 'inbox/app.json'];
 
 export const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)); } catch { return null; } };
 export const setCfg = c => localStorage.setItem(CFG_KEY, JSON.stringify(c));
@@ -114,6 +114,8 @@ function insertIn(lines, section, line) {
   while (/^\s*<!--/.test(lines[at] || '')) { while (at < lines.length && !/-->/.test(lines[at])) at++; at++; }
   lines.splice(at, 0, line);
 }
+// a new to-do, at the top of its section
+export function addTask(md, line, section) { const lines = (md || '').split('\n'); insertIn(lines, section, line); return lines.join('\n'); }
 // edit a to-do: swap its line for a new one (moved to the right section), or remove it (newLine null)
 export function replaceTask(md, line, newLine, section) {
   const lines = md.split('\n'), i = lines.indexOf(line);
