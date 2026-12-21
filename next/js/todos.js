@@ -19,8 +19,9 @@ const THEO = /prepare|\btalk\b|\bpart\b|chairman|reader|duty|attendant|conductor
 const MONEY = /\bbmo\b|prime|netflix|disney|bill|\bpay|rent|\bcard\b|loan|\$|budget|statement|subscription|capital one|chase|insurance|tax/i;
 export const catOf = t => t.cat || (THEO.test(t.text) ? 'theo' : MONEY.test(t.text) ? 'money' : 'home');
 // when, for the groups inside each category
-const GROUPS = [['late', 'Overdue'], ['week', 'This week'], ['soon', 'Next few weeks'], ['later', 'Later'], ['none', 'No date']];
-const groupOf = t => { if (!t.due) return 'none'; const n = daysTo(t.due); return n < 0 ? 'late' : n <= 7 ? 'week' : n <= 31 ? 'soon' : 'later'; };
+// (undated !! to-dos come first as Urgent; other undated ones are Someday. Jackson, 2026-12-20)
+const GROUPS = [['urgent', 'Urgent · no date'], ['late', 'Overdue'], ['week', 'This week'], ['soon', 'Next few weeks'], ['later', 'Later'], ['none', 'Someday']];
+const groupOf = t => { if (!t.due) return t.pri === 2 ? 'urgent' : 'none'; const n = daysTo(t.due); return n < 0 ? 'late' : n <= 7 ? 'week' : n <= 31 ? 'soon' : 'later'; };
 
 let msg = '';   // a note at the top of the page (a save that didn't go through)
 export function renderTodos(el) {
@@ -37,7 +38,7 @@ export function renderTodos(el) {
     CATS.map(([c, name]) => { const mine = sorted.filter(([t]) => catOf(t) === c); if (!mine.length) return '';
       return `<h2 class="sec"${hand(name, .8)}><u>${name}</u> <small>${mine.length}</small></h2>` + GROUPS.map(([g, gname]) => {
         const these = mine.filter(([t]) => groupOf(t) === g); if (!these.length) return '';
-        return `<h3 class="tdg${g === 'late' ? ' late' : ''}"${hand(c + g)}>${gname}</h3>` + these.map(([t, i]) => row(t, i)).join(''); }).join(''); }).join('') +
+        return `<h3 class="tdg${g === 'late' || g === 'urgent' ? ' late' : ''}"${hand(c + g)}>${gname}</h3>` + these.map(([t, i]) => row(t, i)).join(''); }).join(''); }).join('') +
     (all.length ? '' : '<p class="empty">No to-dos. Nice.</p>') + '</div>';
   msg = '';
   el.firstElementChild.addEventListener('click', e => { const b = e.target.closest('.trow'); if (b) openEdit(all[+b.dataset.i], b, () => renderTodos(el)); });
