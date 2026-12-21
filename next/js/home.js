@@ -17,6 +17,8 @@ const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 const TODAY = [];   // { time: '9:30 am', what, cat }
 const TODOS = [];   // { what, note, late, cat }
 const SOON = [];    // [days from today, 'text']
+const BACKLOG = []; // to-dos with no date yet, newest first: { what, added: 'YYYY-MM-DD' } (tasks.md "## Backlog")
+const BL_SHOW = 3;  // how many backlog lines show before "+ N more"
 
 // ---- what's checked today ----
 // { date, checked: [today's checked to-dos], done: [locked in on earlier days] }. On a new day, yesterday's checks
@@ -82,6 +84,15 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     `<span class="col"><span class="w"><span class="tx">${esc(h.name)}</span><span class="strike">${scribble(h.name)}</span></span>` +
     `${h.freq !== 'day' ? `<span class="note">${h.freq === 'week' ? 'this week' : 'this month'}</span>` : ''}</span></button>`;
   const days = [...new Set(SOON.map(s => s[0]))];
+  // the backlog (decided 2026-12-20): undated to-dos at the bottom of Home. Checking one off scribbles it out like a
+  // to-do, but no fish (no deadline). Each says how long it's been waiting. Dating one moves it out (done by the agent).
+  const backlog = BACKLOG.filter(t => !st.done.includes(t.what));
+  const waited = s => { const [y, m, d] = s.split('-').map(Number), n = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5);
+    return n < 1 ? 'added today' : n < 7 ? `${n} day${n > 1 ? 's' : ''}` : n < 60 ? `${Math.round(n / 7)} wk${n >= 11 ? 's' : ''}` : `${Math.round(n / 30)} mos`; };
+  const blHTML = (t, i) => { const on = st.checked.includes(t.what);
+    return `<button type="button" class="it todo bl${on ? ' s3' : ''}${i >= BL_SHOW ? ' more' : ''}" data-w="${esc(t.what)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
+      `<span class="col"><span class="w"><span class="tx">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
+      `${t.added ? `<span class="note">${waited(t.added)}</span>` : ''}</span></button>`; };
 
   const first = firstRender; firstRender = false;
   el.innerHTML = `<div class="home"><figure class="scene ${time}" data-scene="${season}-${time}-${guy}">
@@ -92,16 +103,23 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
     <button type="button" class="soon" aria-label="Coming up: open the Calendar"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
-      `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button></div></div>`;
+      `<span class="row"${hand('soon' + n)}><span class="d">${SHORT[T(n).getDay()]}</span><span>${esc(SOON.filter(s => s[0] === n).map(s => s[1]).join(' · '))}</span></span>`).join('')}</button>
+    <h2 class="sec"${hand('Backlog', .8)}><u>Backlog</u> <small>${backlog.length ? `${backlog.length} waiting` : ''}</small></h2>
+    ${backlog.length ? backlog.map(blHTML).join('') : '<p class="empty">Nothing waiting.</p>'}
+    ${backlog.length > BL_SHOW ? `<button type="button" class="blmore"${hand('blmore')}>+ ${backlog.length - BL_SHOW} more</button>` : ''}</div></div>`;
   const home = el.firstElementChild;
   // one fish in the pond for each to-do still to do (on a fresh day)
   // first open: he waits until the page is in, then a moment more; any later redraw of Home: just the moment
   const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
   const ready = mountScene(home.querySelector('.scene'), { season, time, guy, start, fish: todos.length - st.checked.filter(w => todos.some(t => t.what === w)).length + habits.filter(h => !h.done).length });
 
-  const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.s3)').length; left.textContent = n ? `${n} left` : home.querySelector('.todo') ? 'all done' : ''; };
+  const left = home.querySelector('.left'), count = () => { const n = home.querySelectorAll('.todo:not(.bl):not(.s3)').length; left.textContent = n ? `${n} left` : home.querySelector('.todo:not(.bl)') ? 'all done' : ''; };
   count();
   home.addEventListener('click', async e => {
+    // the rest of the backlog unrolls (2 drawings)
+    const more = e.target.closest('.blmore');
+    if (more) { const rest = [...home.querySelectorAll('.bl.more')]; rest.slice(0, Math.ceil(rest.length / 2)).forEach(m => m.classList.remove('more'));
+      more.remove(); await wait(TICK); rest.forEach(m => m.classList.remove('more')); return; }
     const b = e.target.closest('.todo');
     if (b) { if (b.dataset.busy) return; b.dataset.busy = 1;
       const on = !b.classList.contains('s3'), w = b.dataset.w; b.setAttribute('aria-pressed', on);
@@ -109,7 +127,7 @@ export function renderHome(el, { onCalendar, onCabin } = {}) {
       else { st.checked = st.checked.filter(x => x !== w); if (on) st.checked.push(w); save(); }
       const steps = on ? ['s1', 's2', 's3'] : ['s2', 's1', ''];
       for (const s of steps) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); }
-      if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo();   // a fish is caught, or swims back
+      if (!b.classList.contains('bl')) { if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo(); }   // a fish is caught, or swims back (not for the backlog)
       delete b.dataset.busy; count(); return; }
     if (e.target.closest('.soon')) onCalendar?.();
     const sc = e.target.closest('.scene');
