@@ -2,6 +2,7 @@
 // own colour: Assignments (Next to prepare, To prepare, Duties), LDC, Responsibilities (Literature, Carts, Service
 // group), Dates · SMPW (big congregation dates, also on the Calendar; SMPW in purple). Talks are green and get
 // "start preparing" 3 weeks out; other parts are blue-green and "prepare by" 3 days out. Empty until the real info is hooked up.
+import { cachedJSON } from './data.js';
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 const seeded = (txt, k) => { let s = [...txt].reduce((a, c) => a * k + c.charCodeAt(0) | 0, 7) >>> 0; return () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296; };
 const hand = (txt, rot = .6) => { const r = seeded(txt, 33); return ` style="translate:${((r() - .4) * 6).toFixed(1)}px ${((r() - .5) * 1.6).toFixed(1)}px;rotate:${((r() - .5) * rot * 2).toFixed(2)}deg"`; };
@@ -11,17 +12,44 @@ const note = n => n ? `<span class="note${/late|overdue/.test(n) ? ' late' : ''}
 const row = (tm, what, n = '', cls = '') => `<div class="it"${hand(tm + what)}><span class="tm">${tm}</span><span class="w"><span class="tx ${cls}">${what}</span>${note(n)}</span></div>`;
 const open = (what, n = '') => `<div class="it"${hand(what)}><span class="bul">–</span><span class="w"><span class="tx">${what}</span>${note(n)}</span></div>`;
 
-// ---- the real items go here once the congregation info is hooked up (nothing fake in the meantime) ----
+// ---- the real items: congregation/app.json in the private notes repo (js/data.js), written by the agent from
+// NW Publisher, JW Hub email and Jackson's notes (hooked up 2026-12-20) ----
 const none = t => `<p class="clear">${t}</p>`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const toD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const short = s => { const d = toD(s); return `${WD[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}${d - new Date() > 300 * 864e5 ? '/' + String(d.getFullYear()).slice(2) : ''}`; };
+const span = (a, b) => b ? `${short(a)}–${toD(b).getMonth() === toD(a).getMonth() ? toD(b).getDate() : short(b).slice(4)}` : short(a);
+const addDays = (s, n) => { const d = toD(s); d.setDate(d.getDate() + n); return d; };
+const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysTo = s => Math.round((toD(s) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+let D = {};
 const SECTIONS = [
-  { flag: 'Assignments', color: '#4f7a45', html: () => H('Assignments') + SUB('To prepare') + none('nothing yet') + SUB('Duties') + none('nothing yet') },
-  { flag: 'LDC', color: '#86672a', html: () => H('LDC') + none('nothing yet') },
-  { flag: 'Responsibilities', color: '#3f6a86', html: () =>
-    H('Responsibilities') + SUB('Literature') + none('nothing yet') + SUB('Carts') + none('nothing yet') + SUB('Service group') + none('nothing yet') },
-  { flag: 'Dates · SMPW', color: '#9a4e35', html: () => H('Dates') + none('nothing yet') + '<p class="tfoot">Purple is SMPW. These are on the Calendar too.</p>' },
+  { flag: 'Assignments', color: '#4f7a45', html: () => {
+    const today = ymdL(new Date()), up = (D.assignments || []).filter(a => a.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    // a talk shows "start preparing" 3 weeks out; other parts "prepare by" 3 days out; prep is due the day before
+    const from = a => ymdL(addDays(a.date, a.kind === 'talk' ? -21 : -3)), by = a => short(ymdL(addDays(a.date, -1)));
+    const nx = up.find(a => from(a) <= today) || up[0];
+    const cls = a => `hl c-${a.kind === 'talk' ? 'theo' : 'part'}`;
+    const nextBox = nx ? `<div class="next"${hand('next' + nx.date)}><div class="k">${from(nx) <= today ? 'Next to prepare' : 'Next up'}</div>` +
+      `<div class="nx">${esc(nx.what)}</div><div class="when">${short(nx.date)} · ${daysTo(nx.date)} days · prepare by <b>${by(nx)}</b></div></div>` : '';
+    const duties = (D.duties || []).filter(d => d.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    return H('Assignments') + nextBox + SUB('To prepare', up.length ? `${up.length} coming` : '') +
+      (up.filter(a => a !== nx).map(a => row(short(a.date), esc(a.what), from(a) <= today ? `prepare by ${by(a)}` : `start ${short(from(a))}`, cls(a))).join('') || none('nothing else yet')) +
+      SUB('Duties', duties.length ? `${duties.length}` : '') + (duties.map(d => row(short(d.date), esc(d.what))).join('') || none('nothing yet')); } },
+  { flag: 'LDC', color: '#86672a', html: () => H('LDC') +
+    ((D.ldc || []).filter(l => (l.end || l.date) >= ymdL(new Date())).map(l => row(span(l.date, l.end), esc(l.what), esc(l.note || ''))).join('') || none('nothing yet')) },
+  { flag: 'Responsibilities', color: '#3f6a86', html: () => H('Responsibilities') +
+    (Object.entries(D.responsibilities || {}).map(([g, items]) => SUB(esc(g)) + items.map(r =>
+      open(esc(r.what), esc(r.note || '')) + (r.open || []).map(o => `<div class="it sub2"${hand(o)}><span class="bul">·</span><span class="w"><span class="tx">${esc(o)}</span></span></div>`).join('')).join('')).join('') || none('nothing yet')) },
+  { flag: 'Dates · SMPW', color: '#9a4e35', html: () => H('Dates') +
+    ((D.dates || []).filter(d => (d.end || d.date) >= ymdL(new Date())).sort((a, b) => a.date.localeCompare(b.date))
+      .map(d => row(span(d.date, d.end), esc(d.what), '', d.smpw ? 'hl c-smpw' : '')).join('') || none('nothing yet')) +
+    `<p class="tfoot">Purple is SMPW. These are on your iPhone calendar too.${D.updated ? ` Updated ${short(D.updated)}.` : ''}</p>` },
 ];
 let cur = 0;
 export function renderTheo(el) {
+  D = cachedJSON('congregation/app.json') || {};
   const front = document.getElementById('front');
   // the edges of the pages underneath and the tabs ride on the page itself, so they turn with it when the menu opens
   front.insertAdjacentHTML('beforeend', `<div class="edges theo-only" aria-hidden="true"></div><nav class="tabs theo-only" aria-label="Sections">${
