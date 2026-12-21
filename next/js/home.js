@@ -7,6 +7,7 @@ import { mountScene } from './scene.js';
 import { habitsForDay, markHabit } from './habits.js';
 import { eventsOn } from './calendar.js';
 import { billsDue, markBill } from './bills.js';
+import { catOf } from './todos.js';
 import { cached, parseTasks, doneToday, updateFile, completeTask, uncompleteTask, ymd } from './data.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -29,7 +30,9 @@ function fromTasks(now) {
     if (t.from && t.from > today) return;
     if (t.backlog) { backlog.push({ what: t.text, added: t.added, line: t.line, done, pri: t.pri }); return; }
     const n = days(t.due);
-    if (n <= 0 || (t.from && t.from <= today)) todos.push({ what: t.text, line: t.line, done, pri: t.pri, late: n < 0,
+    // highlighted like the calendar: theocratic green, money blue (the rest plain)
+    const cat = { theo: 'theo', money: 'money' }[catOf(t)];
+    if (n <= 0 || (t.from && t.from <= today)) todos.push({ what: t.text, line: t.line, done, pri: t.pri, late: n < 0, cat,
       note: n < 0 ? `was due ${short(t.due)}` : n > 0 ? `due ${short(t.due)}` : '' });
     else if (n <= 7 && !done) soon.push([n, t.text, t.pri]);
   };
@@ -38,8 +41,8 @@ function fromTasks(now) {
   // monthly bills (js/bills.js): due or late and not paid → To do (late ones stay, red, until checked: they must not be
   // missed); paid today → stays checked till midnight; due in the next 7 days → Coming up
   billsDue(now, 7).forEach(b => { const n = days(b.due);
-    if (b.paid) { if (b.paid === today) todos.push({ what: b.what, bill: b.key, done: true, pri: b.imp, note: '' }); return; }
-    if (n <= 0) todos.push({ what: b.what, bill: b.key, done: false, pri: n < 0 ? 2 : b.imp, late: n < 0, note: n < 0 ? `was due ${short(b.due)}` : 'due today' });
+    if (b.paid) { if (b.paid === today) todos.push({ what: b.what, bill: b.key, done: true, pri: b.imp, cat: 'money', note: '' }); return; }
+    if (n <= 0) todos.push({ what: b.what, bill: b.key, done: false, cat: 'money', pri: n < 0 ? 2 : b.imp, late: n < 0, note: n < 0 ? `was due ${short(b.due)}` : 'due today' });
     else soon.push([n, b.what, b.imp]); });
   todos.sort((a, b) => b.pri - a.pri || (b.late - a.late));
   backlog.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
