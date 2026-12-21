@@ -18,6 +18,8 @@ const short = s => { const d = asDate(s); return `${DAYS[d.getDay()]} ${d.getMon
 export const CATS = [['theo', 'Theocratic'], ['money', 'Money'], ['home', 'Home & personal']];
 const THEO = /prepare|\btalk\b|\bpart\b|chairman|reader|duty|attendant|conductor|spiritual gems|pioneer|smpw|ldc|shawano|watchtower|literature|\bcarts?\b|jw\b|congregation|assembly|memorial|ministry|field service|info input|kingdom hall|\bKH\b|cleaning volunteer|Jack\b/i;
 const MONEY = /\bbmo\b|prime|netflix|disney|bill|\bpay|rent|\bcard\b|loan|\$|budget|statement|subscription|capital one|chase|insurance|tax/i;
+// highlighter colours, same as Home and the Calendar: theocratic green, money blue (2026-12-20)
+const HL = { theo: ' hl c-theo', money: ' hl c-money' };
 export const catOf = t => t.cat || (THEO.test(t.text) ? 'theo' : MONEY.test(t.text) ? 'money' : 'home');
 // when, for the groups inside each category
 // (undated !! to-dos come first as Urgent; other undated ones are Someday. Jackson, 2026-12-20)
@@ -32,14 +34,14 @@ export function renderTodos(el) {
     const when = n === null ? '' : n < 0 ? `was ${short(t.due)}` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : short(t.due);
     const note = t.from && t.from > ymd() ? `shows on Home ${short(t.from)}` : '';
     return `<button type="button" class="it trow" data-i="${i}"${hand(t.line)}><span class="tm${n !== null && n < 0 ? ' late' : ''}">${when || '–'}</span>` +
-      `<span class="w"><span class="tx${t.pri ? ` pri${t.pri}` : ''}">${esc(t.text)}</span>${note ? `<span class="note">${note}</span>` : ''}</span></button>`; };
+      `<span class="w"><span class="tx${HL[catOf(t)] || ''}${t.pri ? ` pri${t.pri}` : ''}">${esc(t.text)}</span>${note ? `<span class="note">${note}</span>` : ''}</span></button>`; };
   const sorted = all.map((t, i) => [t, i]).sort(([a], [b]) => (a.due || '9999').localeCompare(b.due || '9999') || (b.added || '').localeCompare(a.added || ''));
   const urgent = sorted.filter(([t]) => groupOf(t) === 'urgent');
   // monthly bills (js/bills.js): every unpaid one through the next month, late ones first in red. Checked off on Home.
   const bl = billsDue(new Date(), 31).filter(b => !b.paid), billN = bl.length;
   const billsHTML = bl.length ? `<h3 class="tdg${bl.some(b => daysTo(b.due) < 0) ? ' late' : ''}"${hand('bills')}>Bills to pay</h3>` + bl.map(b => { const n = daysTo(b.due);
     return `<div class="it trow"${hand(b.key)}><span class="tm${n < 0 ? ' late' : ''}">${n < 0 ? `was ${short(b.due)}` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : short(b.due)}</span>` +
-      `<span class="w"><span class="tx${n < 0 ? ' pri2' : b.imp ? ` pri${b.imp}` : ''}">${esc(b.what)}</span><span class="note">monthly · check it off on Home when it's due</span></span></div>`; }).join('') : '';
+      `<span class="w"><span class="tx hl c-money${n < 0 ? ' pri2' : b.imp ? ` pri${b.imp}` : ''}">${esc(b.what)}</span><span class="note">monthly · check it off on Home when it's due</span></span></div>`; }).join('') : '';
   el.innerHTML = `<div class="home td"><p class="tdsum"${hand('tdsum')}>${all.length} to-dos · <span class="${late ? 'late' : ''}">${late} overdue</span> · ${week} this week</p>` +
     (msg ? `<p class="tdmsg">${esc(msg)}</p>` : '') +
     // every urgent undated to-do in one block at the very top, whatever its category (Jackson, 2026-12-20)
