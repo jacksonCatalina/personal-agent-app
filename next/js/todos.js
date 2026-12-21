@@ -33,9 +33,12 @@ export function renderTodos(el) {
     return `<button type="button" class="it trow" data-i="${i}"${hand(t.line)}><span class="tm${n !== null && n < 0 ? ' late' : ''}">${when || '–'}</span>` +
       `<span class="w"><span class="tx${t.pri ? ` pri${t.pri}` : ''}">${esc(t.text)}</span>${note ? `<span class="note">${note}</span>` : ''}</span></button>`; };
   const sorted = all.map((t, i) => [t, i]).sort(([a], [b]) => (a.due || '9999').localeCompare(b.due || '9999') || (b.added || '').localeCompare(a.added || ''));
+  const urgent = sorted.filter(([t]) => groupOf(t) === 'urgent');
   el.innerHTML = `<div class="home td"><p class="tdsum"${hand('tdsum')}>${all.length} to-dos · <span class="${late ? 'late' : ''}">${late} overdue</span> · ${week} this week</p>` +
     (msg ? `<p class="tdmsg">${esc(msg)}</p>` : '') +
-    CATS.map(([c, name]) => { const mine = sorted.filter(([t]) => catOf(t) === c); if (!mine.length) return '';
+    // every urgent undated to-do in one block at the very top, whatever its category (Jackson, 2026-12-20)
+    (urgent.length ? `<h2 class="sec"${hand('Urgent', .8)}><u>Urgent</u> <small>${urgent.length} · no date</small></h2>` + urgent.map(([t, i]) => row(t, i)).join('') : '') +
+    CATS.map(([c, name]) => { const mine = sorted.filter(([t]) => catOf(t) === c && groupOf(t) !== 'urgent'); if (!mine.length) return '';
       return `<h2 class="sec"${hand(name, .8)}><u>${name}</u> <small>${mine.length}</small></h2>` + GROUPS.map(([g, gname]) => {
         const these = mine.filter(([t]) => groupOf(t) === g); if (!these.length) return '';
         return `<h3 class="tdg${g === 'late' || g === 'urgent' ? ' late' : ''}"${hand(c + g)}>${gname}</h3>` + these.map(([t, i]) => row(t, i)).join(''); }).join(''); }).join('') +
