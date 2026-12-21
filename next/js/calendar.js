@@ -1,6 +1,40 @@
-// The Calendar page (moved in from lab/calendar.html, 2026-11-29). Empty until the real calendar is
-// hooked up. renderCalendar(el) draws it into the page; its own pages (day, week) turn over inside the app's page.
+// The Calendar page (moved in from lab/calendar.html, 2026-11-29). renderCalendar(el) draws it into the page; its own
+// pages (day, week) turn over inside the app's page. Real items (2026-12-20): every dated to-do in tasks.md, the big
+// congregation dates and LDC days (congregation/app.json), and calendar/app.json: the agent's snapshot of the iPhone
+// calendar plus the monthly bills, which show as to-dos on their due day.
+import { cached, cachedJSON, parseTasks } from './data.js';
+import { catOf } from './todos.js';
+function realItems(today, iso, addDays, asDate) {
+  const out = [], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CAT = { theo: 'theo', money: 'money', home: 'other' };
+  parseTasks(cached('tasks.md')).forEach(t => { if (t.due) out.push({ kind: 'todo', due: t.due, what: esc(t.text), cat: CAT[catOf(t)], imp: t.pri }); });
+  // spans (CO visit, LDC, convention) go on every day they cover
+  const span = (from, to, add) => { for (let d = asDate(from), end = asDate(to || from); d <= end; d = addDays(d, 1)) add(iso(d)); };
+  const C = cachedJSON('congregation/app.json') || {};
+  (C.dates || []).forEach(x => span(x.date, x.end, on => out.push({ kind: 'cal', on, what: esc(x.what), cat: 'theo' })));
+  (C.ldc || []).forEach(x => span(x.date, x.end, on => out.push({ kind: 'cal', on, what: esc(x.what), cat: 'theo' })));
+  const K = cachedJSON('calendar/app.json') || {};
+  const from = addDays(today, -62), to = addDays(today, 400);   // the months anyone will page to
+  (K.events || []).forEach(x => {
+    if (x.monthly) { const d0 = asDate(x.date), day = d0.getDate();
+      for (let m = new Date(from.getFullYear(), from.getMonth(), 1); m <= to; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+        const d = new Date(m.getFullYear(), m.getMonth(), day); if (d >= d0 && d.getMonth() === m.getMonth()) out.push({ kind: 'cal', on: iso(d), time: x.time, what: esc(x.what), cat: x.cat || 'other' }); } }
+    else span(x.date, x.end, on => out.push({ kind: 'cal', on, time: on === x.date ? x.time : null, what: esc(x.what), cat: x.cat || 'other' })); });
+  // the monthly bills: a to-do on the due day each month (a day past the month's end lands on its last day)
+  (K.bills || []).forEach(b => {
+    for (let m = new Date(from.getFullYear(), from.getMonth(), 1); m <= to; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), day = b.day === 'last' ? last : Math.min(+b.day, last);
+      out.push({ kind: 'todo', due: iso(new Date(m.getFullYear(), m.getMonth(), day)), what: esc(b.what), cat: 'money', imp: b.imp || 0 }); } });
+  return out;
+}
 const MARKUP = "<div id=\"cal-stack\"><div class=\"sheet\" id=\"cal-month\"></div></div>\n<svg class=\"flayer\" aria-hidden=\"true\"><g fill=\"#1d1208\"><polygon id=\"cal-sh1\" opacity=\".06\"/><polygon id=\"cal-sh2\" opacity=\".06\"/><polygon id=\"cal-sh3\" opacity=\".07\"/></g></svg>\n<div class=\"flapback\" id=\"cal-flap\"></div>\n<svg class=\"flayer\" aria-hidden=\"true\">\n <defs><clipPath id=\"cal-flapClip\"><polygon id=\"cal-flapClipP\"/></clipPath></defs>\n <g clip-path=\"url(#cal-flapClip)\"><path id=\"cal-hatch\" stroke=\"#5a4526\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\" opacity=\".45\"/></g>\n <g fill=\"none\" stroke=\"#1d1812\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon id=\"cal-edge2\" stroke-width=\".7\" opacity=\".35\"/><polygon id=\"cal-edge\" stroke-width=\"1.5\"/></g>\n</svg>";
+// what's scheduled on a day (calendar items, not to-dos), for Home's "Today": [{ time, what, cat }]
+export function eventsOn(s) {
+  const p = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const asDate = q => { const [y, m, d] = q.split('-').map(Number); return new Date(y, m - 1, d); };
+  return realItems(asDate(s), iso, addDays, asDate).filter(i => i.kind === 'cal' && i.on === s).map(i => ({ time: i.time || 'all day', what: i.what, cat: i.cat }));
+}
 export function renderCalendar(root) {
   root.innerHTML = '<div class="cal">' + MARKUP + '</div>';
 
@@ -12,9 +46,7 @@ export function renderCalendar(root) {
   const asDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const T = n => iso(addDays(today, n));
   // kind: cal (has a time or is on a day) | todo (do = do it on, due = due by)
-  const ITEMS = [
-    // the real calendar items and to-dos go here once they're hooked up
-  ];
+  const ITEMS = realItems(today, iso, addDays, asDate);
   let shown = new Set(CATS.map(c => c[0])), month = new Date(today.getFullYear(), today.getMonth(), 1);
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

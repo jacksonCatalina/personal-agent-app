@@ -86,6 +86,6 @@ const refreshToday = () => { if (current !== 'today') return;
   if (!s || s.dataset.scene !== want || dateShown !== dateNow) PAGES.today.render(document.getElementById('page')); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshToday(); sync(); } });
 // fresh data arrived from GitHub: redraw the page showing if it uses it (not Settings, so typing isn't lost)
-addEventListener('fn:synced', () => { if (['today', 'money', 'theo', 'todos'].includes(current)) showPage(current); });
+addEventListener('fn:synced', () => { if (['today', 'money', 'theo', 'todos', 'sched'].includes(current)) showPage(current); });
 setInterval(sync, 10 * 60 * 1000);
 setInterval(refreshToday, 5 * 60 * 1000);

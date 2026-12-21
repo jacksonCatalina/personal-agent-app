@@ -5,6 +5,7 @@
 import { getSettings, timeOfDay, guyFor } from './settings.js';
 import { mountScene } from './scene.js';
 import { habitsForDay, markHabit } from './habits.js';
+import { eventsOn } from './calendar.js';
 import { cached, parseTasks, doneToday, updateFile, completeTask, uncompleteTask, ymd } from './data.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -15,7 +16,7 @@ const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate
 const TICK = 167, wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---- the real items: read from tasks.md in the private notes repo (js/data.js), hooked up 2026-12-20 ----
-const TODAY = [];   // { time: '9:30 am', what, cat } (calendar events: not hooked up yet; iCloud has no feed)
+// Today's calendar items come from js/calendar.js eventsOn (iPhone calendar snapshot + congregation dates), 2026-12-20
 const BL_SHOW = 3;  // how many backlog lines show before "+ N more"
 // sort tasks.md into Home's lists: to do now (due today or overdue, or a prep to-do whose "from" day has come),
 // coming up (due in the next 7 days), and the backlog (no date). What was checked off today stays, checked.
@@ -110,7 +111,7 @@ const CABIN = { x0: .21, x1: .44, y0: .33, y1: .49 };
 export function renderHome(el, { onTodos, onCabin } = {}) {
   const now = new Date(), today = dayKey(now), st = loadState(today), save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const S = getSettings(), season = S.season, time = timeOfDay(now), guy = guyFor(S);
-  const { todos, soon: SOON, backlog: BACKLOG } = fromTasks(now);
+  const { todos, soon: SOON, backlog: BACKLOG } = fromTasks(now), TODAY = eventsOn(today);
   const T = n => { const d = new Date(now); d.setDate(d.getDate() + n); return d; };
   const todoHTML = t => { const on = t.done;
     return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
@@ -139,7 +140,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     <div class="ink"><h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
     ${todos.length || habits.length ? todos.map(todoHTML).join('') + habits.map(habitHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
     <h2 class="sec"${hand('Today', .8)}><u>Today</u></h2>
-    ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${esc(e.what)}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
+    ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${e.what}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
     <button type="button" class="soon" aria-label="Coming up: open all to-dos"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">all to-dos ›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
       SOON.filter(s => s[0] === n).map((s, i) => `<span class="row${i ? ' same' : ''}"${hand('soon' + n + s[1])}><span class="d">${i ? '' : SHORT[T(n).getDay()]}</span><span class="${s[2] ? `pri${s[2]}` : ''}">${esc(s[1])}</span></span>`).join('')).join('')}</button>
     <h2 class="sec"${hand('Backlog', .8)}><u>Backlog</u> <small>${backlog.length ? `${backlog.length} waiting` : ''}</small></h2>

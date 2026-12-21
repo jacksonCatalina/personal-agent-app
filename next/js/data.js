@@ -3,7 +3,7 @@
 // already set up just works). The last copy of each file is kept on the phone so pages draw at once and work offline;
 // sync() then fetches fresh copies and tells the page to redraw if anything changed.
 const CFG_KEY = 'pa-cfg', CACHE = 'pa-cache:';
-export const FILES = ['tasks.md', 'finances/app.json', 'congregation/app.json'];
+export const FILES = ['tasks.md', 'finances/app.json', 'congregation/app.json', 'calendar/app.json'];
 
 export const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)); } catch { return null; } };
 export const setCfg = c => localStorage.setItem(CFG_KEY, JSON.stringify(c));
