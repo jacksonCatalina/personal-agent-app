@@ -66,8 +66,8 @@ const BOX = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3.4 6.2 C3 10
   <path class="x2" d="M15.4 7.9 C12.6 11.4 9 14.6 5.9 18.1" fill="none" stroke="#1d1812" stroke-width="2.1" stroke-linecap="round"/></svg>`;
 // the scribble-out: a few quick passes back and forth, each slanting and bowing a little, stopping short of or running
 // past the ends by a different amount, with slightly rounded turns. The ends trail off in lighter ink; all solid ink.
-function scribble(txt) {
-  const r = seeded(txt, 31), W = Math.max(40, txt.length * 11), n = 4 + (r() < .5 ? 1 : 0);
+function scribble(txt, width) {
+  const r = seeded(txt, 31), W = Math.max(40, width || txt.length * 11), n = 4 + (r() < .5 ? 1 : 0);
   let x = -3 + r() * 6, y = 5 + r() * 10, d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
   for (let i = 0; i < n; i++) { const right = i % 2 === 0, x1 = right ? W - 8 + r() * 14 : -6 + r() * 14;
     const y1 = Math.max(2, Math.min(18, y < 10 ? 10 + r() * 7 : 3 + r() * 7)), bow = (r() - .5) * 7;
@@ -76,6 +76,21 @@ function scribble(txt) {
       d += ` Q${(x + (right ? 3 : -3)).toFixed(1)} ${((y + fy) / 2).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`; x = fx; y = fy; } }
   const p = (w, c, dash) => `<path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true" style="overflow:visible">${p(1, '#9a8f78')}${p(1.3, '#5e5546', '0 1.2 97.6 1.2')}${p(1.6, '#2e271e', '0 2.6 94.8 2.6')}</svg>`;
+}
+// a to-do that wraps onto two lines gets its own scribble on each line (Jackson, 2026-12-20: one scribble across both
+// looked bad). The lines are measured where the words actually fall, so this runs after drawing and when fonts load.
+function layStrikes(root) {
+  root.querySelectorAll('.todo .w').forEach(w => { const tx = w.querySelector('.tx'), st = w.querySelector('.strike'); if (!tx || !st) return;
+    const range = document.createRange(); range.selectNodeContents(tx);
+    const box = w.getBoundingClientRect(), lines = [];
+    for (const r of range.getClientRects()) { if (r.width < 2) continue;   // one rect per line of words (merge pieces on the same line)
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.top - r.top) < r.height / 2) { last.right = Math.max(last.right, r.right); last.left = Math.min(last.left, r.left); }
+      else lines.push({ left: r.left, right: r.right, top: r.top, h: r.height }); }
+    const key = lines.map(l => `${Math.round(l.left - box.left)},${Math.round(l.right - l.left)},${Math.round(l.top - box.top)}`).join('|');
+    if (st.dataset.key === key) return; st.dataset.key = key;
+    const txt = tx.textContent;
+    st.innerHTML = lines.map((l, i) => `<span class="ln" style="left:${(l.left - box.left - 4).toFixed(1)}px;width:${(l.right - l.left + 8).toFixed(1)}px;top:${(l.top - box.top + l.h * .16).toFixed(1)}px;height:${(l.h * .76).toFixed(1)}px">${scribble(txt + i, l.right - l.left)}</span>`).join(''); });
 }
 // hand-placed: every line sits a touch left or right of the margin and tilts a hair, like writing down a page by hand
 export const hand = (txt, rot = .6) => { const r = seeded(txt, 33);
@@ -99,12 +114,12 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
   const T = n => { const d = new Date(now); d.setDate(d.getDate() + n); return d; };
   const todoHTML = t => { const on = t.done;
     return `<button type="button" class="it todo${on ? ' s3' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
-      `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}${t.pri ? ` pri${t.pri}` : ''}">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
+      `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}${t.pri ? ` pri${t.pri}` : ''}">${esc(t.what)}</span><span class="strike"></span></span>` +
       `${t.note ? `<span class="note${t.late ? ' late' : ''}">${esc(t.note)}</span>` : ''}</span></button>`; };
   // the habits to do today (js/habits.js): X-ing one out marks the Habits tracker; weekly / monthly ones say so
   const habits = habitsForDay(now);
   const habitHTML = h => `<button type="button" class="it todo${h.done ? ' s3' : ''}" data-h="${h.id}" aria-pressed="${h.done}"${hand(h.name)}><span class="cb">${BOX}</span>` +
-    `<span class="col"><span class="w"><span class="tx">${esc(h.name)}</span><span class="strike">${scribble(h.name)}</span></span>` +
+    `<span class="col"><span class="w"><span class="tx">${esc(h.name)}</span><span class="strike"></span></span>` +
     `${h.freq !== 'day' ? `<span class="note">${h.freq === 'week' ? 'this week' : 'this month'}</span>` : ''}</span></button>`;
   const days = [...new Set(SOON.map(s => s[0]))];
   // the backlog (decided 2026-12-20): undated to-dos at the bottom of Home. Checking one off scribbles it out like a
@@ -114,7 +129,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     return n < 1 ? 'added today' : n < 7 ? `${n} day${n > 1 ? 's' : ''}` : n < 60 ? `${Math.round(n / 7)} wk${n >= 11 ? 's' : ''}` : `${Math.round(n / 30)} mos`; };
   const blHTML = (t, i) => { const on = t.done;
     return `<button type="button" class="it todo bl${on ? ' s3' : ''}${i >= BL_SHOW ? ' more' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
-      `<span class="col"><span class="w"><span class="tx">${esc(t.what)}</span><span class="strike">${scribble(t.what)}</span></span>` +
+      `<span class="col"><span class="w"><span class="tx">${esc(t.what)}</span><span class="strike"></span></span>` +
       `${t.added ? `<span class="note">${waited(t.added)}</span>` : ''}</span></button>`; };
 
   const first = firstRender; firstRender = false;
@@ -131,6 +146,8 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     ${backlog.length ? backlog.map(blHTML).join('') : '<p class="empty">Nothing waiting.</p>'}
     ${backlog.length > BL_SHOW ? `<button type="button" class="blmore"${hand('blmore')}>+ ${backlog.length - BL_SHOW} more</button>` : ''}</div></div>`;
   const home = el.firstElementChild;
+  layStrikes(home); document.fonts?.ready.then(() => layStrikes(home));
+  new ResizeObserver(() => layStrikes(home)).observe(home);   // the page width changed: the words wrap differently
   // one fish in the pond for each to-do still to do (on a fresh day)
   // first open: he waits until the page is in, then a moment more; any later redraw of Home: just the moment
   const start = (first ? coverOpened : Promise.resolve()).then(() => wait(CAST_WAIT));
@@ -148,6 +165,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
       const on = !b.classList.contains('s3'), w = b.dataset.w; b.setAttribute('aria-pressed', on);
       if (b.dataset.h) markHabit(+b.dataset.h, now, on);   // a habit: marks (or un-marks) today on the tracker
       else if (b.dataset.line) writeCheck(b.dataset.line, on, w);   // a to-do: checked off (or back on) in tasks.md
+      if (on) layStrikes(b);
       const steps = on ? ['s1', 's2', 's3'] : ['s2', 's1', ''];
       for (const s of steps) { b.classList.remove('s1', 's2', 's3'); if (s) b.classList.add(s); await wait(TICK); }
       if (!b.classList.contains('bl')) { if (on) window.fieldScene?.checkOff(); else window.fieldScene?.addTodo(); }   // a fish is caught, or swims back (not for the backlog)

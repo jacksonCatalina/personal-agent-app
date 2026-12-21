@@ -37,7 +37,8 @@
 .home .x1,.home .x2{stroke-dasharray:16;stroke-dashoffset:16}
 .home .todo.s1 .x1{stroke-dashoffset:7} .home .todo.s2 .x1,.home .todo.s3 .x1{stroke-dashoffset:0}
 .home .todo.s2 .x2{stroke-dashoffset:9} .home .todo.s3 .x2{stroke-dashoffset:0}
-.home .strike{position:absolute;left:-4px;right:-4px;top:16%;bottom:8%;pointer-events:none;clip-path:inset(0 100% 0 0)}
+.home .strike{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 100% 0 0)}
+.home .strike .ln{position:absolute}   /* one scribble per line of words (js/home.js layStrikes) */
 .home .strike svg{display:block;width:100%;height:100%}
 .home .todo.s1 .strike{clip-path:inset(0 66% 0 0)} .home .todo.s2 .strike{clip-path:inset(0 33% 0 0)} .home .todo.s3 .strike{clip-path:none}
 /* the box, the X and the scribble-out get the dry-ink grain (#strokepen: like the letters', but the line stays solid).
