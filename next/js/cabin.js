@@ -2,7 +2,9 @@
 // ink-and-watercolour hand as the lake scene: a stone fireplace whose fire flickers on the beat, mounts on the walls (a
 // big tiger musky, a walleye, a European whitetail skull, a smallmouth and a rainbow trout) with brass plaques of
 // lifetime achievements, a little gallery of pictures, a bear rug and two dogs asleep in the chairs. Tap a mount or a
-// painting to see it up close. Only the fire moves. The achievement numbers stay blank until real data is in.
+// painting to see it up close. Only the fire moves. The achievement numbers are real (js/awards.js).
+import { awards } from './awards.js';
+import { cached, cachedJSON, ymd } from './data.js';
 // ---- helpers: the same hand as the lake scene (ink #1d1812, watercolour fills, wobbly lines) ----
 function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const f1 = n => (+n).toFixed(1), K = '#1d1812', W = 200, H = 230;
@@ -14,7 +16,7 @@ const hl = (r, x0, y0, x1, y1, amp = .5) => { const n = Math.max(2, Math.round(M
 // a lumpy closed blob (stones, knots)
 const blob = (r, x, y, rx, ry) => { let d = ''; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI * 2, k = 1 + (r() - .5) * .22; d += (i ? ' L' : 'M') + f1(x + Math.cos(a) * rx * k) + ' ' + f1(y + Math.sin(a) * ry * k); } return d + 'Z'; };
 
-// ---- the achievements (blank until the real numbers come from the app, and some Claude fills in) ----
+// ---- the achievements (the numbers are filled in when a plaque is opened: js/awards.js) ----
 const ACH = {
   musky:   { what: 'To-dos finished', num: '—', sub: 'X\'d out since day one' },
   walleye: { what: 'Longest habit streak', num: '—', sub: 'days in a row' },
@@ -642,7 +644,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let plq, veil, page, fireTimer = 0;
 // the close-up: the mount itself, zoomed in on a patch of the log wall, with the lure it was caught on hanging from
 // its mouth, then its brass plaque big enough to read (a painting: just the painting, with its caption)
-async function show(id) { const a = ACH[id], P = ART[id], m = page.querySelector(`.mount[data-a="${id}"]`), bb = m.getBBox(), L = lure(id);
+async function show(id) { const n = awards({ tasks: cached('tasks.md'), habits: cachedJSON('habits/app.json'), cong: cachedJSON('congregation/app.json'), today: ymd() })[id];
+  const a = ACH[id] && { ...ACH[id], num: n ?? ACH[id].num }, P = ART[id], m = page.querySelector(`.mount[data-a="${id}"]`), bb = m.getBBox(), L = lure(id);
   const padX = bb.width * .08, padT = bb.height * .1, padB = L ? bb.height * .3 : bb.height * .1;
   // every close-up shows at least 74 units of wall across, so the mounts all come up at about the same zoom: the lines,
   // ink texture and detail read the same weight on each, and the smaller fish look smaller, as they are (only the big
