@@ -2,7 +2,8 @@
 // "option B" in app/lab/habits.html). Habits are added by hand with "+" (a name, how often, one of 16 little ink
 // icons); tap a habit's name to change or remove it. Up to 6. Each habit is daily, weekly (once a week, Sunday to
 // Saturday) or monthly. They show up on Home as to-dos (daily every day; weekly / monthly until done that week / month)
-// and X-ing one out there marks it here. Saved on this phone.
+// and X-ing one out there marks it here. Saved in the notes repo (habits/app.json).
+import { cachedJSON, setCached, updateFile } from './data.js';
 
 // ---- the icons: small ink drawings on a 22x22 grid, in the same hand as the menu icons ----
 export const ICONS = [
@@ -35,18 +36,21 @@ const weekStart = d => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate(
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WD = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'];
 
-// ---- the habits, saved on this phone: { next, habits: [{ id, name, icon, freq, created, done: [day keys] }] } ----
-const KEY = 'fn.habits', MAX = 6;
-// no starter habits: the old made-up starters were removed 2026-12-19, and any of them never marked done are cleared
-// from the phone once (ones with marks are kept, since those are real)
-const OLD_STARTERS = ['Bible reading', 'Sleep by 11', 'Run', 'Date night', 'Budget check'];
+// ---- the habits: { next, habits: [{ id, name, icon, freq, created, done: [day keys] }] } ----
+// Synced (2026-12-20): kept in habits/app.json in the private notes repo, so they're on every phone and the agent can
+// see them (and set them up). A change shows at once here, then is written to GitHub (latest change wins).
+// Before that they lived only on the phone (localStorage 'fn.habits'): if the repo has none yet, those are used.
+const PATH = 'habits/app.json', KEY = 'fn.habits', MAX = 6;
 function load() {
+  const R = cachedJSON(PATH);
+  if (R && Array.isArray(R.habits)) return { next: R.next || Math.max(0, ...R.habits.map(h => h.id)) + 1, habits: R.habits };
   let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { s = null; }
-  if (!s || !Array.isArray(s.habits)) { s = { next: 1, habits: [], clean: 1 }; save(s); }
-  if (!s.clean) { s.habits = s.habits.filter(h => !(OLD_STARTERS.includes(h.name) && !h.done.length)); s.clean = 1; save(s); }
-  return s;
+  return s && Array.isArray(s.habits) ? { next: s.next || 1, habits: s.habits } : { next: 1, habits: [] };
 }
-const save = s => localStorage.setItem(KEY, JSON.stringify(s));
+let writes = Promise.resolve();
+const save = s => { const text = JSON.stringify({ next: s.next, habits: s.habits }, null, 2) + '\n';
+  try { setCached(PATH, text); } catch {}
+  writes = writes.then(() => updateFile(PATH, () => text, 'Habits (from phone)')).catch(e => console.warn('could not save habits', e.message)); };
 
 // is this day covered: done that day (daily), any day that week (weekly), any day that month (monthly)
 function covered(h, date) {
