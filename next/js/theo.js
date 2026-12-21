@@ -24,6 +24,12 @@ const addDays = (s, n) => { const d = toD(s); d.setDate(d.getDate() + n); return
 const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysTo = s => Math.round((toD(s) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
 let D = {};
+// the public magazine on the carts changes every 2 months: show this period's and the next one's
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const offers = () => { const L = D.cartOffers || []; const m = new Date().getMonth() + 1, i = L.findIndex(o => o.months.includes(m)); if (i < 0) return '';
+  const one = (o, k) => `<div class="it sub2 offer"${hand(o.mag)}><span class="bul">·</span><span class="w"><span class="tx"><b>${k}</b> ${esc(o.title)}</span>` +
+    `<span class="note">${esc(o.mag)} · ${o.months.map(n => MO[n - 1]).join('–')}</span></span></div>`;
+  return one(L[i], 'On the carts:') + one(L[(i + 1) % L.length], 'Next:'); };
 const SECTIONS = [
   { flag: 'Assignments', color: '#4f7a45', html: () => {
     const today = ymdL(new Date()), up = (D.assignments || []).filter(a => a.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -41,7 +47,7 @@ const SECTIONS = [
     ((D.ldc || []).filter(l => (l.end || l.date) >= ymdL(new Date())).map(l => row(span(l.date, l.end), esc(l.what), esc(l.note || ''))).join('') || none('nothing yet')) },
   { flag: 'Responsibilities', color: '#3f6a86', html: () => H('Responsibilities') +
     (Object.entries(D.responsibilities || {}).map(([g, items]) => SUB(esc(g)) + items.map(r =>
-      open(esc(r.what), esc(r.note || '')) + (r.open || []).map(o => `<div class="it sub2"${hand(o)}><span class="bul">·</span><span class="w"><span class="tx">${esc(o)}</span></span></div>`).join('')).join('')).join('') || none('nothing yet')) },
+      open(esc(r.what), esc(r.note || '')) + (/^Carts/.test(r.what) ? offers() : '') + (r.open || []).map(o => `<div class="it sub2"${hand(o)}><span class="bul">·</span><span class="w"><span class="tx">${esc(o)}</span></span></div>`).join('')).join('')).join('') || none('nothing yet')) },
   { flag: 'Dates · SMPW', color: '#9a4e35', html: () => H('Dates') +
     ((D.dates || []).filter(d => (d.end || d.date) >= ymdL(new Date())).sort((a, b) => a.date.localeCompare(b.date))
       .map(d => row(span(d.date, d.end), esc(d.what), '', d.smpw ? 'hl c-smpw' : '')).join('') || none('nothing yet')) +
