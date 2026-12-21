@@ -69,6 +69,14 @@ body[data-page="money"] .leaf{padding-right:60px}
 .fin .ledger .total{border-top:1.6px solid var(--ink);box-shadow:0 -4px 0 -2.4px var(--ink);margin-top:6px;padding-top:4px}
 .fin .ledger .total .n{font:400 26px var(--head);-webkit-text-stroke:.6px currentColor;filter:url(#mix)}
 .fin .ledger .total .v{font-size:27px}
+/* the by-category receipt that unrolls under "Main card" (u1/u2 = the 2 in-between drawings) */
+.fin .ledger .rcpt.cats{margin:6px 14px 10px 10px;transform:rotate(-.6deg)}
+.fin .rcpt.cats.u1{clip-path:inset(0 0 66% 0)} .fin .rcpt.cats.u2{clip-path:inset(0 0 33% 0)}
+.fin .rcpt.cats .hd2{color:#777;font-size:12px;letter-spacing:1px;margin-bottom:4px}
+.fin .rcpt.cats .cr{margin:2px 0 5px}
+.fin .rcpt.cats .pc{color:#777;width:34px;text-align:right}
+.fin .rcpt.cats .catbar{height:5px;margin:1px 0 0;border:1px solid #555;border-radius:1px 2px 1px 2px}
+.fin .rcpt.cats .catbar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,#555 0 1px,transparent 1px 3px)}
 .fin .ledger .hd{font:400 14px var(--list);letter-spacing:1px;color:#6b5f4a;text-transform:uppercase;margin-top:6px}
 .fin .stamp{display:inline-block;margin-left:8px;padding:0 5px;font:700 10px/16px var(--printed);letter-spacing:1px;color:var(--blue);border:1.4px solid var(--blue);border-radius:2px;transform:rotate(-4deg);opacity:.85;vertical-align:3px}
 .fin .bizbar{margin:8px 10px 0 18px;height:16px;border:1.4px solid var(--blue);border-radius:3px;position:relative}

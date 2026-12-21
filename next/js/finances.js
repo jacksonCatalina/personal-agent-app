@@ -25,6 +25,7 @@ const MONTH = D.toLocaleDateString('en-US', { month: 'long' });
 const W = monthWeeks(Y, M), CUR = W.findIndex(([a, b]) => TODAY >= a && TODAY <= b);
 const CHARGES = [];          // this week's main-card charges: ['Jan 2', 'Store', 12.34]
 const SPENT = [0, 0, 0, 0];  // main card spent in each week of the month
+const CATS = [];             // main card this month by category: ['Groceries', 412.33] (tap "Main card" on Month to see)
 SPENT[CUR] = CHARGES.reduce((a, c) => a + c[2], 0);
 const B = budget(SPENT, CUR);
 const INCOME = [];           // ['Paycheck', 'BMO', 2100]
@@ -35,6 +36,15 @@ const CAP1 = null;           // { start, left, thisMonth, payoff, payments }
 const HISTORY = [];          // one entry per finished month: { m, reset, card, income, fixed, biz, cap1, boat, note }
 const NOTE = '';             // the agent's margin note for the month
 
+// the month's main-card spending by category, as a receipt that unrolls under the "Main card" ledger line.
+// Biggest first; every line shows the dollars and its share, with a pencil-hatched bar for the share.
+function catReceipt(card) {
+  const cats = CATS.slice().sort((a, b) => b[1] - a[1]), tot = cats.reduce((a, c) => a + c[1], 0) || card;
+  const line = ([n, v]) => { const p = tot ? v / tot * 100 : 0;
+    return `<div class="cr"><div class="r"><span class="s">${n}</span><span class="pc">${Math.round(p)}%</span><span>${v.toFixed(2)}</span></div><div class="catbar"><i style="width:${p.toFixed(1)}%"></i></div></div>`; };
+  return `<div class="rcpt cats" hidden><span class="pin"></span><div class="r hd2"><span class="s">${MONTH.toUpperCase()} · BY CATEGORY</span></div>
+    ${cats.length ? cats.map(line).join('') : `<div class="r none">${BEFORE ? 'starts Jan 1' : 'nothing sorted yet'}</div>`}
+    <div class="r tot"><span class="s">MAIN CARD TOTAL</span><span>${tot.toFixed(2)}</span></div></div>`; }
 const margin = t => t ? `<div class="margin">${t}</div>` : '';
 const empty = t => `<p class="empty">${t}</p>`;
 // a postage stamp with a gauge on it: the needle runs from F (all of this week's money left) to E (none left)
@@ -93,7 +103,8 @@ const SECTIONS = [
         <div class="hd">Money out</div>
         <div class="row out"><span class="n">Fixed bills${FIXED.length ? chg(fix, fixLast) : '<small>not loaded yet</small>'}</span><span class="v">${$m(fix)}</span></div>
         ${FIXED.map(x => `<div class="row out" style="min-height:26px"><span class="n" style="font-size:16px;padding-left:16px">${x[0]}${chg(x[1], x[2])}</span><span class="v" style="font-size:17px">${$m(x[1])}</span></div>`).join('')}
-        <div class="row out"><span class="n">Main card<small>weeks 1–${CUR + 1}</small></span><span class="v">${$m(card)}</span></div>
+        <div class="row out catsbtn" role="button" tabindex="0" aria-expanded="false"><span class="n">Main card<small>weeks 1–${CUR + 1} · tap ▾</small></span><span class="v">${$m(card)}</span></div>
+        ${catReceipt(card)}
         <div class="row biz"><span class="n">Business<span class="stamp">NOT IN BUDGET</span></span><span class="v">${$m(BUSINESS)}</span></div>
         <div class="row total ${lo >= 0 ? 'in' : 'up'}"><span class="n">Left over</span><span class="v">${$m(lo)}</span></div>
       </div>
@@ -137,6 +148,17 @@ const SECTIONS = [
           ${h.note ? `<div class="hn">${h.note}</div>` : ''}</div>`; }).join('')}`; } },
 ];
 
+// Month: tapping "Main card" unrolls the by-category receipt under it (3 frames), tapping again rolls it back up
+let rolling = false;
+async function toggleCats(b) { if (rolling) return; const r = b.nextElementSibling; if (!r || !r.classList.contains('cats')) return;
+  rolling = true; const open = r.hidden; b.setAttribute('aria-expanded', open);
+  if (open) r.hidden = false;
+  for (const f of open ? ['u1', 'u2', ''] : ['u2', 'u1']) { r.classList.remove('u1', 'u2'); if (f) r.classList.add(f); await wait(TICK); }
+  if (!open) { r.hidden = true; r.classList.remove('u1', 'u2'); }
+  rolling = false; }
+function catsClick(e) { const b = e.target.closest('.catsbtn'); if (b) toggleCats(b); }
+function catsKey(e) { const b = e.target.closest('.catsbtn'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleCats(b); } }
+
 let cur = 0;
 export function renderFinances(el) {
   const front = document.getElementById('front');
@@ -152,6 +174,9 @@ export function renderFinances(el) {
   const draw = i => { el.innerHTML = `<div class="home th fin"><div class="sect">${SECTIONS[i].html()}</div></div>`;
     tabs.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i)); settle(); };
   draw(cur);
+  // the page element is reused across visits: same function references, so these are only ever added once
+  el.addEventListener('click', catsClick);
+  el.addEventListener('keydown', catsKey);
   // the receipt unrolls (2 frames) to show every charge
   el.addEventListener('click', async e => { const u = e.target.closest('.unroll'); if (!u) return; const r = u.closest('.rcpt');
     const more = [...r.querySelectorAll('.r.more')]; more.slice(0, Math.ceil(more.length / 2)).forEach(m => m.style.display = 'flex');
