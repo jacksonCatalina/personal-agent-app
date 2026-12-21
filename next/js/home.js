@@ -28,13 +28,13 @@ function fromTasks(now) {
   const short = s => { const [y, m, d] = s.split('-').map(Number); return `${SHORT[new Date(y, m - 1, d).getDay()]} ${m}/${d}`; };
   const add = (t, done) => {
     if (t.from && t.from > today) return;
-    if (t.backlog) { backlog.push({ what: t.text, added: t.added, line: t.line, done, pri: t.pri }); return; }
-    const n = days(t.due);
-    // highlighted like the calendar: theocratic green, money blue (the rest plain)
+    // highlighted like the calendar: theocratic green, money blue (the rest plain), everywhere on Home (2026-12-20)
     const cat = { theo: 'theo', money: 'money' }[catOf(t)];
+    if (t.backlog) { backlog.push({ what: t.text, added: t.added, line: t.line, done, pri: t.pri, cat }); return; }
+    const n = days(t.due);
     if (n <= 0 || (t.from && t.from <= today)) todos.push({ what: t.text, line: t.line, done, pri: t.pri, late: n < 0, cat,
       note: n < 0 ? `was due ${short(t.due)}` : n > 0 ? `due ${short(t.due)}` : '' });
-    else if (n <= 7 && !done) soon.push([n, t.text, t.pri]);
+    else if (n <= 7 && !done) soon.push([n, t.text, t.pri, cat]);
   };
   parseTasks(md).forEach(t => add(t, false));
   doneToday(md, today).forEach(t => add(t, true));
@@ -43,7 +43,7 @@ function fromTasks(now) {
   billsDue(now, 7).forEach(b => { const n = days(b.due);
     if (b.paid) { if (b.paid === today) todos.push({ what: b.what, bill: b.key, done: true, pri: b.imp, cat: 'money', note: '' }); return; }
     if (n <= 0) todos.push({ what: b.what, bill: b.key, done: false, cat: 'money', pri: n < 0 ? 2 : b.imp, late: n < 0, note: n < 0 ? `was due ${short(b.due)}` : 'due today' });
-    else soon.push([n, b.what, b.imp]); });
+    else soon.push([n, b.what, b.imp, 'money']); });
   todos.sort((a, b) => b.pri - a.pri || (b.late - a.late));
   backlog.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   return { todos, soon: soon.sort((a, b) => a[0] - b[0]), backlog };
@@ -141,7 +141,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     return n < 1 ? 'added today' : n < 7 ? `${n} day${n > 1 ? 's' : ''}` : n < 60 ? `${Math.round(n / 7)} wk${n >= 11 ? 's' : ''}` : `${Math.round(n / 30)} mos`; };
   const blHTML = (t, i, all = false) => { const on = t.done;
     return `<button type="button" class="it todo bl${on ? ' s3' : ''}${!all && i >= BL_SHOW ? ' more' : ''}" data-w="${esc(t.what)}" data-line="${esc(t.line)}" aria-pressed="${on}"${hand(t.what)}><span class="cb">${BOX}</span>` +
-      `<span class="col"><span class="w"><span class="tx${all ? ' pri2' : ''}">${esc(t.what)}</span><span class="strike"></span></span>` +
+      `<span class="col"><span class="w"><span class="tx${t.cat ? ` hl c-${t.cat}` : ''}${all ? ' pri2' : ''}">${esc(t.what)}</span><span class="strike"></span></span>` +
       `${t.added ? `<span class="note">${waited(t.added)}</span>` : ''}</span></button>`; };
   const urgentHTML = urgent.length ? `<h2 class="sec"${hand('Urgent', .8)}><u>Urgent</u> <small>${urgent.length} · no date</small></h2>
     ${urgent.map((t, i) => blHTML(t, i, true)).join('')}` : '';
@@ -156,7 +156,7 @@ export function renderHome(el, { onTodos, onCabin } = {}) {
     ${TODAY.length ? TODAY.map(e => `<div class="it"${hand(e.what)}><span class="tm">${e.time}</span><span class="w"><span class="tx hl c-${e.cat}">${e.what}</span></span></div>`).join('') : '<p class="empty">Nothing on the calendar.</p>'}
     ${urgentHTML}
     <button type="button" class="soon" aria-label="Coming up: open all to-dos"><b${hand('Coming up', .8)}><u>Coming up</u> <span class="go">all to-dos ›</span></b>${days.length ? '' : '<span class="row"><span>Nothing coming up.</span></span>'}${days.map(n =>
-      SOON.filter(s => s[0] === n).map((s, i) => `<span class="row${i ? ' same' : ''}"${hand('soon' + n + s[1])}><span class="d">${i ? '' : SHORT[T(n).getDay()]}</span><span class="${s[2] ? `pri${s[2]}` : ''}">${esc(s[1])}</span></span>`).join('')).join('')}</button>
+      SOON.filter(s => s[0] === n).map((s, i) => `<span class="row${i ? ' same' : ''}"${hand('soon' + n + s[1])}><span class="d">${i ? '' : SHORT[T(n).getDay()]}</span><span class="${[s[3] ? `hl c-${s[3]}` : '', s[2] ? `pri${s[2]}` : ''].join(' ').trim()}">${esc(s[1])}</span></span>`).join('')).join('')}</button>
     <h2 class="sec"${hand('Backlog', .8)}><u>Someday</u> <small>${backlog.length ? `${backlog.length} waiting` : ''}</small></h2>
     ${backlog.length ? backlog.map((t, i) => blHTML(t, i)).join('') : '<p class="empty">Nothing waiting.</p>'}
     ${backlog.length > BL_SHOW ? `<button type="button" class="blmore"${hand('blmore')}>+ ${backlog.length - BL_SHOW} more</button>` : ''}</div></div>`;

@@ -73,4 +73,5 @@
 #ed .acts .del span{color:#6b5f4a;font-size:24px}
 #ed .acts .del.sure span{color:#c9442d}
 #ed .acts .file::after{content:none}
-#ed .acts .pen span{white-space:nowrap}
+#ed .acts .pen span{white-space:nowrap}/* Coming up: highlight just the words, not the whole row (2026-12-20) */
+.home .soon .row .hl{justify-self:start;box-decoration-break:clone;-webkit-box-decoration-break:clone}
