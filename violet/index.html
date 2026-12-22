@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a34">
+<title>Lakeside Letters</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lakeside">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pages.css">
+<!-- full height on the first frame: as a home-screen app, iPhone reports the window a status bar short -->
+<script>(() => { const de = document.documentElement, set = () => { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, p = innerHeight >= innerWidth, sh = p ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); de.classList.toggle('standalone', !!sa); de.style.setProperty('--fullh', (sa && innerWidth < 600 ? Math.max(innerHeight, sh) : innerHeight) + 'px'); }; set(); addEventListener('resize', set); })();</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="book">
+<nav id="desk" aria-label="Menu" inert>
+ <div class="desk-in">
+  <button type="button" class="plate" id="plate" aria-label="Settings"><span class="plate-of">Ex Libris</span><span class="plate-jh">JH</span><span class="plate-set">settings</span></button>
+  <h2 class="contents">Contents</h2>
+  <ul id="menu"></ul>
+  <button type="button" id="pen" aria-label="Write a new note"></button>
+  <div class="tray"><button type="button" class="pocket" id="stack" aria-label="Inbox"></button><button type="button" class="pocket" id="folio" aria-label="References"></button></div>
+ </div>
+</nav>
+<div id="sheet">
+ <div id="scroll"><main id="page" tabindex="-1"></main></div>
+ <button type="button" id="brooch" aria-label="Open the menu" aria-expanded="false"></button>
+ <div id="edge" aria-hidden="true"></div>
+</div>
+</div>
+</body>
+</html>

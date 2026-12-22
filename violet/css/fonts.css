@@ -1,0 +1,13 @@
+/* fonts shipped with the app (Google Fonts, open licence, Latin set), so nothing is fetched from outside */
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/cormorant-garamond-italic-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/cormorant-garamond-italic-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/cormorant-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/cormorant-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:700;font-display:swap;src:url(../../ve-core/fonts/cormorant-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant SC';font-style:normal;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/cormorant-sc-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Cormorant SC';font-style:normal;font-weight:700;font-display:swap;src:url(../../ve-core/fonts/cormorant-sc-normal-1.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/eb-garamond-italic-0.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/eb-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/eb-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/eb-garamond-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/pinyon-script-normal-0.woff2) format('woff2')}

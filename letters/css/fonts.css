@@ -1,0 +1,14 @@
+/* fonts shipped with the app (Google Fonts, open licence, Latin set), so nothing is fetched from outside */
+@font-face{font-family:'Crimson Pro';font-style:italic;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-italic-0.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:italic;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-italic-0.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2')}
+@font-face{font-family:'IM Fell DW Pica';font-style:italic;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/im-fell-dw-pica-italic-0.woff2) format('woff2')}
+@font-face{font-family:'IM Fell DW Pica';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/im-fell-dw-pica-normal-0.woff2) format('woff2')}
+@font-face{font-family:'IM Fell DW Pica SC';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/im-fell-dw-pica-sc-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url(../../ve-core/fonts/special-elite-normal-0.woff2) format('woff2')}
+/* figures come from Crimson Pro everywhere: the Fell types only have old-style numerals, where 0 looks like o */
+@font-face{font-family:'Figures';font-style:normal;font-weight:100 400;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2');unicode-range:U+24-25,U+2B-2C,U+2E-39,U+2212}
+@font-face{font-family:'Figures';font-style:normal;font-weight:500;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2');unicode-range:U+24-25,U+2B-2C,U+2E-39,U+2212}
+@font-face{font-family:'Figures';font-style:normal;font-weight:600;font-display:swap;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2');unicode-range:U+24-25,U+2B-2C,U+2E-39,U+2212}
