@@ -17,7 +17,7 @@ Both read and write the same files in the private repo as the main app, with the
 - `fonts/` Google Fonts, open licence, shipped with the app.
 
 ## Jackson's rules for these two
-Never more than 20 frames a second. Book themed. No lace. Very detailed. Real numbers always showing.
+Never more than 20 frames a second. Book themed. No lace. Nothing magical (no sparkles, spell books, star symbols, fairy-tale castles): nature, in the style of the anime. Very detailed. Real numbers always showing.
 In the cabin: a small black-and-tan dog asleep in the left chair, a tricolour beagle in the right one.
 
 ## Changing things

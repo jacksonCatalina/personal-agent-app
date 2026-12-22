@@ -5,16 +5,16 @@ import { openInbox, openRefs, newNote, openSheet, saveToasts, sheetOpen, anim } 
 import { inbox, inboxCount, esc } from '../../ve-core/model.js';
 import { stairs, setStairs } from '../../ve-core/beat.js';
 import { DEFS } from '../../ve-core/orn.js';
-import { url } from '../../ve-core/art.js';
 import { PAGES, ICON } from './pages.js';
 setStairs(); document.body.insertAdjacentHTML('afterbegin', DEFS);
+const BOOK = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12C11 9 18 10 24 14C30 10 37 9 44 12V38C37 35 30 36 24 40C18 36 11 35 4 38Z" fill="#6a3426" stroke="#3a1a14"/><path d="M6 11C12 8.6 18 9.6 24 13V37C18 33.6 12 33 6 35Z" fill="#fffaf0"/><path d="M42 11C36 8.6 30 9.6 24 13V37C30 33.6 36 33 42 35Z" fill="#f6ead2"/><path d="M9 16C13 14.8 17 15.2 21 17M9 21C13 19.8 17 20.2 21 22M9 26C13 24.8 17 25.2 21 27" fill="none" stroke="#a99a86" stroke-width="1.2"/><path d="M33 33V24" stroke="#4f8a54" stroke-width="1.6"/><use href="#violet" x="26.5" y="13" width="13" height="13" fill="#7f58d8" stroke="#4a2f9a"/></svg>`;
 const $ = id => document.getElementById(id), page = $('page'), scroll = $('scroll'), leaf = $('leaf');
 const CH = [['today', 'Letters'], ['todos', 'Library'], ['sched', 'Almanac'], ['theo', 'The Road'], ['money', 'Harbour'], ['habits', 'Garden']], ORDER = [...CH.map(c => c[0]), 'keep', 'settings'];
 $('marks').innerHTML = CH.map(([k, n]) => `<button type="button" data-go="${k}">${ICON(k)}<span>${n}</span></button>`).join('');
 let current = 'today', cleanup = null, turning = Promise.resolve();
 const mark = () => $('marks').querySelectorAll('button').forEach(b => b.dataset.go === current ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 const drawMail = () => { const n = inboxCount(); $('mail').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13H42V36H6Z" fill="#fffaf0" stroke="#b98a3e" stroke-width="1.6"/><path d="M6 13L24 27L42 13" fill="none" stroke="#b98a3e" stroke-width="1.6"/><circle cx="24" cy="26" r="6" fill="${n ? '#a3264a' : '#33549c'}"/></svg>${n ? `<i>${n}</i>` : ''}`; $('mail').setAttribute('aria-label', n ? `Inbox: ${n} waiting` : 'Inbox: all sorted'); };
-$('toc').innerHTML = `<img src="${url('storybook')}" alt="">`;
+$('toc').innerHTML = BOOK;
 export function go(key, opts = {}) { if (!PAGES[key]) key = 'today'; const from = current, same = key === from && !opts.first; current = key; mark(); const old = cleanup; cleanup = null;
   const draw = () => { old?.(); document.body.dataset.page = key; document.body.classList.remove('reading'); page.className = 'pg-' + key; cleanup = PAGES[key].render(page, ctx) || null; scroll.scrollTop = 0; document.title = `${PAGES[key].title} · The Letter Book`; rise(); };
   if (same) { cleanup = old; scroll.scrollTo({ top: 0, behavior: 'smooth' }); return turning; } if (opts.first) { draw(); return turning; }

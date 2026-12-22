@@ -1,7 +1,7 @@
 // Keeps Lakeside Letters on the phone so it opens fast and works offline. Code is fetched fresh each time (saved copy if the
 // network is slow or gone); pictures and fonts come from the saved copy. Bump VERSION after changing any picture or font.
 // Only ever touches its own caches ('lakeside-...'), never the main app's.
-const VERSION = 'lakeside-2';
+const VERSION = 'lakeside-5';
 const FILES = ["./","index.html","manifest.webmanifest","css/app.css","css/fonts.css","css/pages.css","js/cabin.js","js/lake.js","js/main.js","js/pages.js","js/settings.js","../ve-core/art.js","../ve-core/awards.js","../ve-core/beat.js","../ve-core/data.js","../ve-core/model.js","../ve-core/orn.js","../ve-core/paint.js","../ve-core/sheets.js","../ve-core/fonts/cormorant-garamond-italic-0.woff2","../ve-core/fonts/cormorant-garamond-normal-0.woff2","../ve-core/fonts/cormorant-sc-normal-0.woff2","../ve-core/fonts/cormorant-sc-normal-1.woff2","../ve-core/fonts/eb-garamond-italic-0.woff2","../ve-core/fonts/eb-garamond-normal-0.woff2","../ve-core/fonts/pinyon-script-normal-0.woff2","assets/paper.webp","assets/cover.webp","assets/desk.webp","assets/edge.webp","assets/icon-180.png","assets/icon-192.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('lakeside-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
