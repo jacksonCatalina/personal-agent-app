@@ -151,7 +151,7 @@ export function renderCalendar(root) {
   // with the same pen (no layout per word), so the month draws quickly.
   const meas = document.createElement('canvas').getContext('2d');
   function fitWords(root) { const es = root.querySelectorAll('.day .e'); if (!es.length) return; const room = es[0].clientWidth - 6;
-    const w = (txt, fs) => { meas.font = `${fs}px "Zen Kurenaido"`; return meas.measureText(txt).width; };
+    const w = (txt, fs) => { meas.font = `600 ${fs}px "Crimson Pro"`; return meas.measureText(txt).width; };
     es.forEach(e => { const hl = e.firstElementChild, words = (hl.dataset.full || hl.textContent).split(' '); hl.dataset.full = words.join(' ');
       let n = words.length; while (n > 1 && w(words.slice(0, n).join(' '), 13) > room) n--;
       hl.textContent = words.slice(0, n).join(' ');

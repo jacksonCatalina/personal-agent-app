@@ -15,7 +15,7 @@
 /* the folded-over lip along the open (diagonal) edge */
 .rf-pocket .lip{position:absolute;inset:0;clip-path:polygon(100% 0,100% 9%,9% 100%,0 100%);background:#a97c4a;opacity:.9}
 /* the label, lettered along the open edge */
-.rf-pocket .stamp{position:absolute;left:69%;top:71%;transform:translate(-50%,-50%) rotate(-45deg);font:400 21px var(--head);color:#2e200c;-webkit-text-stroke:.6px #2e200c;opacity:.9;white-space:nowrap}
+.rf-pocket .stamp{position:absolute;left:69%;top:71%;transform:translate(-50%,-50%) rotate(-45deg);font:700 21px var(--head);color:#2e200c;-webkit-text-stroke:.6px #2e200c;opacity:.9;white-space:nowrap}
 /* staples: a thin silver bar with the two bent legs showing as dark dots */
 .rf-pocket .staple{position:absolute;width:20px;height:4px;border-radius:2px;background:linear-gradient(#e9ebee,#9a9da2 55%,#6f7277);box-shadow:0 1px 1px rgba(0,0,0,.45)}
 .rf-pocket .staple::before,.rf-pocket .staple::after{content:"";position:absolute;top:0;width:3px;height:4px;border-radius:1px;background:#4a4c50}
@@ -54,8 +54,8 @@
  background:#fbf8ef;background-image:linear-gradient(#e46a5b 0 1.6px,transparent 1.6px),repeating-linear-gradient(transparent 0 23px,rgba(90,130,190,.38) 23px 24px);background-position:0 34px,0 34px;background-repeat:no-repeat,repeat;
  box-shadow:0 2px 3px rgba(0,0,0,.3),0 16px 30px -12px rgba(0,0,0,.55)}
 .rf-card[hidden]{display:none}
-.rf-card .t{font:400 23px/28px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink)}
-.rf-card .b{margin-top:6px;font:400 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor}
+.rf-card .t{font:700 23px/28px var(--head);-webkit-text-stroke:.5px var(--ink);color:var(--ink)}
+.rf-card .b{margin-top:6px;font:500 17px/24px var(--list);color:#2a2c3a;-webkit-text-stroke:.25px currentColor}
 .rf-card .b b{font-weight:400;-webkit-text-stroke:.9px currentColor}
 .rf-card.still .t,.rf-card.still .b{}
 .rf-veil2{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.3);display:none}

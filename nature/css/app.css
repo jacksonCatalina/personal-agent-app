@@ -4,7 +4,7 @@
 :root{
  --paper:#ebdfbf; --ink:#43293a; --print:#c9442d; --leather:#5e2a20; --leather-hi:#7b3a2b;
  --grid:rgba(120,112,78,.36); --grid-back:rgba(120,112,78,.14); --cell:19.5px; --cell2:39px;
- --head:'La Belle Aurore',cursive; --list:'Shadows Into Light Two',cursive; --printed:'Jost','Futura','Century Gothic',sans-serif;
+ --head:'Dancing Script',cursive; --list:'Crimson Pro',Georgia,serif; --printed:'Jost','Futura','Century Gothic',sans-serif;
  color-scheme:light}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 /* opening: the blank page shows straight away; its writing stays hidden until everything is in (fonts, picture,
@@ -39,7 +39,7 @@ html,body{min-height:var(--fullh,100%)}
 .label{position:absolute;top:-10px;left:0;right:-2px;display:flex;align-items:center;gap:7px;font-family:var(--printed);font-weight:700;font-size:12.5px;letter-spacing:.9px;color:var(--print);text-transform:uppercase;white-space:nowrap}
 .label::after{content:"";flex:1;border-top:2px solid var(--print);margin-top:1px}
 .dash{border-bottom:2px dashed var(--print)}
-.hand{font-family:var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink)}
+.hand{font-family:var(--head);color:var(--ink);-webkit-text-stroke:.48px var(--ink);font-weight:700}
 .owner{padding:0 0 2px;line-height:0}.owner svg{display:block}
 button.owner{all:unset;display:block;cursor:pointer;padding:0 0 2px;line-height:0;-webkit-tap-highlight-color:transparent}   /* tap the JH: Settings */
 .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -82,7 +82,7 @@ body.open .grab{display:none}
 .layer{pointer-events:none;display:block;overflow:visible}
 
 /* ---- page content ---- */
-.where{margin:0;text-align:center;font-weight:400;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);pointer-events:none;will-change:opacity}
+.where{margin:0;text-align:center;font-family:var(--head);font-size:34px;color:var(--ink);-webkit-text-stroke:.48px var(--ink);pointer-events:none;will-change:opacity;font-weight:700}
 .where[hidden]{display:none}
 /* Today: the taped-in landscape at the top of the page. The image is the full 390-wide frame (shadow and tape
    included), so it runs edge to edge past the page padding. Sizes inside scale with its width (cqw). */
@@ -91,12 +91,12 @@ body.open .grab{display:none}
 .scene img{display:block;width:100%;height:auto}
 /* the day, written in the sky: right of the sun, in the heading pen; light ink at night */
 .sky-date{position:absolute;z-index:4000;top:12.5%;left:24%;right:10%;margin:0;text-align:right;white-space:nowrap;
- font-family:var(--head);font-size:7.2cqw;line-height:1;color:var(--ink);-webkit-text-stroke:.45px currentColor}
+ font-family:var(--head);font-size:7.2cqw;line-height:1;color:var(--ink);-webkit-text-stroke:.45px currentColor;font-weight:700}
 .sky-date u{text-decoration-thickness:1.5px;text-underline-offset:.22em}
 .scene.night .sky-date{color:#f1ead2}
 /* Settings */
 .setting{margin-top:8px}
-.setting-name{margin:0 0 8px;font-family:var(--head);font-weight:400;font-size:28px;color:var(--ink);-webkit-text-stroke:.45px var(--ink)}
+.setting-name{margin:0 0 8px;font-family:var(--head);font-size:28px;color:var(--ink);-webkit-text-stroke:.45px var(--ink);font-weight:700}
 .choices{display:flex;flex-wrap:wrap;gap:10px 12px}
 .choices button,.sync-save{all:unset;cursor:pointer;font-family:var(--list);font-size:20px;color:var(--ink);padding:6px 14px 4px;border:1.6px solid var(--ink);
  border-radius:9px 6px 10px 5px;-webkit-text-stroke:.5px currentColor}

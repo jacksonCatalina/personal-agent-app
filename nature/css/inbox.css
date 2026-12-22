@@ -11,7 +11,7 @@
 .stack .n::before{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:rgba(120,90,10,.07)}   /* the sticky strip */
 .stack .top{;padding:24px 14px 10px;box-sizing:border-box;font-family:var(--list);font-size:22px;line-height:1.15;color:var(--ink);-webkit-text-stroke:.25px var(--ink);overflow:hidden}
 /* how many: a number written in red pen with a scribbled circle */
-.stack .count{position:absolute;left:-14px;top:-16px;width:42px;height:38px;color:#c9442d;font:400 27px/39px var(--head);text-align:center;-webkit-text-stroke:.75px #c9442d;
+.stack .count{position:absolute;left:-14px;top:-16px;width:42px;height:38px;color:#c9442d;font:700 27px/39px var(--head);text-align:center;-webkit-text-stroke:.75px #c9442d;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 38'%3E%3Cpath d='M13 6C21 1.6 33 3 37.5 11.5C41.6 20 35 33 22 34.6C10 36 2.6 27 3.6 17.4C4.4 10 10.4 5 18.6 4.2C24 3.8 29 5.6 31.4 8.4' fill='none' stroke='%23c9442d' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 5.4C25 3 35.6 7.4 38 16.6C39.6 24 34 31 26 33.4' fill='none' stroke='%23c9442d' stroke-width='1.1' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .stack[hidden]{display:none}
 .sorted{;font-family:var(--list);font-size:24px;color:#6b4e18;opacity:.85}
@@ -35,12 +35,12 @@
 .big::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:rgba(120,90,10,.07)}
 .big.out{visibility:hidden;pointer-events:none}
 .big.landed .what,.big.landed .pen span,.big.landed .guess,.big.landed .from,.big.landed .k{}
-.big .from{font:400 22px/1.1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin-bottom:8px}
+.big .from{font:700 22px/1.1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;margin-bottom:8px}
 .big .what{font-family:var(--list);font-size:27px;line-height:1.18;-webkit-text-stroke:.35px var(--ink);margin:0 0 6px}
 .big .what span{padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .big .guess{font-family:var(--list);font-size:17px;color:#5a4a2a;margin-bottom:12px}
 :is(#big,#ed) .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:12px 0 0}
-:is(#big,#ed) .row .k{font:400 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
+:is(#big,#ed) .row .k{font:700 21px/1 var(--head);color:#7a5a22;-webkit-text-stroke:.35px #7a5a22;width:100%;margin:2px 0 -2px}
 /* choices are just words written on the note; the picked one gets a pen circle drawn around it */
 :is(#big,#ed) .pen{all:unset;cursor:pointer;position:relative;font-family:var(--list);font-size:20px;line-height:1.3;padding:4px 7px 2px;color:var(--ink);-webkit-text-stroke:.3px var(--ink)}
 :is(#big,#ed) .pen .ring{position:absolute;left:-9px;top:-4px;width:calc(100% + 17px);height:calc(100% + 7px);overflow:visible;pointer-events:none}
@@ -54,7 +54,7 @@
 :is(#big,#ed) .row.out{transform-origin:50% 0;animation:unfold 501ms steps(3,end) reverse both}
 @keyframes unfold{0%{transform:rotateX(-90deg);max-height:0;margin-top:0;opacity:.6}50%{transform:rotateX(-50deg);max-height:40px;opacity:.85}100%{transform:rotateX(0);max-height:90px;opacity:1}}
 :is(#big,#ed) .acts{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-:is(#big,#ed) .acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0}
+:is(#big,#ed) .acts .pen{font-family:var(--head);font-size:30px;-webkit-text-stroke:.45px var(--ink);padding:4px 10px 0;font-weight:700}
 /* "File it" with a hand-drawn arrow; "Toss" crossed through */
 :is(#big,#ed) .acts .file::after{content:" \2192";font-family:var(--list)}
 :is(#big,#ed) .acts .toss{color:#87665a;-webkit-text-stroke:.35px #87665a}
@@ -67,9 +67,9 @@
 :is(#big,#ed) .tgrid{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:0}
 :is(#big,#ed) .trow{display:flex;justify-content:space-around;margin-top:4px}
 :is(#big,#ed) .mhead{display:flex;align-items:center;justify-content:space-between}
-:is(#big,#ed) .mname{font:400 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
+:is(#big,#ed) .mname{font:700 22px var(--head);-webkit-text-stroke:.4px var(--ink)}
 :is(#big,#ed) .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
-:is(#big,#ed) .wd{font:400 15px var(--list);color:#7a5a22}
+:is(#big,#ed) .wd{font:500 15px var(--list);color:#7a5a22}
 :is(#big,#ed) .pen.day{padding:2px 0 0;font-size:18px;text-align:center}
 :is(#big,#ed) .pen.day.today span{text-decoration:underline;text-decoration-color:rgba(201,68,45,.8);text-underline-offset:3px}
 .big{max-height:calc(100dvh - 24px);overflow:auto}
@@ -90,7 +90,7 @@
 
 /* the "Filed for you" note (2026-12-19): information only, pale blue, on top of the stack */
 .stack .top.info{padding-top:20px}
-.stack .top.info b{display:block;font:400 25px/1.1 var(--head);font-weight:400;color:#2f4f6e;-webkit-text-stroke:.5px #2f4f6e;margin-bottom:4px}
+.stack .top.info b{display:block;font:700 25px/1.1 var(--head);font-weight:400;color:#2f4f6e;-webkit-text-stroke:.5px #2f4f6e;margin-bottom:4px}
 .stack .top.info small{font-size:19px;color:#4a5a6a}
 #big.info .from{color:#2f4f6e;-webkit-text-stroke:.45px #2f4f6e;font-size:28px;margin-bottom:2px}
 #big.info .sum{font-family:var(--list);font-size:17px;color:#4a5a6a;margin:0 0 10px}
