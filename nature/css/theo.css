@@ -1,0 +1,38 @@
+/* The Theocratic page (moved in from lab/theo.html, 2026-12-19): cloth-tape index tabs down the right edge. */
+/* the edges of the pages underneath show down the right side, and the tabs stick out from them */
+.edges{position:absolute;top:0;bottom:0;right:0;width:26px;z-index:2;background:repeating-linear-gradient(90deg,#efe5c8 0 2px,#c9b88e 2px 3px);box-shadow:inset 2px 0 3px -1px rgba(67,41,58,.25)}
+body[data-page="theo"] .leaf{padding-right:60px}   /* keeps every line clear of the open tab's fold */
+.th .sec{margin-top:10px}
+.th .sub{margin:20px 2px 4px 10px;font:400 32px/1.15 var(--head);color:var(--ink);-webkit-text-stroke:1.1px var(--ink)}
+.th .sub small{font:400 16px var(--list);color:#87665a;-webkit-text-stroke:.3px currentColor;margin-left:6px}
+.th .it{margin:3px 0 3px 14px;width:calc(100% - 14px);font-size:21px;gap:8px}
+.home .c-part{background-image:linear-gradient(100deg,rgba(80,186,176,0),rgba(80,186,176,.55) 5%,rgba(80,186,176,.5) 95%,rgba(80,186,176,0))}
+.home .c-smpw{background-image:linear-gradient(100deg,rgba(176,140,222,0),rgba(176,140,222,.55) 5%,rgba(176,140,222,.5) 95%,rgba(176,140,222,0))}
+.th .it .tm{min-width:80px;font-size:17px;white-space:nowrap}
+.th .it .w{flex:1;min-width:0}
+.th .it .note{display:block;white-space:normal;margin-top:-2px}
+/* needs real preparation: a red pen underline under the name */
+.th .must{text-decoration:underline;text-decoration-color:#c9442d;text-decoration-thickness:1.6px;text-underline-offset:4px}
+.th .it.sub2{margin-left:40px;width:calc(100% - 40px);font-size:18px;color:#5a4f3c}
+.th .it.offer b{font-weight:400;color:#3f6a86}
+.th .bul{flex:0 0 auto;width:14px;color:#87665a}
+.th .clear{font:400 17px var(--list);color:#8a7f68;-webkit-text-stroke:.3px currentColor;margin:2px 0 2px 30px}
+/* next up: the next thing to prepare, written big in a box drawn round it */
+.th .next{position:relative;margin:8px 4px 6px 10px;padding:8px 12px 10px 14px;border:1.6px solid var(--ink);border-radius:10px 4px 9px 5px/6px 9px 4px 8px}
+.th .next .k{font:400 15px var(--list);color:#87665a;-webkit-text-stroke:.3px currentColor}
+.th .next .nx{font:400 34px/1.1 var(--head);-webkit-text-stroke:.7px var(--ink);margin:2px 0}
+.th .next .when{font:400 19px var(--list);-webkit-text-stroke:.45px currentColor}
+.th .next .when b{font-weight:400;color:#c9442d;white-space:nowrap}
+.th .tfoot{font:400 16px var(--list);color:#87665a;-webkit-text-stroke:.3px currentColor;margin:14px 0 0 14px}
+/* the section inks in when its tab is picked: 3 drawings at the app's beat */
+.th .sect.s1{opacity:.3;transform:translateX(6px)} .th .sect.s2{opacity:.7;transform:translateX(2px)}
+
+/* the tabs: cloth tape folded over the page edges, each its own muted colour, woven texture from fine crossing
+   threads. The open page's tab folds over onto the page and sits on top. Labels written sideways in a light pen. */
+.tabs .tab{all:unset;box-sizing:border-box;position:absolute;right:0;width:34px;height:104px;z-index:3;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+ display:flex;align-items:center;justify-content:center;color:#f3ecd8;box-shadow:1px 1px 1px rgba(67,41,58,.3);
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px),var(--tc)}
+.tabs .tab span{writing-mode:vertical-rl;font:400 16px/1 var(--list);-webkit-text-stroke:.35px currentColor;white-space:nowrap}
+.tabs .tab.on{z-index:4;width:40px;box-shadow:-1px 1px 2px rgba(67,41,58,.35)}
+.tabs .tab.on::before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:14px;background:inherit;opacity:.92}
+.tabs .tab.f1{z-index:4;width:37px}
