@@ -46,3 +46,7 @@ h1 small,h2 small,h3 small,.th .sub small{text-shadow:none!important;font-style:
 .leaf::after,.leaf:has(.cal)::after{padding-top:var(--foot,27%);background-size:100% 100%}
 .cal .sheet:has(.plate)::after{padding-top:var(--foot,27%)}
 .th .next,.fin .hist,.fin .wbox,.stack{color:var(--ink)}
+/* the References pouch in plain kraft; the cover's foot is just the flowers */
+.rf-pocket .kraft{background:#d9a765 url(../art/kraft-plain.webp) 50%/100% 100%}
+.foot{visibility:hidden}
+.box.inbox{border-bottom-color:transparent}
