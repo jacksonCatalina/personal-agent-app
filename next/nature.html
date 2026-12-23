@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- made by tools/make-nature-page.js; don't edit by hand -->
 <!-- only shown while "Nature" is the look picked in Settings -->
-<script>try { if (localStorage.getItem('fn.look') !== 'nature') location.replace('./' + location.search); } catch (e) {}</script>
+<script>try { if (localStorage.getItem('fn.look') !== 'nature') location.replace('index.html' + location.search); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#fbeed3">
 <title>Field Notes</title>
@@ -25,6 +25,7 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `../nature/assets/scene-${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="../nature/js/settings.js"><link rel="modulepreload" href="../nature/js/live.js">
+<link rel="modulepreload" href="../nature/js/awards.js"><link rel="modulepreload" href="../nature/js/bills.js"><link rel="modulepreload" href="../nature/js/cabin.js"><link rel="modulepreload" href="../nature/js/data.js"><link rel="modulepreload" href="../nature/js/todos.js"><link rel="modulepreload" href="js/look.js"><link rel="modulepreload" href="js/fresh.js"><link rel="modulepreload" href="../ve-core/beat.js"><link rel="modulepreload" href="../ve-core/paint.js">
 <link rel="modulepreload" href="../nature/js/pages.js"><link rel="modulepreload" href="../nature/js/flip.js"><link rel="modulepreload" href="../nature/js/menu.js"><link rel="modulepreload" href="../nature/js/jh.js"><link rel="modulepreload" href="../nature/js/calendar.js"><link rel="modulepreload" href="../nature/js/inbox.js"><link rel="modulepreload" href="../nature/js/home.js"><link rel="modulepreload" href="../nature/js/habits.js"><link rel="modulepreload" href="../nature/js/theo.js"><link rel="modulepreload" href="../nature/js/pocket.js"><link rel="modulepreload" href="../nature/js/finances.js">
 <link rel="preload" href="../nature/fonts/dancing-script.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../ve-core/fonts/crimson-pro-normal-0.woff2" as="font" type="font/woff2" crossorigin>

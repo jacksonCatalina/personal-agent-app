@@ -24,6 +24,7 @@
   const h = new Date().getHours() + new Date().getMinutes() / 60; let t = h < 6 || h >= 20.5 ? 'night' : h < 8 || h >= 17.5 ? 'sunset' : 'midday'; if (o.time && o.time !== 'auto') t = o.time;
   const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/scenes/${s}-${t}.webp`; document.head.appendChild(l); })();</script>
 <link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/scene.js">
+<link rel="modulepreload" href="js/awards.js"><link rel="modulepreload" href="js/bills.js"><link rel="modulepreload" href="js/cabin.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/fresh.js"><link rel="modulepreload" href="js/look.js"><link rel="modulepreload" href="js/todos.js">
 <link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/jh.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/inbox.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/habits.js"><link rel="modulepreload" href="js/theo.js"><link rel="modulepreload" href="js/pocket.js"><link rel="modulepreload" href="js/finances.js">
 <link rel="preload" href="fonts/la-belle-aurore.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/shadows-into-light-two.woff2" as="font" type="font/woff2" crossorigin>
