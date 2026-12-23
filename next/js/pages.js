@@ -4,6 +4,7 @@
 // Each page gets built one step at a time.
 import { getSettings, setSetting, timeOfDay, guyFor, SEASONS, GUYS, TIMES } from './settings.js';
 import { stopScene } from './scene.js';
+import { LOOKS, getLook, setLook } from './look.js';
 import { renderCalendar } from './calendar.js';
 import { renderHome, journalDate } from './home.js';
 import { renderCabin } from './cabin.js';
@@ -51,17 +52,18 @@ export const PAGES = {
   habits: { title: 'Habits', heading: false, render: el => renderHabits(el) },
   // Settings for the scene on Home: season, a fisherman for each season, and time of day
   settings: { title: 'Settings', render: el => {
-    const S = getSettings();
+    const S = { ...getSettings(), look: getLook() };
     const group = (key, name, opts, note = '') => `<section class="setting"><h2 class="setting-name">${name}</h2>
       <div class="choices" role="radiogroup" aria-label="${name}" data-key="${key}">${opts.map(([k, label]) =>
         `<button type="button" role="radio" aria-checked="${String(S[key]) === String(k)}" data-v="${k}">${label}</button>`).join('')}</div>${note ? `<p class="setting-note">${note}</p>` : ''}</section>`;
-    el.innerHTML = group('season', 'Season', SEASONS) +
+    el.innerHTML = group('look', 'Look', LOOKS, 'Whichever you pick is the one that opens from now on.') +
+      group('season', 'Season', SEASONS) +
       group('summerGuy', 'Summer fisherman', GUYS.summer) +
       group('winterGuy', 'Winter fisherman', GUYS.winter) +
       group('time', 'Time of day', TIMES, 'Follow the clock: night, sunrise and sunset, and midday change with the time.') + syncBox();
     wireSync(el);
     el.querySelectorAll('.choices').forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      const v = b.dataset.v; setSetting(c.dataset.key, v === 'true' ? true : v === 'false' ? false : v); PAGES.settings.render(el); }));
+      const v = b.dataset.v; if (c.dataset.key === 'look') { if (v !== getLook()) setLook(v); return; } setSetting(c.dataset.key, v === 'true' ? true : v === 'false' ? false : v); PAGES.settings.render(el); }));
   } },
 };
 

@@ -15,7 +15,7 @@ export const SECTIONS = [['today', 'Home', '#d9a63e'], ['sched', 'Calendar', '#3
 // draws the list into `el`; calls onPick(key) when a section is tapped
 export function initMenu(el, onPick, current = 'today') {
   const draw = () => { el.innerHTML = SECTIONS.map(([k, name, c]) =>
-    `<li><button type="button" data-k="${k}" class="${k === current ? 'on' : ''}"><span class="bud"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="#43293a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>${k === current ? '<img src="art/violet.webp" alt="">' : ''}</span><span class="hand">${name}</span></button></li><li class="dash" aria-hidden="true"></li>`).join(''); };
+    `<li><button type="button" data-k="${k}" class="${k === current ? 'on' : ''}"><span class="bud"><svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="#43293a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>${k === current ? '<img src="../nature/art/violet.webp" alt="">' : ''}</span><span class="hand">${name}</span></button></li><li class="dash" aria-hidden="true"></li>`).join(''); };
   draw();
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; current = b.dataset.k; draw(); onPick(current); });
   // for pages opened another way (Settings, from "Vol. 1"): underline nothing, or the page shown

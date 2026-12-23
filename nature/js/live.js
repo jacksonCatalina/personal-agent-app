@@ -56,7 +56,7 @@ async function drifter(kind, W, H, n, mood) { const P = Array.from({ length: n }
     if (kind === 'snow') { g.fillStyle = `rgba(255,255,255,${.35 + p.s * .4})`; g.beginPath(); g.arc(p.x, p.y, 1.3 + p.s * 2, 0, 7); g.fill(); return; } const s = C[i % C.length]; if (!s) return; const w = /petal/.test(WIND[kind][i % 4]) ? 6 + p.s * 6 : 10 + p.s * 9; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, .35 + .65 * Math.abs(Math.sin(T * 1.6 + p.p))); g.drawImage(s, -w / 2, -w * s.height / s.width / 2, w, w * s.height / s.width); g.restore(); }); }
 
 // ---- a painting taped into the page. pic: file in assets; tall: the library's taller shape ----
-export const plateHTML = (pic, { cls = '', alt = '' } = {}) => `<figure class="plate ${cls}"><span class="pic"><span class="view"><img src="assets/${pic}.webp" alt="${alt}" decoding="sync"><canvas aria-hidden="true"></canvas></span></span></figure>`;
+export const plateHTML = (pic, { cls = '', alt = '' } = {}) => `<figure class="plate ${cls}"><span class="pic"><span class="view"><img src="../nature/assets/${pic}.webp" alt="${alt}" decoding="sync"><canvas aria-hidden="true"></canvas></span></span></figure>`;
 // what lives in each page's painting (sizes and places in the painting's own 1080-wide pixels)
 export const calPlate = m => { const [pic, drift] = m < 2 || m === 11 ? ['page-sched-winter', 'snow'] : m < 5 ? ['page-sched-spring', 'petal'] : m < 8 ? ['page-sched-summer', null] : ['page-sched-autumn', 'leaf']; return { pic, drift, alt: 'The view this time of year', mood: 'midday', geese: m > 4 && m < 11 }; };
 export const PLATES = {

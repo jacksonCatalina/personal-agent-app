@@ -97,7 +97,7 @@ function streak(h, asOf, live) {
   while (covered(h, d)) { n++; d.setMonth(d.getMonth() - 1); } return n ? n + ' mo' : '–';
 }
 // a day kept: a violet pressed into its square, each turned a little differently
-const X = (k = 0) => `<img class="bloom" src="art/violet.webp" alt="done" style="rotate:${(k * 47) % 60 - 30}deg">`;
+const X = (k = 0) => `<img class="bloom" src="../nature/art/violet.webp" alt="done" style="rotate:${(k * 47) % 60 - 30}deg">`;
 const FREQ = { day: 'Daily', week: 'Weekly', month: 'Monthly' }, TAG = { week: 'wk', month: 'mo' };
 
 // ---- the page ----

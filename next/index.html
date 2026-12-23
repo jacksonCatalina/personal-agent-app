@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- the look picked in Settings: "Nature" opens nature.html instead (js/look.js) -->
+<script>try { if (localStorage.getItem('fn.look') === 'nature') location.replace('nature.html' + location.search); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#ebdfbf">
 <title>Field Notes</title>

@@ -138,7 +138,7 @@ export function renderHome(el, { onTodos, onCabin, onMail, mail = 0 } = {}) {
     ${urgent.map((t, i) => blHTML(t, i, true)).join('')}` : '';
 
   el.innerHTML = `<div class="home"><figure class="scene plate home-pic ${time}" data-scene="${season}-${time}">
-      <span class="pic"><span class="view"><img src="assets/scene-${season}-${time}.webp" alt="The house by the water, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="sync"><canvas aria-hidden="true"></canvas></span></span>
+      <span class="pic"><span class="view"><img src="../nature/assets/scene-${season}-${time}.webp" alt="The house by the water, ${season}, ${time === 'sunset' ? 'sunrise or sunset' : time}" decoding="sync"><canvas aria-hidden="true"></canvas></span></span>
       <figcaption class="sky-date"><u>${journalDate(now)}</u></figcaption></figure>
     <div class="ink"><h2 class="sec"${hand('To do', .8)}><u>To do</u> <small class="left"></small></h2>
     ${todos.length || habits.length ? todos.map(todoHTML).join('') + habits.map(habitHTML).join('') : '<p class="empty">Nothing to do today.</p>'}
