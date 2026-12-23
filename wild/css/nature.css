@@ -1,0 +1,161 @@
+/* The painted-nature version of Field Notes. The journal itself (paper, grid, pen, tabs, tape) is the original's, in the
+   other files; this one lays the paintings, the leather and the mail over it. Loaded last. */
+:root{--leaf:#4c6b3c;--violet:#6b4fb0}
+/* ---- a painting taped into the page: the picture, a torn white border, two strips of tape ---- */
+.plate{position:relative;margin:0;filter:drop-shadow(0 3px 5px rgba(40,24,10,.32))}
+.plate .pic{position:relative;display:block;margin:0 3.85%;overflow:hidden}
+.plate .pic img,.plate .pic canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.plate::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(../../nature/assets/frame-page.webp) 0 0/100% 100% no-repeat}
+.plate{padding:3.85% 0}
+.plate .pic{aspect-ratio:1080/525}
+.plate.tall .pic{aspect-ratio:1080/720}.plate.tall::after{background-image:url(../../nature/assets/frame-tall.webp)}
+.plate.home-pic .pic{aspect-ratio:1080/1024}.plate.home-pic::after{background-image:url(../../nature/assets/frame-home.webp)}
+.leaf>.plate{margin:-32px -14px 6px}
+body[data-page="theo"] .leaf>.plate,body[data-page="money"] .leaf>.plate{margin-right:-32px}
+body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
+.cal{--cal-chrome:470px}
+/* Home's picture runs nearly edge to edge, with the day written in its sky */
+.home .scene{margin:-34px -16px 0;container-type:inline-size}
+.home .scene .pic img{height:100%}
+.home .scene .sky-date{top:8.5%;left:auto;right:8%;font-size:8cqw;color:#fffdf4;-webkit-text-stroke:.5px currentColor;text-shadow:0 1px 5px rgba(20,34,90,.75),0 0 14px rgba(20,34,90,.45)}
+.scene.night .sky-date{color:#fff6dc}
+.home .scene .pic{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* the page's own growth: violets and ferns at the foot of every page */
+.leaf{position:relative}
+.leaf::after{content:"";display:block;height:92px;margin:26px -22px calc(-70px - env(safe-area-inset-bottom,0px));background:url(../../nature/assets/foot.webp) 50% 100%/100% auto no-repeat;pointer-events:none}
+.leaf:has(.cal)::after{margin-bottom:calc(-16px - env(safe-area-inset-bottom,0px))}
+
+/* ---- the leather: the closed book that opens when the app starts, the spine, and a strip along the page's edge ---- */
+.lid{position:fixed;inset:0;height:var(--fullh,100%);z-index:90;background:#5e2018 url(../../nature/assets/leather.webp) 50% 50%/100% 100% no-repeat;transform-origin:0 50%;backface-visibility:hidden;box-shadow:0 0 40px rgba(20,6,0,.6)}
+.lid.open{animation:lid 1000ms var(--lid,steps(20)) forwards;pointer-events:none}
+@keyframes lid{0%{transform:perspective(1500px) rotateY(0)}100%{transform:perspective(1500px) rotateY(-104deg)}}
+.lid svg{position:absolute;left:50%;top:69%;width:34%;transform:translateX(-50%);overflow:visible}
+.lid svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.lid.open{animation:lidfade 200ms steps(4) forwards}@keyframes lidfade{to{opacity:0}}}
+.card{background-image:url(../../nature/assets/cover.webp);background-color:#e9c64a}
+.spine{width:20px;background:url(../../nature/assets/spine.webp) 50% 0/20px 390px repeat-y;box-shadow:inset 1px 0 2px rgba(0,0,0,.5)}
+.paper.back{background-color:#e3d5b0}
+.items button{padding:7px 0 3px}
+.items svg circle[fill]{display:none}
+.items .bud{position:relative;flex:0 0 auto;width:26px;height:26px}.items .bud img{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px}
+.items .on .hand{text-decoration-color:var(--violet)}
+
+/* ---- the mail: the inbox is letters now ---- */
+.inbox{min-height:158px;padding-top:22px}
+.stack{width:min(47vw,176px);aspect-ratio:1.42}
+.stack .n{background:linear-gradient(165deg,#fffaf0,#efe0c0)!important;border-radius:2px;outline:1px solid rgba(120,86,40,.4)}
+.stack .n::before{display:none}
+.stack .top{padding:12px 12px 8px;font-size:17px;line-height:1.12;display:flex;align-items:flex-end;justify-content:center;text-align:center}
+.stack .top{background:linear-gradient(to bottom right,transparent calc(50% - .8px),rgba(120,86,40,.55) 50%,transparent calc(50% + .8px)) 0 0/50% 58% no-repeat,linear-gradient(to bottom left,transparent calc(50% - .8px),rgba(120,86,40,.55) 50%,transparent calc(50% + .8px)) 100% 0/50% 58% no-repeat,linear-gradient(165deg,#fffaf0,#efe0c0)!important}
+.stack .top::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:radial-gradient(circle at 36% 30%,#e8667a,#a3263c 52%,#76152a);border-radius:47% 53% 50% 50%/52% 48% 54% 46%;box-shadow:0 1px 3px rgba(60,10,20,.6),inset 0 0 0 3px rgba(80,8,22,.22)}
+.stack .top>*,.stack .top{color:#33261a}.stack .top{--t:1}
+.stack .top b,.stack .top small{display:block}
+.stack .n.info{flex-direction:column;align-items:center;justify-content:flex-end}
+.stack .count{left:auto;right:-14px;top:-18px}
+.newpen{width:48px;height:480px}
+/* a letter up close: a sheet of cream paper with a violet at its corner */
+.big,#ed,.hcard{background-color:#fbf3df;border-radius:3px;outline-color:rgba(120,86,40,.35)}
+.big::before,#ed::before{background:none!important}
+.big::after,.hcard::after{content:"";position:absolute;right:10px;top:8px;width:46px;height:46px;background:url(../../nature/art/violet.webp) 50% 50%/contain no-repeat;transform:rotate(14deg);pointer-events:none}
+
+/* ---- habits: a day kept is a violet ---- */
+.hb .gb .c{padding:0;display:grid;place-items:center}
+.hb .bloom{display:block;width:21px;height:21px;margin:-1px;object-fit:contain}
+.hb .gb .c.cov{background-image:linear-gradient(rgba(107,79,176,.13),rgba(107,79,176,.13))}
+.hb .gb .c.cov.row-today{background-image:linear-gradient(transparent 86%,rgba(201,68,45,.6) 86%,rgba(201,68,45,.6) 96%,transparent 96%),linear-gradient(rgba(107,79,176,.13),rgba(107,79,176,.13))}
+
+/* ---- the tabs start under the painting ---- */
+.tabs .tab{border-radius:3px 0 0 3px}
+
+/* ---- the cabin ---- */
+.cab .photo{padding:9px 9px 12px;margin:0 -8px}
+.cab .room{position:relative;overflow:hidden;background:#1c0f0a}
+.cab .room>img{display:block;width:100%;height:auto}
+.cab .room canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.room-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 60% 40% at 50% 60%,rgba(255,140,50,.42),rgba(255,110,30,.12) 55%,transparent 75%)}
+.cab .frame{all:unset;position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.cab .frame img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.86) saturate(.95)}
+.cab .frame:not(.bare)::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,220,160,.16),rgba(60,24,6,.3));box-shadow:inset 0 2px 6px rgba(20,6,0,.6)}
+.cab .frame:focus-visible{outline:2px dashed #ffe2a0}
+.cab .tally{margin:16px 8px 0;font:500 20px/1.2 var(--list);-webkit-text-stroke:.45px currentColor}
+.cab .tally div{display:flex;justify-content:space-between;padding:5px 4px 3px;border-bottom:1.3px dashed rgba(67,41,58,.4)}
+.cab .tally dt,.cab .tally dd{margin:0}.cab .tally dd{font-size:23px}
+.cplq,.hcard,.sect{transition:transform 150ms steps(3),opacity 150ms steps(3)}
+.cplq .big-pic{padding:14px;background:linear-gradient(145deg,#e8c67a,#8a5a20 45%,#c69a4c 60%,#6b431a);border-radius:2px;box-shadow:inset 0 0 0 2px rgba(50,24,6,.5)}
+.cplq .big-pic img,.cplq .big-pic .crop{display:block;width:100%;box-shadow:0 0 0 2px rgba(40,18,4,.7)}
+.cplq{width:min(356px,92vw)}
+.cplq .mt{font-size:19px;color:#f3e4bf;opacity:1}
+
+/* a save that didn't go through */
+.oops{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:80;transform:translateX(-50%) rotate(-.6deg);width:max-content;max-width:86vw;box-sizing:border-box;padding:9px 16px 7px;background:#fbf3df;border:1.6px solid #c9442d;border-radius:9px 6px 10px 5px;font:500 18px/1.2 var(--list);color:#8c2c1a;-webkit-text-stroke:.35px currentColor;box-shadow:0 6px 16px rgba(67,41,58,.35)}
+
+/* ---- movement: the painting shifts in its frame as the page scrolls; leaves cross the paper; the foot flowers rise ---- */
+.plate .view{position:absolute;inset:0;transform:scale(1.07);will-change:transform}
+.wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.leaf{overflow:clip;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 124px + var(--over,0px))!important}
+.leaf::after,.leaf:has(.cal)::after{position:absolute;left:0;right:0;bottom:calc(-6px + var(--over,0px));height:0;padding-top:25.6%;margin:0;background:url(../../nature/assets/foot.webp) 50% 100%/100% 100% no-repeat;transform-origin:50% 100%;transform:translateY(var(--rise,0px));animation:sway 5s steps(50) infinite alternate}
+@keyframes sway{0%{rotate:0deg;scale:1 1}50%{rotate:.35deg;scale:1.012 1.02}100%{rotate:-.3deg;scale:1.012 .99}}
+@media (prefers-reduced-motion:reduce){.leaf::after{animation:none}}
+/* the calendar's painting is part of its month page */
+.cal .plate{margin:-34px -4px 0}
+/* the flowers along the foot of the cover */
+.cover-foot{position:absolute;left:0;bottom:var(--over,0px);width:80%;height:auto;z-index:3;pointer-events:none}
+.foot{position:relative;z-index:4;color:#fff8e2;text-shadow:0 1px 3px rgba(30,12,60,.9),0 0 8px rgba(30,12,60,.7)}
+.newpen{right:10px;top:-34px;width:62px;height:488px;transform:rotate(5deg)}
+.newpen.up{transform:translate(-6px,14px) rotate(-2deg)}
+/* letters: the seal sits on the flap's point, the words under it */
+.stack .top{background-size:50% 47%,50% 47%,100% 100%!important}
+.stack .top::after{top:47%}
+.stack .top,.stack .n.info{justify-content:flex-end;padding-bottom:9px}
+.stack .top:not(.info){align-items:flex-end;justify-content:center}
+.big,#ed,.hcard,.hask{background-image:linear-gradient(160deg,#fffaf0,#f6e9cd)!important;background-size:100% 100%!important;background-blend-mode:normal!important}
+/* ---- Finances: painted water for the boat, a meadow that fills in as the card is paid ---- */
+.lakeview{position:relative;margin:4px 0 8px}
+.lakeview .miles{position:relative;display:block;height:22px;font:500 13px/1 var(--list);color:#87665a}
+.lakeview .miles i{position:absolute;top:4px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.lakeview .miles i::after{content:"";position:absolute;left:50%;top:14px;height:6px;border-left:1.3px solid var(--ink)}
+.lakeview .miles .end{color:#2f6b3a}
+.lakeview .water{position:relative;display:block;aspect-ratio:1080/340;overflow:hidden;border-radius:7px 4px 8px 5px;box-shadow:0 0 0 3px #fdf8ea,0 1px 4px 3px rgba(60,40,16,.35)}
+.lakeview .water img{position:absolute;left:0;top:0;width:100%;height:100%}
+.lakeview .water .vessel{left:var(--to);top:auto;bottom:18%;width:auto;height:62%;translate:-50% 0;animation:sail 1.4s steps(28) both,bob 3.2s 1.4s steps(48) infinite}
+.lakeview .water .waves{left:-3%;width:106%;animation:lap 3.6s steps(60) infinite}
+@keyframes sail{from{left:9%}to{left:var(--to)}}
+@keyframes bob{0%,100%{transform:rotate(-1deg)}50%{transform:translateY(2px) rotate(1.2deg)}}
+@keyframes lap{0%,100%{transform:translateX(-1%)}50%{transform:translateX(1%)}}
+.fin .cbar{background:url(../../nature/assets/bar-meadow.webp) 0 50%/100% 100%;overflow:hidden}
+.fin .cbar i{background:#eadfc0}.fin .cbar i.f{background:none}.fin .cbar i.p{background:linear-gradient(90deg,transparent var(--p),#eadfc0 var(--p))}
+.fin .hbar i{background:url(../../nature/assets/bar-meadow.webp) 0 50%/auto 260%}
+.fin .hbar i.o{background:linear-gradient(rgba(201,68,45,.45),rgba(201,68,45,.45)),url(../../nature/assets/bar-meadow.webp) 0 50%/auto 260%}
+.fin .bizbar{overflow:hidden}.fin .bizbar i{background:url(../../nature/assets/bar-lake.webp) 0 92%/auto 700%}
+
+/* fixes 1 */
+/* the calendar scrolls inside its own sheet, so its flowers live at the end of that sheet */
+.leaf:has(.cal)::after{display:none}
+.cal .sheet{display:flow-root;padding-bottom:0}
+.cal .sheet:has(.plate)::after{content:"";display:block;height:0;padding-top:27%;margin:6px -12px 0;background:url(../../nature/assets/foot.webp) 50% 100%/100% 100% no-repeat;pointer-events:none}
+/* the seal and the words on a letter keep out of each other's way */
+.stack .top{background-size:50% 38%,50% 38%,100% 100%!important}
+.stack .top::after{top:38%;width:24px;height:24px;margin:-12px 0 0 -12px}
+.stack .top b{font-size:23px;line-height:1.05}.stack .top small{line-height:1.05}
+
+/* drawn pieces */
+.stack{width:min(48vw,182px);aspect-ratio:1.37}
+.stack .n,.stack .n.top{background:url(../../nature/art/envelope.webp) 0 0/100% 100% no-repeat!important;outline:0;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(60,40,10,.35))}
+.stack .top::after{display:none}
+.stack .top,.stack .n.info{padding:0 14px 7px}
+.stack .top{font-size:16px;line-height:1.05;color:#3a2a1a}
+.newpen{width:118px;height:340px;right:-6px;top:-10px;transform:rotate(-9deg)}
+.newpen img{object-fit:contain;filter:drop-shadow(5px 6px 5px rgba(70,40,10,.38))}
+.newpen.up{transform:translate(-6px,14px) rotate(-15deg)}
+.lakeview .water .vessel{scale:-1 1;height:66%;bottom:15%}
+/* the words are written on the flap, above the seal */
+.stack .top:not(.x),.stack .n.info{align-items:flex-start;justify-content:center;padding:9px 22% 0}
+.stack .n.info{align-items:center;justify-content:flex-start}
+.stack .top b{font-size:20px}
+.stack .top{max-height:none}
+/* a letter's name on the flap, how many under the seal */
+.stack .top:not(.x),.stack .n.info{padding:8px 16% 0}
+.stack .top{font-size:15px;overflow:hidden}
+.stack .top b{font-size:18px;white-space:nowrap}
+.stack .top small{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:15px}
