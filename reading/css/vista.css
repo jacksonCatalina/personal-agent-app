@@ -27,7 +27,7 @@ body[data-page="theo"] .leaf>.vista,body[data-page="money"] .leaf>.vista{margin-
 .vista.night .sky-date{color:#fff6dc}
 .home .ink>.sec:first-child{margin-top:6px}
 /* the cabin's room is one picture: edge to edge, its floor running down behind the page */
-.cab>.vista,.cab .lay{height:calc(var(--vw)*1.25)}.cab .room{position:absolute;inset:0;overflow:visible}.cab .room>img{height:100%}
+.cab>.vista,.cab .lay{height:calc(var(--vw)*1.25)}.cab .room{position:absolute;inset:0;overflow:visible}.cab .frame{pointer-events:auto}.cab .room>img{height:100%}
 /* the page edges and cloth tabs belong to the page, so they start where the scene ends and stay put once you scroll past */
 .leaf>.edges{top:calc(min(100vw*1.0185,54vh) - 6px);bottom:0}
 .leaf>.tabs{position:sticky;display:block;height:0;top:calc(env(safe-area-inset-top,0px) + 14px);margin-right:-60px;z-index:5}
