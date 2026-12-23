@@ -131,7 +131,7 @@ const SECTIONS = [
     const spot = f => ((30 + f * 250) / 320 * 100).toFixed(1) + '%';
     const lake = `<div class="lakeview" aria-hidden="true"><span class="miles">${[0, .25, .5, .75].map(f => `<i style="left:${spot(f)}">${BOAT ? $m(BOAT.start * (1 - f)) : ''}</i>`).join('')}<i class="end" style="left:93%">paid off</i></span><span class="water"><img src="../nature/assets/bar-lake.webp" alt=""><img class="vessel" src="../nature/art/sailboat.webp" alt="" style="--to:${spot(pb)}"><img class="waves" src="../nature/assets/bar-lake-front.webp" alt=""></span></div>`;
     const cells = Array.from({ length: 10 }, (_, i) => { const f = pc * 10 - i; return f >= 1 ? '<i class="f"></i>' : f > 0 ? `<i class="p" style="--p:${(f * 100).toFixed(0)}%"></i>` : '<i></i>'; }).join('');
-    const facts = o => !o ? empty('Balance not loaded yet.') : `<div class="facts"><div><b>left</b>${$m(o.left)}</div><div><b>paid so far</b>${$m(o.start - o.left)} · ${Math.round((1 - o.left / o.start) * 100)}%</div><div><b>this month</b>${$m(o.thisMonth)}</div><div><b>paid off around</b>${o.payoff}</div></div>`;
+    const facts = o => !o ? empty('Balance not loaded yet.') : `<div class="facts"><div><b>left</b>${$m(o.left)}</div><div><b>paid so far</b>${$m(o.start - o.left)} · ${Math.round((1 - o.left / o.start) * 100)}%</div><div><b>this month</b>${$m(o.thisMonth)}</div></div>`;
     return `<h2 class="sec"><u>Paying off</u></h2>
       <div class="pay"><div class="top"><span class="ttl">The boat</span><span class="amt">${BOAT ? $m(BOAT.left) + ' left' : ''}</span></div>${lake}${facts(BOAT)}</div>
       <div class="divide"></div>
