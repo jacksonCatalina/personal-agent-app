@@ -37,6 +37,6 @@ async function tap(e) { const b = e.target.closest('button'); if (!b || busy || 
   if (act === 'del') { if (!sure) { sure = true; return draw(); } await close(); return o.remove(); }
   if (act === 'left' || act === 'right') { const fn = o[act][1]; await close(); return fn(); }
   if (act === 'extra') { await close(); return o.extra[1](); }
-  if (act === 'save') { const v = cur.v; for (const f of o.fields) { if (f.show && !f.show(v)) { delete v[f.k]; continue; } if (typeof v[f.k] === 'string') v[f.k] = v[f.k].trim(); if (f.type === 'num' && v[f.k] !== undefined && v[f.k] !== '') { const n = parseFloat(String(v[f.k]).replace(/,/g, '')); v[f.k] = Number.isFinite(n) ? n : ''; }
+  if (act === 'save') { const v = cur.v; for (const f of o.fields) { if (f.show && !f.show(v)) { delete v[f.k]; continue; } if (typeof v[f.k] === 'string') v[f.k] = v[f.k].trim(); if (f.type === 'num' && v[f.k] !== undefined && v[f.k] !== '') { const n = parseFloat(String(v[f.k]).replace(/[,$\s]/g, '')); v[f.k] = Number.isFinite(n) ? n : ''; }
       if (f.need && (v[f.k] === undefined || v[f.k] === '')) { const el = card.querySelector(`[data-f="${f.k}"]`); el?.classList.add('need'); el?.focus(); return; } }
     if (v.end && v.date && v.end < v.date) v.end = ''; await close(); o.save(v); } }

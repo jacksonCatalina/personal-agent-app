@@ -2,7 +2,7 @@
 // reference cards. Each kind is a list in one of this journal's files; every item has an id. A change shows at once from
 // the phone's copy, then is saved; if the save fails it's put back (js/data.js).
 import { cached, cachedJSON, setCached, updateFile, ymd } from './data.js';
-const FILE = { event: ['calendar/app.json', 'events'], goal: ['theo.json', 'goals'], meeting: ['theo.json', 'meetings'], ldc: ['theo.json', 'ldc'], smpw: ['theo.json', 'smpw'], ref: ['refs.json', 'cards'], workout: ['fitness.json', 'workouts'], meal: ['fitness.json', 'meals'], recipe: ['fitness.json', 'recipes'], goalcal: ['fitness.json', 'goal'] };
+const FILE = { event: ['calendar/app.json', 'events'], goal: ['theo.json', 'goals'], meeting: ['theo.json', 'meetings'], ldc: ['theo.json', 'ldc'], smpw: ['theo.json', 'smpw'], ref: ['refs.json', 'cards'], workout: ['fitness.json', 'workouts'], meal: ['fitness.json', 'meals'], recipe: ['fitness.json', 'recipes'], goalcal: ['fitness.json', 'goal'], grocery: ['fitness.json', 'groceries'] };
 export const list = kind => (cachedJSON(FILE[kind][0]) || {})[FILE[kind][1]] || [];
 export const one = kind => list(kind)[0];
 export const get = (kind, id) => list(kind).find(x => x.id === id);
@@ -11,10 +11,12 @@ let writes = Promise.resolve();
 function change(kind, fn, message) { const [path, key] = FILE[kind], edit = text => { let j = {}; try { j = text ? JSON.parse(text) : {}; } catch { throw new Error('That file could not be read.'); } j[key] = fn(j[key] || []); return JSON.stringify(j, null, 2) + '\n'; };
   const before = cached(path); setCached(path, edit(before)); dispatchEvent(new CustomEvent('nh:changed'));
   writes = writes.then(() => updateFile(path, edit, message)).catch(e => console.warn('could not save', path, e.message)); }
-const NAME = { event: 'Calendar', goal: 'Goal', meeting: 'Meeting', ldc: 'LDC', smpw: 'SMPW', ref: 'Reference', workout: 'Workout', meal: 'Meal', recipe: 'Recipe', goalcal: 'Daily goal' };
+const NAME = { event: 'Calendar', goal: 'Goal', meeting: 'Meeting', ldc: 'LDC', smpw: 'SMPW', ref: 'Reference', workout: 'Workout', meal: 'Meal', recipe: 'Recipe', goalcal: 'Daily goal', grocery: 'Groceries' };
 // add it, or save changes to it (empty answers are left out of the file)
 export function put(kind, item) { const it = Object.fromEntries(Object.entries({ ...item, id: item.id || newId() }).filter(([, v]) => v !== null && v !== undefined && v !== '')), isNew = !item.id;
   change(kind, L => isNew ? [...L.filter(x => x.id !== it.id), it] : L.map(x => x.id === it.id ? it : x), `${NAME[kind]}: ${isNew ? 'added' : 'changed'} (from phone)`); return it; }
+// change a whole list in one save
+export const setList = (kind, fn, message) => change(kind, fn, message);
 export const remove = (kind, id) => change(kind, L => L.filter(x => x.id !== id), `${NAME[kind]}: removed (from phone)`);
 
 // ---- dates and times ----
