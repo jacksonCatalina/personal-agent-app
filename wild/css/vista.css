@@ -6,7 +6,7 @@ body[data-page="theo"] .leaf>.vista,body[data-page="money"] .leaf>.vista{margin-
 .cal .sheet>.vista{width:auto;margin:calc(-40px - env(safe-area-inset-top,0px)) -12px 0}
 .deep{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 60%}
 .lay{position:absolute;left:0;right:0;bottom:0;height:calc(var(--vw)*1.0185 + 2px);pointer-events:none;will-change:transform}
-.up{position:absolute;inset:0;transform-origin:50% 100%;backface-visibility:hidden}
+.lay>.up{position:absolute;inset:0;transform-origin:50% 100%;backface-visibility:hidden}
 .lay img,.lay canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%}
 .wait .up{opacity:0}
 /* the plants in front: a little wider than the page, rooted below its edge, swaying from their roots */
