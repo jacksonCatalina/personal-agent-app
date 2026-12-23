@@ -2,7 +2,7 @@
 // reading/ (or to what it borrows from nature/, wild/, ve-core/): phones open their saved copy, and a new number tells them
 // there's something new. The numbers go up by themselves when something really changed.
 const fs = require('fs'), path = require('path'), A = path.join(__dirname, '..') + path.sep, W = A + 'reading/', ls = d => fs.readdirSync(A + d).map(f => d + '/' + f), txt = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), isCode = f => /\.(js|css|html|webmanifest)$/.test(f);
-const own = ['js', 'css', 'assets'].flatMap(d => ls('reading/' + d).map(f => f.slice(8))).filter(f => !/icon-512/.test(f)), all = own.filter(isCode).concat('index.html').map(f => txt(W + f)).join('\n'), shared = new Set();
+const own = ['js', 'css', 'assets'].flatMap(d => ls('reading/' + d).map(f => f.slice(8))).filter(f => !/icon-v2-512/.test(f)), all = own.filter(isCode).concat('index.html').map(f => txt(W + f)).join('\n'), shared = new Set();
 for (const m of all.matchAll(/(?:\.\.\/)+((?:nature|ve-core|next|wild)\/[\w./-]+\.(?:webp|png|woff2|js|svg))/g)) shared.add('../' + m[1]);
 for (const f of ls('nature/art')) shared.add('../' + f); for (const f of ls('nature/assets')) if (/\/pic-/.test(f)) shared.add('../' + f);
 for (const f of ls('wild/assets')) if (/\/home-(summer|winter)-|\/front-(summer|winter|autumn)/.test(f)) shared.add('../' + f);   // the cabin by the lake
