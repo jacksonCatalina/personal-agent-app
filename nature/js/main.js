@@ -24,10 +24,15 @@ const setFullHeight = () => {
 const setOver = () => {
   if (!document.documentElement.classList.contains('standalone')) return;
   const portrait = innerHeight >= innerWidth, real = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const h = document.getElementById('front').getBoundingClientRect().height;
+  const h = document.getElementById('front').offsetHeight;   // its own height, however the page is turned
   document.documentElement.style.setProperty('--over', Math.max(0, Math.round(h - real)) + 'px');
 };
-setFullHeight(); setOver(); addEventListener('resize', () => { setFullHeight(); setOver(); });
+const measure = () => { setFullHeight(); setOver(); };
+measure(); addEventListener('resize', measure);
+// the app opens faster than the iPhone settles its screen size, and it doesn't always say when it has: measure again
+// whenever the page's height really changes, or the pocket and "Vol. 1" end up below the screen
+if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.getElementById('front'));
+addEventListener('pageshow', measure); [300, 1000, 2500].forEach(t => setTimeout(measure, t));
 document.querySelectorAll('.jh').forEach(p => p.setAttribute('d', JH_PATH));
 
 // the page's heading fades out as the page turns

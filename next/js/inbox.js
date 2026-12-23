@@ -47,7 +47,7 @@ export function initInbox() {
     stack.hidden = false; document.getElementById('sorted').hidden = true;
     const n = Math.min(queue.length, 4);
     stack.innerHTML = Array.from({ length: n }, (_, k) => { const i = n - 1 - k, it = queue[i];
-      const face = it.info ? `<b>Filed for you</b><small>${it.items.length} things</small>` : it.what;
+      const face = it.info ? `<b>Filed for you</b><small>${it.items.length} ${it.items.length === 1 ? 'thing' : 'things'}</small>` : it.what;
       return `<span class="n${i === 0 ? ' top' : ''}${i === 0 && it.info ? ' info' : ''}" style="background:${it.color};transform:translate(${MESS[i][1]}px,${MESS[i][2]}px) rotate(${MESS[i][0]}deg)">${i === 0 ? face : ''}</span>`; }).join('') +
       `<span class="count">${queue.length}</span>`;
   }
@@ -108,7 +108,7 @@ export function initInbox() {
   const bell = it => hasDate(it) ? `<button type="button" class="bell${it.notify ? ' on' : ''}${justPicked === 'data-bell' ? ' ring' : ''}" data-bell aria-label="Notify before">${BELL}${it.notify ? `<span>${it.notify}</span>` : ''}</button>` : '';
   // the info note: a list of what was filed, each with the marks it got (highlight, red underlines), and "Got it"
   const lineMarks = x => `<span class="${x.theo ? 'hl' : ''}"><span class="${x.kind === 'todo' ? ['', 'u1', 'u2'][x.imp] : ''}">${x.what}</span></span>`;
-  const drawInfo = it => { big.innerHTML = `<div class="from">Filed for you</div><p class="sum">${it.since} · ${it.items.length} things went straight onto your list</p>
+  const drawInfo = it => { big.innerHTML = `<div class="from">Filed for you</div><p class="sum">${it.since} · ${it.items.length} ${it.items.length === 1 ? 'thing' : 'things'} went straight onto your list</p>
       <ul>${it.items.map(x => `<li><span class="d">–</span><span class="w">${lineMarks(x)}<small>${x.kind === 'todo' ? 'to-do' : 'calendar'} · ${x.when}</small></span></li>`).join('')}</ul>
       <div class="acts"><button type="button" class="pen file" data-act="toss">Got it</button></div>`; };
   function drawBig() { const it = cur;
