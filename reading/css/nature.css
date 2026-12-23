@@ -28,7 +28,7 @@ body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
 
 /* ---- the leather: the closed book that opens when the app starts, the spine, and a strip along the page's edge ---- */
 .lid{position:fixed;inset:0;height:var(--fullh,100%);z-index:90;background:#5e2018 url(../../nature/assets/leather.webp) 50% 50%/100% 100% no-repeat;transform-origin:0 50%;backface-visibility:hidden;box-shadow:0 0 40px rgba(20,6,0,.6)}
-.lid.open{animation:lid 1000ms var(--lid,steps(20)) forwards;pointer-events:none}
+.lid.open{animation:lid 750ms var(--lid,steps(20)) forwards;pointer-events:none}
 @keyframes lid{0%{transform:perspective(1500px) rotateY(0)}100%{transform:perspective(1500px) rotateY(-104deg)}}
 .lid svg{position:absolute;left:50%;top:69%;width:34%;transform:translateX(-50%);overflow:visible}
 .lid svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}

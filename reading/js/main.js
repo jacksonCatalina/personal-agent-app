@@ -6,6 +6,7 @@ import { initAdd } from './add.js';
 import { stairs } from '../../ve-core/beat.js';
 import { initPocket } from './pocket.js';
 import { sync } from './data.js';
+import { keepFresh } from '../../next/js/fresh.js';
 import { wind } from './live.js';
 import { rise } from './vista.js';
 
@@ -52,9 +53,9 @@ initPocket();
 let shown = false;
 const show = () => { if (shown) return; shown = true; flip.relayout(); document.body.classList.add('ready');
   // the leather cover swings open (20 drawings), then it's put away
-  const lid = $('lid'); if (lid) { lid.style.setProperty('--lid', stairs(1000, 'cubic-bezier(.5,0,.3,1)')); lid.classList.add('open'); setTimeout(() => lid.remove(), 1050); }
+  const lid = $('lid'); if (lid) { lid.style.setProperty('--lid', stairs(750, 'cubic-bezier(.4,0,.3,1)')); lid.classList.add('open'); setTimeout(() => lid.remove(), 800); }
   const v = document.querySelector('.home .vista'); if (v) rise(v, 260); };
-Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 250))]).then(show);
+Promise.all([document.fonts.ready, homeReady.catch(() => {}), new Promise(r => setTimeout(r, 90))]).then(show);
 setTimeout(show, 2500);
 
 wind($('front'), $('content'));
@@ -63,6 +64,6 @@ wind($('front'), $('content'));
 setTimeout(sync, 1200);
 
 // cache the app on the phone so it opens instantly next time (and works offline)
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+keepFresh();
 // a save that didn't go through is said out loud, and the page goes back to what's really saved
 let oops = 0; addEventListener('fn:oops', () => { document.querySelector('.oops')?.remove(); const d = document.createElement('div'); d.className = 'oops'; d.setAttribute('role', 'alert'); d.textContent = navigator.onLine === false ? "No signal: that didn't save. I put it back." : "That didn't save. I put it back."; document.body.append(d); clearTimeout(oops); oops = setTimeout(() => d.remove(), 5000); });
