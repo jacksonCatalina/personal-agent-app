@@ -45,7 +45,7 @@ export function initInbox() {
   }
 
   function drawStack() {
-    const who = document.getElementById('mailer'); who.src = `art/sq-sit-${queue.length ? 'mail' : 'acorn'}.webp`; window.fieldScene?.setMail(queue.length);
+    window.fieldScene?.setMail(queue.length);
     if (!queue.length) { stack.hidden = true; document.getElementById('sorted').hidden = false; return; }
     stack.hidden = false; document.getElementById('sorted').hidden = true;
     const n = Math.min(queue.length, 4), faceOf = it => it.info ? `<b>Filed for you</b><small>${it.items.length} thing${it.items.length === 1 ? '' : 's'}</small>` : esc(it.what);

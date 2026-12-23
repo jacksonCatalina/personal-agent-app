@@ -41,9 +41,9 @@ body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
 .items .bud{position:relative;flex:0 0 auto;width:26px;height:26px}.items .bud img{position:absolute;right:-5px;bottom:-4px;width:13px;height:13px}
 .items .on .hand{text-decoration-color:var(--violet)}
 
-/* ---- the mail: the inbox is letters now, and the squirrel brings them ---- */
+/* ---- the mail: the inbox is letters now ---- */
 .inbox{min-height:158px;padding-top:22px}
-.stack{width:min(47vw,176px);aspect-ratio:1.42;margin-left:44px}
+.stack{width:min(47vw,176px);aspect-ratio:1.42}
 .stack .n{background:linear-gradient(165deg,#fffaf0,#efe0c0)!important;border-radius:2px;outline:1px solid rgba(120,86,40,.4)}
 .stack .n::before{display:none}
 .stack .top{padding:12px 12px 8px;font-size:17px;line-height:1.12;display:flex;align-items:flex-end;justify-content:center;text-align:center}
@@ -53,8 +53,6 @@ body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
 .stack .top b,.stack .top small{display:block}
 .stack .n.info{flex-direction:column;align-items:center;justify-content:flex-end}
 .stack .count{left:auto;right:-14px;top:-18px}
-.mailer{position:absolute;left:-10px;bottom:4px;width:96px;height:96px;z-index:3;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(60,40,10,.4))}
-.sorted{padding-left:74px}
 .newpen{width:48px;height:480px}
 /* a letter up close: a sheet of cream paper with a violet at its corner */
 .big,#ed,.hcard{background-color:#fbf3df;border-radius:3px;outline-color:rgba(120,86,40,.35)}
@@ -101,9 +99,8 @@ body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
 @media (prefers-reduced-motion:reduce){.leaf::after{animation:none}}
 /* the calendar's painting is part of its month page */
 .cal .plate{margin:-34px -4px 0}
-/* the cover's flowers grow in front of the squirrel's feet */
+/* the flowers along the foot of the cover */
 .cover-foot{position:absolute;left:0;bottom:var(--over,0px);width:80%;height:auto;z-index:3;pointer-events:none}
-.mailer{bottom:-26px;width:112px;height:112px;z-index:2}
 .foot{position:relative;z-index:4;color:#fff8e2;text-shadow:0 1px 3px rgba(30,12,60,.9),0 0 8px rgba(30,12,60,.7)}
 .newpen{right:10px;top:-34px;width:62px;height:488px;transform:rotate(5deg)}
 .newpen.up{transform:translate(-6px,14px) rotate(-2deg)}
@@ -151,7 +148,6 @@ body[data-page="sched"] .leaf>.plate{margin-bottom:-4px}
 .newpen{width:118px;height:340px;right:-6px;top:-10px;transform:rotate(-9deg)}
 .newpen img{object-fit:contain;filter:drop-shadow(5px 6px 5px rgba(70,40,10,.38))}
 .newpen.up{transform:translate(-6px,14px) rotate(-15deg)}
-.mailer{width:104px;height:104px;object-position:50% 100%}
 .lakeview .water .vessel{scale:-1 1;height:66%;bottom:15%}
 /* the words are written on the flap, above the seal */
 .stack .top:not(.x),.stack .n.info{align-items:flex-start;justify-content:center;padding:9px 22% 0}
