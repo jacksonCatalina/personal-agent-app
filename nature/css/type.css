@@ -50,3 +50,6 @@ h1 small,h2 small,h3 small,.th .sub small{text-shadow:none!important;font-style:
 .rf-pocket .kraft{background:#d9a765 url(../art/kraft-plain.webp) 50%/100% 100%}
 .foot{visibility:hidden}
 .box.inbox{border-bottom-color:transparent}
+
+/* the Calendar's flowers always stand on the bottom edge, however short the month is */
+.cal .sheet:has(.plate){display:flex;flex-direction:column}.cal .sheet:has(.plate)>*{flex:none}.cal .sheet:has(.plate)::after{flex:none;margin-top:auto!important;margin-bottom:var(--over,0px)!important}

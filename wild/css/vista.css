@@ -41,3 +41,6 @@ body{--grow:url(../assets/front-violets.webp);--gh:36%}
 .cal .sheet:has(.vista)::after{content:"";display:block;height:0;padding-top:36%;margin:6px -12px 0;background:var(--grow) 50% 100%/108% 100% no-repeat;pointer-events:none}
 body[data-page="todos"] .leaf::before{display:none}
 .leaf>.tabs .tab span{font-size:13.5px}
+
+/* the Calendar's flowers always stand on the bottom edge, however short the month is */
+.cal .sheet:has(.vista){display:flex;flex-direction:column}.cal .sheet:has(.vista)>*{flex:none}.cal .sheet:has(.vista)::after{flex:none;margin-top:auto!important;margin-bottom:var(--over,0px)!important}
