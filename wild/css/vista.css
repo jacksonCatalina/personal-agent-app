@@ -1,6 +1,6 @@
 /* The big layered scenes (js/vista.js). They run edge to edge across the top of the page, behind its torn upper edge.
    Loaded last. */
-.vista{--vw:100vw;position:relative;margin:0;width:100%;height:min(calc(var(--vw)*1.0185),54vh);overflow:hidden;overflow:clip;background:#fbeed3;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.vista{--vw:100vw;position:relative;margin:0;width:100%;height:min(calc(var(--vw)*1.0185),54vh);height:round(down,min(calc(var(--vw)*1.0185),54vh),1px);overflow:hidden;overflow:clip;background:#fbeed3;isolation:isolate;-webkit-tap-highlight-color:transparent}
 .leaf>.vista,.home>.vista,.cab>.vista{width:auto;margin:calc(-40px - env(safe-area-inset-top,0px)) -22px 2px}
 body[data-page="theo"] .leaf>.vista,body[data-page="money"] .leaf>.vista{margin-right:-60px}
 .cal .sheet>.vista{width:auto;margin:calc(-40px - env(safe-area-inset-top,0px)) -12px 0}

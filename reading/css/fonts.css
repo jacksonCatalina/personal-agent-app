@@ -1,0 +1,6 @@
+/* Fonts shipped with the app (Google Fonts, open license), Latin set only. Jost is variable (covers 600 and 700). */
+@font-face{font-family:'Jost';font-style:normal;font-weight:600 700;font-display:block;src:url(../../nature/fonts/jost.woff2) format('woff2')}
+/* headings: a flowing script; all other writing: a storybook serif (its italic for small notes) */
+@font-face{font-family:'Dancing Script';font-style:normal;font-weight:700;font-display:block;src:url(../../nature/fonts/dancing-script.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:400 700;font-display:block;src:url(../../ve-core/fonts/crimson-pro-normal-0.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:italic;font-weight:400 700;font-display:block;src:url(../../ve-core/fonts/crimson-pro-italic-0.woff2) format('woff2')}

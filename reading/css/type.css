@@ -1,0 +1,52 @@
+/* The lettering: flowing script for headings, storybook serif for the rest (Jackson, 2026-12-22: a mix of the two, spiced up).
+   Headings are violet ink over a warm gold print shadow with a curling underline; small notes are italic. Loaded last. */
+:root{--violet:#5d2f7d;--rust:#9a5433;--lift:1px 1px 0 #fff4d8,2px 2.6px 0 rgba(229,154,76,.5),0 5px 8px rgba(93,47,125,.16)}
+*{-webkit-text-stroke:0!important}
+body{font-weight:500}
+/* headings */
+.title,.where,.cal h1,.cal .mhead h1,.cal .mhead .name,.cal .dtitle,.cal .sec,.hb .mhead,.home .sec,.home .soon b,.th .sub,.setting-name,.fin .pay .ttl,.hcard h2,.rf-card .t{color:var(--violet);text-shadow:var(--lift);letter-spacing:.2px}
+.cab .title,.hb .title,.title{font-size:44px}
+.home .sec,.home .soon b{font-size:39px}
+.home .sec u::after,.home .soon b u::after{left:-6px;right:-26px;bottom:-5px;height:9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%235d2f7d'/%3E%3Cstop offset='.6' stop-color='%23b06fb8'/%3E%3Cstop offset='1' stop-color='%23e59a4c'/%3E%3C/linearGradient%3E%3Cpath d='M1 7 C40 2 85 2.4 120 5 S175 9.4 199 3.4 C180 11.4 150 11 118 8.4 S40 5.4 1 7Z' fill='url(%23g)'/%3E%3C/svg%3E")}
+.home .sec small,.home .soon b .go{text-shadow:none;letter-spacing:0}
+.home .sec small{margin-left:30px}.home .soon b .go{margin-left:32px;font-style:italic;font-size:21px;color:var(--rust)}
+/* page titles: a violet on each side */
+.title::before,.title::after{content:"";display:inline-block;width:.52em;height:.52em;margin:0 .32em;vertical-align:.08em;background:url(../../nature/art/violet.webp) 50%/contain no-repeat;rotate:-14deg}.title::after{rotate:22deg}
+/* writing */
+.home .it{font-weight:600;font-size:22px;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.home .todo{font-size:23px}
+.home .todo .w::first-letter,.td .trow .w::first-letter,.th .it .w::first-letter{font-family:var(--head);font-weight:700;font-size:1.26em;color:var(--violet)}
+.home .note,.home .it .tm,.home .sec small,.home .empty,.home .blmore,.home .soon .d,.td .tdsum,.td .trow .note,.td .trow .tm,.th .it .tm,.th .next .k,.hb .hnote,.setting-note,.fin .lab,.stack .face small,.big .sum,.cplq .sub{font-style:italic;font-weight:500;color:var(--rust)}
+.home .note.late,.td .tm.late,.td .tdsum .late{color:#c2412d}
+.home .soon{font-size:20px;font-weight:600}
+.td .tdg{color:var(--rust);text-shadow:1px 1px 0 #fff4d8;font-size:27px}.td .tdg.late{color:#c2412d}
+/* cover */
+.card .hand{color:#54246b;text-shadow:1px 1px 0 rgba(255,238,178,.95),2px 2.4px 0 rgba(200,92,30,.32)}
+.items .hand{font-size:30px}
+.items .on .hand{text-decoration:none}
+.rf-pocket .stamp{color:#4b2414;text-shadow:0 1px 0 rgba(255,226,172,.8)}
+/* finances, cabin, notes */
+.fin .env .left{color:#54246b;text-shadow:1px 1px 0 rgba(255,232,190,.9),2px 2.4px 0 rgba(140,66,20,.3)}
+.cab .tally{font-weight:600}.cab .tally dd{font-family:var(--head);font-weight:700;font-size:27px;color:var(--violet);text-shadow:1px 1px 0 #fff4d8}
+.cplq .num,.cplq .what{text-shadow:0 1px 0 rgba(255,240,200,.8)}
+.big .from,:is(#big,#ed,#nf) .row .k{color:var(--rust)}:is(#big,#ed,#nf) .acts .pen{color:var(--violet)}
+/* every page title one size, with its violets */
+.title,.cab .title,.hb .title,.where{font-size:41px}
+body:not(:has(.home .scene)) .where::before,body:not(:has(.home .scene)) .where::after{content:"";display:inline-block;width:.52em;height:.52em;margin:0 .32em;vertical-align:.08em;background:url(../../nature/art/violet.webp) 50%/contain no-repeat;rotate:-14deg}body:not(:has(.home .scene)) .where::after{rotate:22deg}
+h1 small,h2 small,h3 small,.th .sub small{text-shadow:none!important;font-style:italic;color:var(--rust)}
+.th .next .nx,.fin .hist .hm,.fin .ledger .total .n{color:var(--violet);text-shadow:1px 1px 0 #fff4d8}
+.home .w:has(.pri2)::first-letter{color:#a3301c!important}
+.hb .view{padding-top:38px}
+.home .it .w::first-letter{font-family:var(--head);font-weight:700;font-size:1.26em;color:var(--violet)}
+.fin .pay{color:#4b2563}
+/* one palette: the grid is a faint lilac pencil line, and every pen line on the page is the same violet-brown ink */
+:root{--grid:rgba(150,112,186,.15);--grid-back:rgba(150,112,186,.1);--line:#7a5262}
+.owner svg{stroke:#54246b}.items svg{filter:none}
+.tabs .tab{filter:saturate(.82) brightness(1.04)}
+.leaf::after,.leaf:has(.cal)::after{padding-top:var(--foot,27%);background-size:100% 100%}
+.cal .sheet:has(.plate)::after{padding-top:var(--foot,27%)}
+.th .next,.fin .hist,.fin .wbox,.stack{color:var(--ink)}
+/* the References pouch in plain kraft; the cover's foot is just the flowers */
+.rf-pocket .kraft{background:#d9a765 url(../../nature/art/kraft-plain.webp) 50%/100% 100%}
+.foot{visibility:hidden}
+.box.inbox{border-bottom-color:transparent}

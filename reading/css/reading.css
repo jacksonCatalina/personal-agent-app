@@ -1,0 +1,52 @@
+/* What this journal has of its own: the + button, the writing-in notes, the goals board, Fitness. Loaded last. */
+/* ---- the round leather + on every page ---- */
+.plus{all:unset;position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px + var(--over,0px));z-index:12;width:58px;height:58px;border-radius:50%;cursor:pointer;background:#7a1a1c url(../../nature/assets/leather.webp) 50% 62%/420% auto;box-shadow:0 0 0 1.5px #4e1012,inset 0 0 0 3px rgba(122,26,28,.4),inset 0 0 0 4.4px rgba(241,220,176,.0),0 5px 12px rgba(60,16,30,.5);-webkit-tap-highlight-color:transparent;transition:transform 200ms steps(4)}
+.plus::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.6px dashed #f1dcb0}.plus svg{position:absolute;inset:13px;width:32px;height:32px}.plus:active{transform:scale(.9)}
+body.open .plus,body[data-page="money"] .plus,body[data-page="settings"] .plus,body[data-page="cabin"] .plus,body:not(.ready) .plus{display:none}
+body[data-page="theo"] .plus,body[data-page="fit"] .plus{right:64px}
+.leaf{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 176px + var(--over,0px))!important}
+/* ---- inside the cover ---- */
+.addbox{border-bottom-color:transparent;padding-top:24px;min-height:120px;margin-right:0}
+.adds{display:flex;flex-wrap:wrap;gap:7px 8px;padding-right:18px;max-width:250px}.adds button{all:unset;cursor:pointer;padding:5px 11px 6px;font:600 16.5px/1.1 var(--list);color:#54246b;background:rgba(255,250,232,.78);border:1.3px solid #a8743a;border-radius:9px;box-shadow:inset -2px -2px 0 rgba(224,160,82,.26);-webkit-tap-highlight-color:transparent}.adds button:active{background:#fff8e2}
+@media (max-height:745px){.adds button{padding:3px 9px 4px;font-size:15px}.adds{gap:5px 6px}.addbox{min-height:0;padding-top:18px}}
+/* ---- the writing-in note ---- */
+#nf{padding:26px 22px 18px;z-index:41;overscroll-behavior:contain}#nf~*{z-index:auto}.veil:has(+#nf){z-index:40;transition:opacity 200ms steps(4)}
+#nf .from{font:700 32px/1.05 var(--head);color:var(--violet);text-shadow:var(--lift);margin-bottom:12px}
+#nf .write,#nf .line{-webkit-user-select:text;user-select:text}
+#nf .write{font-size:25px;min-height:1.18em;overflow:hidden}
+#nf .line{all:unset;box-sizing:border-box;display:block;width:100%;min-height:36px;padding:4px 4px 3px;font:500 19px/1.3 var(--list);color:var(--ink);border-bottom:1.5px solid rgba(122,82,98,.55);white-space:pre-wrap;-webkit-user-select:text;user-select:text;overflow:hidden}
+#nf .line:focus{border-bottom-color:var(--violet);background:rgba(150,112,186,.09)}#nf .line::placeholder,#nf .write::placeholder{color:#b09a94;font-style:italic}
+#nf .line.when{width:auto;min-width:148px;flex:0 0 auto;background:rgba(255,255,255,.5);border:1.3px solid rgba(122,82,98,.45);border-radius:8px;padding:6px 10px;-webkit-appearance:none;appearance:none}
+#nf .need{background:rgba(201,68,45,.13);border-bottom-color:#c9442d}
+#nf .row{margin-top:14px;gap:2px 8px}#nf .row .k{font:700 21px/1.05 var(--head);color:var(--rust);margin:0 0 3px;width:100%}
+#nf .row.num{display:inline-block;width:calc(50% - 8px);margin-right:12px;vertical-align:top}#nf .row.num+.row.num{margin-right:0}#nf .row.num .k{display:block;font-size:19px}
+#nf .pen{font-size:18.5px;padding:4px 8px 3px}#nf .acts{margin-top:20px}#nf .acts .pen{font-size:27px}#nf .acts .del span{color:#87665a;font-size:23px}#nf .acts .del.sure span{color:#c9442d}#nf .acts .done span{font-size:21px;color:var(--rust)}#nf .acts .file::after{content:none}
+.picks{display:grid;gap:8px}.pickone{all:unset;cursor:pointer;display:block;padding:9px 14px 10px;background:rgba(255,252,240,.8);border:1.3px solid var(--line);border-radius:10px;box-shadow:inset -3px -3px 0 rgba(224,178,122,.22);-webkit-tap-highlight-color:transparent}.pickone b{display:block;font:600 20px/1.1 var(--list);color:var(--ink)}.pickone small{font:italic 500 15.5px/1.2 var(--list);color:var(--rust)}.pickone:active{background:#fff}
+.readit{font:500 18.5px/1.38 var(--list);color:var(--ink)}.readit .sum{margin:0 0 8px;font-style:italic;color:var(--rust);font-size:17px}.readit h4{margin:14px 0 4px;font:700 25px/1 var(--head);color:var(--violet)}.readit ul,.readit ol{margin:0;padding-left:22px}.readit li{margin:4px 0}.readit li::marker{color:var(--violet)}
+/* rows that can be tapped */
+.home button.it,.cal button.it{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.home button.it{display:flex;gap:10px;align-items:baseline;width:calc(100% - 12px);margin:5px 4px 5px 8px;font:600 22px/1.3 var(--list);color:var(--ink)}.home.th button.it{width:calc(100% - 14px);margin:5px 0 5px 14px;font-size:21px}.home button.todo{gap:12px;margin:0;width:100%;padding:5px 4px 4px 15px;font-size:23px}.home.td button.trow{font-size:21px;margin:3px 0 3px 14px;width:calc(100% - 14px)}.home .todo.bl.more{display:none!important}
+.cal button.it{display:flex;width:calc(100% - 12px);gap:10px;align-items:baseline;font:500 22px/1.3 var(--list);color:var(--ink);margin:4px 6px}
+.th .it .tm{color:var(--rust);font-style:italic}.th .next{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.th .clear{margin:6px 10px;font-style:italic;color:var(--rust);font-size:18px}
+/* ---- goals: a plant for each ---- */
+.goal{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 9px;align-items:center;margin:12px 0 0 4px;padding:8px 10px 10px 6px;background:rgba(255,251,240,.74);border:1.5px solid var(--line);border-radius:12px;box-shadow:inset -4px -4px 0 rgba(224,178,122,.2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.goal .pot{width:66px;height:auto;align-self:center;transform-origin:50% 100%;filter:drop-shadow(0 3px 3px rgba(70,34,30,.3))}
+.goal h3{margin:2px 0 1px;font:700 25px/1.04 var(--head);color:var(--violet);text-shadow:1px 1px 0 #fff4d8;text-wrap:balance}.goal p{margin:0;font:500 17px/1.25 var(--list)}.goal .gn b{font-size:22px;color:var(--violet)}.goal .gn span{color:var(--rust);font-style:italic;margin-left:5px}
+.gw{font-style:italic!important;color:var(--rust)}.gw.late{color:#c2412d}.goal .gy{margin-top:4px;font-style:italic;color:#6b4a5c;font-size:16px;white-space:pre-wrap}
+.gbar{display:block;height:9px;margin:4px 0 5px;border:1.3px solid var(--line);border-radius:6px;background:#fff3da;overflow:hidden}.gbar i{display:block;height:100%;background:url(../../nature/assets/bar-meadow.webp) 0 50%/auto 300%}.gbar.over i{background:#d9705a}
+.gstep{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;text-align:center;font:700 18px/44px var(--list);color:#fff8e8;background:radial-gradient(circle at 36% 30%,#7d9f62,#4c6b3c);border:1.4px solid #37502a;box-shadow:0 2px 4px rgba(50,60,30,.4);-webkit-tap-highlight-color:transparent}.gstep:active{transform:scale(.9)}.gstep.did{font-size:22px}
+.goal.grown{background:rgba(246,238,252,.7)}
+/* ---- Fitness ---- */
+body[data-page="fit"] .leaf{padding-right:60px}body[data-page="fit"] .leaf>.vista{margin-right:-60px}
+.week{margin:8px 0 0 4px}.wday{position:relative;padding:8px 48px 9px 12px;border-bottom:1.2px dashed rgba(122,82,98,.45)}.wday h3,.meal h3{margin:0;font:700 25px/1.05 var(--head);color:var(--violet)}.wday h3 small,.meal h3 small{font:italic 500 16px var(--list);color:var(--rust);margin-left:4px}
+.wday.today{background:rgba(150,112,186,.11);border-radius:10px;border:1.5px solid var(--violet)}.wday .rest{margin:2px 0 0 4px;font:italic 500 17px var(--list);color:#8d7470;background:none;border:0;padding:0}.wday button.it,.meal button.it{margin:3px 0 1px 4px!important;width:100%!important;font-size:20px!important}.fit .note{display:block;white-space:normal;line-height:1.2}
+.wadd{all:unset;cursor:pointer;position:absolute;right:6px;top:6px;width:36px;height:36px;text-align:center;font:500 27px/33px var(--list);color:var(--violet);border:1.3px solid rgba(93,47,125,.45);border-radius:50%;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.goalbox{margin:8px 0 0 6px;padding:10px 14px 12px;background:rgba(255,251,240,.76);border:1.5px solid var(--line);border-radius:12px;box-shadow:inset -4px -4px 0 rgba(224,178,122,.2);cursor:pointer}.goalbox .k{font:italic 500 16px var(--list);color:var(--rust)}.goalbox .nx{margin:2px 0;font:700 30px/1.05 var(--head);color:var(--violet)}.mac{margin-top:7px}.mac p{margin:0;font:500 18px/1.2 var(--list)}.mac p b{font:700 27px/1 var(--head);color:var(--violet)}.mac .gw,.goalbox .gw{font-size:16px;margin:0}
+.meal{margin:10px 0 0 10px;padding-bottom:4px}.meal h3 small{display:block;margin:0 0 2px;font-size:15.5px}.madd{all:unset;cursor:pointer;display:inline-block;margin:3px 0 4px 4px;padding:6px 2px;font:italic 600 17.5px var(--list);color:#6b4a86;text-decoration:underline;text-decoration-color:rgba(107,74,134,.4);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+/* a reference card can be changed */
+.rf-edit{all:unset;cursor:pointer;display:block;margin:14px 0 0 auto;padding:4px 6px;font:700 22px var(--head);color:var(--violet)}
+/* her initials, with her plants growing round them */
+.lid img{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(40,4,16,.6))}
+.owner img{display:block;height:108px;width:auto;margin:2px 0 -2px 2px;filter:drop-shadow(0 2px 2px rgba(90,40,20,.35))}
+@media (max-height:745px){.owner img{height:74px}.adds [data-add=workout],.adds [data-add=recipe]{display:none}}

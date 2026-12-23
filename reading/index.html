@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fbeed3">
+<title>Field Notes</title>
+<!-- home-screen app: leather NH icon, full screen -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Field Notes">
+<!-- start fetching what the first screen needs right away -->
+<link rel="preload" href="../nature/assets/paper.webp" as="image">
+<link rel="preload" href="../nature/assets/paper-scroll.webp" as="image">
+<link rel="preload" href="../nature/assets/leather.webp" as="image">
+<link rel="preload" href="assets/nh.webp" as="image">
+<!-- the Home painting for the current season and time of day starts loading right away -->
+<script>for (const f of ['nook-0', 'nook-1', 'nook-2', 'front-plants']) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = `assets/${f}.webp`; document.head.appendChild(l); }</script>
+<link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/live.js"><link rel="modulepreload" href="js/vista.js">
+<link rel="modulepreload" href="js/pages.js"><link rel="modulepreload" href="js/flip.js"><link rel="modulepreload" href="js/menu.js"><link rel="modulepreload" href="js/calendar.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/habits.js"><link rel="modulepreload" href="js/pocket.js"><link rel="modulepreload" href="js/finances.js">
+<link rel="preload" href="../nature/fonts/dancing-script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../ve-core/fonts/crimson-pro-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../nature/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/inbox.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/cabin.css">
+<link rel="stylesheet" href="css/habits.css">
+<link rel="stylesheet" href="css/theo.css">
+<link rel="stylesheet" href="css/finances.css">
+<link rel="stylesheet" href="css/pocket.css">
+<link rel="stylesheet" href="css/nature.css">
+<link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/type.css">
+<link rel="stylesheet" href="css/vista.css">
+<link rel="stylesheet" href="css/reading.css">
+<!-- mark the home-screen app before anything draws, so the page is full height from the first frame -->
+<!-- ...and set the true screen height now (same as main.js does later), so the page is its final size on the first
+     frame and never visibly stretches when the app finishes starting -->
+<script>(() => { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, de = document.documentElement;
+  if (sa) de.classList.add('standalone');  const portrait = innerHeight >= innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  de.style.setProperty('--fullh', (sa ? Math.max(innerHeight, sh) : innerHeight) + 'px'); })();</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<!-- the closed leather book, shown while everything loads; it opens once (js/main.js) -->
+<div class="lid" id="lid" aria-hidden="true"><img src="assets/nh.webp" alt=""></div>
+<!-- the inside cover: the menu -->
+<nav class="cover" aria-label="Menu">
+ <div class="card">
+  <div class="box"><span class="label">This book is property of:</span>
+   <!-- Settings hides behind the initials -->
+   <button type="button" class="owner" id="owner" aria-label="Settings"><img src="assets/nh.webp" alt="NH" draggable="false"></button>
+   <div class="dash"></div></div>
+  <div class="box"><span class="label">Contents:</span><ul class="items" id="items"></ul></div>
+  <!-- everything here is written in by hand: one tap to add any of it (js/add.js) -->
+  <div class="box addbox"><span class="label">Add something:</span><div class="adds" id="adds"></div></div>
+  <button type="button" class="newpen" id="newpen" aria-label="Write a new to-do"><img src="../nature/art/quill.webp" alt="" draggable="false"></button>
+  <div class="foot"><span>Vol. 1</span><span>2026</span></div>
+ </div>
+ <img class="cover-foot" src="../nature/assets/cover-foot.webp" alt="">
+ <div class="spine"></div>
+ <div class="rest"></div>
+</nav>
+
+<!-- the page: front (flat part) and flap (the part being turned, showing its back), plus the hand-drawn ink on top -->
+<div class="paper" id="front">
+ <main class="content" id="content">
+  <div class="leaf"><h1 class="where" id="where">Today</h1>
+  <div id="page"></div></div>
+ </main>
+</div>
+<svg class="layer" aria-hidden="true"><polygon id="dim" fill="#3a1834" opacity="0"/><g fill="#5a2f4a"><polygon id="sh1" opacity=".06"/><polygon id="sh2" opacity=".06"/><polygon id="sh3" opacity=".07"/></g></svg>
+<div class="paper back" id="flap"></div>
+<svg class="layer" aria-hidden="true">
+ <defs><linearGradient id="curlg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6a3352" stop-opacity=".42"/><stop offset=".12" stop-color="#6a3352" stop-opacity=".2"/><stop offset=".3" stop-color="#fff6e0" stop-opacity=".5"/><stop offset=".62" stop-color="#b07a6a" stop-opacity=".16"/><stop offset="1" stop-color="#b07a6a" stop-opacity="0"/></linearGradient></defs>
+ <polygon id="curl" fill="url(#curlg)"/>
+ <polygon id="edge" fill="none" stroke="#7d5644" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
+<div class="grab" aria-hidden="true"></div>
+</body>
+</html>

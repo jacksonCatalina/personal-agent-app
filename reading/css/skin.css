@@ -1,0 +1,119 @@
+/* The page itself in the same drawn style as the pictures: clean pen lines in warm brown ink, smooth cream paper, and drawn
+   stationery (envelope, receipt, stamp, tape, tabs, cards). Same layout, names and sizes as the original. Loaded last. */
+:root{--paper:#fbeed3;--ink:#43293a;--soft:#87665a;--line:#7d5644;--print:#c24a35;--grid:rgba(158,112,96,.2);--grid-back:rgba(158,112,96,.1);
+ --list:'Crimson Pro',Georgia,serif}
+html,body,.rest{background-color:#fbeed3}
+.paper{background:#fbeed3 url(../../nature/assets/paper.webp) 0 0/100% 100% no-repeat}
+.leaf{background:
+ linear-gradient(var(--grid) 1px,transparent 1px var(--cell),var(--grid) var(--cell) calc(var(--cell) + 1px),transparent calc(var(--cell) + 1px)) 10px 12px/var(--cell2) var(--cell2),
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px var(--cell),var(--grid) var(--cell) calc(var(--cell) + 1px),transparent calc(var(--cell) + 1px)) 10px 12px/var(--cell2) var(--cell2),
+ url(../../nature/assets/paper-scroll.webp) 0 0/100% auto repeat-y}
+.paper.back{background-color:#f3dfba;background-image:linear-gradient(var(--grid-back) 1px,transparent 1px),linear-gradient(90deg,var(--grid-back) 1px,transparent 1px),url(../../nature/assets/back.webp)}
+.cal .sheet{background-color:#fbeed3;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),url(../../nature/assets/paper.webp)}
+.cal .flapback{background-color:#f3dfba;background-image:url(../../nature/assets/back.webp);background-size:100% 100%}
+/* the turned page: a clean fold with a soft shadow, no pen hatching */
+#hatch,#cal-hatch{display:none}
+#edge,#cal-edge{stroke:var(--line);stroke-width:1.6}#edge2,#cal-edge2{display:none}
+#sh1,#sh2,#sh3{fill:#5a2f4a}
+/* writing: a little lighter on the page than the old marker */
+.home .it,.home .todo,.td .trow{-webkit-text-stroke-width:.45px}
+.home .note,.home .sec small,.home .it .tm,.home .empty,.home .blmore,.home .soon .d,.home .soon b .go,.td .tdsum,.td .tdg,.th .bul,.th .clear,.th .next .k,.th .tfoot,.hb .hnote,.fin .lab,.fin .facts b,.fin .tally,.setting-note,.sync label{color:var(--soft)}
+.home .note.late,.td .tm.late,.td .tdg.late{color:#c24a35}
+
+/* ---- the cover ---- */
+.lid{background-color:#7a1a1c}
+.lid svg{top:70%}
+.card{background:#f6bd3c url(../../nature/assets/cover.webp) 0 0/100% 100% no-repeat}
+.card::before{content:"";position:absolute;right:0;top:0;width:36%;aspect-ratio:478/450;background:url(../../nature/assets/cover-branch.webp) 100% 0/100% 100% no-repeat;pointer-events:none}
+.cover-foot{width:80%}
+.items svg{overflow:visible}
+.stack .count{color:#c24a35}
+.newpen{z-index:6}
+/* the reference pocket: smooth kraft with brass studs */
+.rf-pocket .kraft{background:#d9a765 url(../../nature/art/kraft.webp) 50% 40%/330% auto;background-blend-mode:normal;filter:none}
+.rf-pocket .lip{background:linear-gradient(135deg,transparent 47%,#b27f45 47% 48.2%,#e3b678 48.2%);opacity:1}
+.rf-pocket .gp{background:url(../../nature/art/note-card.webp) 0 0/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(-1px -1px 2px rgba(90,40,40,.35))}
+.rf-pocket .staple{width:17px;height:17px;border-radius:50%;background:url(../../nature/art/stud.webp) 50% 50%/100% 100% no-repeat;box-shadow:0 1px 2px rgba(80,40,20,.5)}
+.rf-pocket .staple::before,.rf-pocket .staple::after{display:none}
+.rf-pocket .stamp{color:#5b3421;-webkit-text-stroke-color:#5b3421}
+
+/* ---- notes, cards and questions: drawn letter paper ---- */
+.big,.hcard,.hask,.rf-card,.oops{background-image:linear-gradient(155deg,#fffaf0,#fff1d8 60%,#f8e0ba)!important;outline:0!important;border:1.5px solid var(--line);border-radius:7px;box-shadow:inset -5px -5px 0 rgba(224,178,122,.28),0 12px 26px -8px rgba(70,24,50,.5)}
+.oops{border-color:#c24a35}
+.rf-card{background-image:linear-gradient(#e58a78 0 1.4px,transparent 1.4px),repeating-linear-gradient(transparent 0 23px,rgba(140,120,190,.28) 23px 24px),linear-gradient(155deg,#fffaf0,#fff1d8)!important}
+.veil,.hveil,.cveil{background:rgba(58,24,52,.42)}
+.hcard .freq button.on,.hcard .acts .go,.choices button[aria-checked="true"]{background:#6b4a86;color:#fff8e8;border-color:#4e3266}
+.choices button,.sync-save,.hcard .freq button,.hcard .acts button,.cab .back{border-width:1.5px;border-color:var(--line);border-radius:10px;background-color:rgba(255,250,238,.75);box-shadow:inset -3px -3px 0 rgba(224,178,122,.22)}
+.hcard .acts .rm{box-shadow:none;background:none}
+.sync input,.hcard input{border-color:var(--line)}
+
+/* ---- to-do boxes and drawn boxes ---- */
+.th .next,.fin .wbox,.fin .hist{border:1.5px solid var(--line);border-radius:10px;background:rgba(255,250,238,.72);box-shadow:inset -4px -4px 0 rgba(224,178,122,.2)}
+.fin .wbox.now{border-width:2px}
+.fin .wbox.now::after,.fin .env .day.now::after{border-radius:12px;transform:none}
+/* ---- the page edges and cloth tabs: the drawn stitched tab, dyed each tab's own colour ---- */
+.edges{background:repeating-linear-gradient(90deg,#fff5df 0 2.5px,#dcb98c 2.5px 3.3px);box-shadow:inset 3px 0 4px -2px rgba(90,40,60,.35)}
+.tabs .tab,.tabs .tab.on,.tabs .tab.f1{background:var(--tc) url(../../nature/art/tab-cloth.webp) 0 0/136% 100% no-repeat;background-blend-mode:luminosity;border-radius:9px 0 0 9px;box-shadow:-1px 2px 3px rgba(70,24,50,.35)}
+.tabs .tab::after{content:"";position:absolute;inset:0;background:var(--tc);mix-blend-mode:color;opacity:.9;border-radius:inherit;pointer-events:none}
+.tabs .tab span{position:relative;z-index:1;color:#fffaf0;text-shadow:0 1px 2px rgba(40,14,30,.55);padding-right:2px}
+.tabs .tab.on::before{display:none}
+.tabs .tab.on{width:44px}
+
+/* ---- Finances: drawn envelope, stamp, receipt, ledger card ---- */
+.fin{--green:#3f7a3c;--red:#c24a35;--blue:#4a62a8}
+.fin .env{background:url(../../nature/art/kraft.webp) 0 0/100% 100% no-repeat;background-blend-mode:normal;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(90,40,40,.32));transform:rotate(-1deg)}
+.fin .env::before{display:none}
+.fin .env .tape,.fin .env .tape{background:url(../../nature/art/tape.webp) 0 0/100% 100% no-repeat;width:66px;height:25px;box-shadow:none}
+.fin .env .day{border:1.3px solid #8a5a34;border-radius:6px;background:rgba(255,246,226,.8)!important}
+.fin .env .day.done{background:rgba(255,246,226,.5)!important}
+.fin .stamp-g{background:url(../../nature/art/stamp.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none;padding:10px 9px 9px;width:64px;box-sizing:border-box;filter:drop-shadow(0 1px 2px rgba(90,40,40,.35))}
+.fin .stamp-g .in{border:0;background:none;padding:4px 0 0}
+.fin .rcpt{background:none;-webkit-mask:none;mask:none;box-shadow:none;border-style:solid;border-width:8px 10px 14px;border-image:url(../../nature/art/receipt.webp) 16 16 24 16 fill/8px 10px 14px stretch;padding:4px 6px 6px;font:15px/1.5 var(--list);color:#5a3f48;-webkit-text-stroke:.3px currentColor;filter:drop-shadow(0 2px 3px rgba(90,40,40,.28))}
+.fin .rcpt .unroll{font:14px/1.8 var(--list);color:var(--soft)}
+.fin .rcpt .tot{font-weight:400;-webkit-text-stroke:.6px currentColor;border-color:#c9a27e}
+.fin .rcpt .pin{width:15px;height:15px;top:-14px;margin-left:-7px;background:url(../../nature/art/seal.webp) 50% 50%/100% 100% no-repeat;border-radius:50%}
+.fin .rcpt .hd2,.fin .rcpt .pc{color:var(--soft)!important}
+.fin .rcpt.cats .catbar{border-color:var(--line);border-radius:3px;overflow:hidden}.fin .rcpt.cats .catbar i{background:#a78bd6}
+.fin .ledger{background:linear-gradient(90deg,transparent calc(100% - 96px),rgba(194,74,53,.35) calc(100% - 96px) calc(100% - 95px),transparent 0),repeating-linear-gradient(transparent 0 31px,rgba(140,120,190,.26) 31px 32px),linear-gradient(155deg,#fffaf0,#fff1d8);border:1.5px solid var(--line);border-radius:8px;box-shadow:inset -4px -4px 0 rgba(224,178,122,.24),0 2px 4px rgba(90,40,40,.2)}
+.fin .margin{border-left-color:#8d6bc0;color:#6b4a5c}.fin .margin::before{color:#8d6bc0}
+.fin .cbar,.fin .hbar,.fin .bizbar{border-color:var(--line);border-radius:6px;overflow:hidden}.fin .hbar{overflow:visible}.fin .hbar i{border-radius:4px 0 0 4px}
+.fin .cbar i{background:#fff3da}.fin .cbar i.p{background:linear-gradient(90deg,transparent var(--p),#fff3da var(--p))}
+
+/* ---- the reference file: the same cream sheet and cards ---- */
+.rf-veil{background:#3a1834}
+.rf-sheet{background:#fff6e2;background-image:repeating-linear-gradient(transparent 0 27px,rgba(140,120,190,.2) 27px 28px);color:#4b3040;font-family:var(--list);border:1.5px solid var(--line);border-radius:8px}
+.rf-sheet h1{font-family:var(--head);letter-spacing:0;font-size:30px;font-weight:700}
+.rf-strip{background:linear-gradient(155deg,#fffdf6,#fff1d8);border:1.3px solid var(--line);border-radius:7px;box-shadow:inset -3px -3px 0 rgba(224,178,122,.24)}
+.rf-page{background:#3a1834}.rf-page .cbar{font-family:var(--list)}
+/* the cabin's plaque */
+.cplq{background:linear-gradient(140deg,#8a5432,#5c3020);border:1.5px solid #42202a;border-radius:9px}
+.cplq .brass{background:linear-gradient(155deg,#ffe6a4,#e2b45c 60%,#c78f3e);border:1.4px solid #7a4a22;border-radius:6px;box-shadow:inset -4px -4px 0 rgba(150,90,30,.25)}
+.cab .photo{background:linear-gradient(155deg,#fffaf0,#f8e4c4);border:1.4px solid var(--line);border-radius:5px;transform:none}
+.cab .photo::before,.cab .photo::after{background:url(../../nature/art/tape.webp) 0 0/100% 100% no-repeat;box-shadow:none;height:28px;width:78px}
+.cab .frame:not(.bare)::after{display:none}
+.breath{position:absolute;pointer-events:none;background-image:url(../../nature/assets/cabin.webp);transform-origin:50% 88%;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+.room-glow{background:radial-gradient(ellipse 60% 40% at 50% 60%,rgba(255,140,50,.24),rgba(255,110,30,.07) 55%,transparent 75%)}
+.cplq .big-pic{background:linear-gradient(145deg,#f1d288,#a87430 45%,#d9b060 60%,#875a24);border:1.5px solid #5c3420;border-radius:5px;box-shadow:inset 0 0 0 2px rgba(92,52,32,.4)}
+/* the inbox: plain sealed letters, what the top one says written underneath */
+.stack .top::before{display:none}
+.stack .face{position:absolute;left:-14px;right:-8px;top:calc(100% + 3px);font:500 17px/1.12 var(--list);color:var(--ink);text-align:center;-webkit-text-stroke:.4px var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stack .face b{font:700 22px/1.05 var(--head);color:#4a3a78;-webkit-text-stroke:.6px #4a3a78;display:block}
+.stack .face small{font-size:16px;display:block}
+.stack{margin-bottom:104px}
+.foot span:first-child{padding:1px 7px;border-radius:5px;background:rgba(255,246,222,.9);color:var(--print);text-shadow:none}
+.stack .face{top:calc(100% + 13px)}
+.card::before{width:31%;top:-8px}
+.sorted{color:var(--ink);opacity:1;-webkit-text-stroke:.4px currentColor}
+.tabs .tab span{font-size:15px}
+.tabs .tab[style*="d6e"],.tabs .tab span{letter-spacing:-.2px}
+.hb .view{padding-top:30px}
+.hb .gb .hd button{font-size:15px}
+.fin .env{background-image:url(../../nature/art/kraft-tall.webp)}
+.fin .env .da{font-size:14.5px}.fin .env .days{gap:2px}
+.rf-sheet h1{text-transform:none;font-size:31px;-webkit-text-stroke:.7px currentColor}
+.rf-sheet{-webkit-text-stroke:.35px currentColor}
+.rf-sheet h1{font:600 19px/1.3 var(--printed);letter-spacing:1.5px;-webkit-text-stroke:0;color:#6b4a86}
+.home .soon .row>span:only-child{grid-column:1/-1}
+@media (max-height:820px){.stack{width:150px;margin-bottom:84px}}
+/* short screens (small phones, or Safari with its bars showing): the letters move up beside the pocket */
+@media (max-height:745px){.items button{padding:4px 0 1px}.owner svg{height:52px}.inbox{align-items:flex-start;justify-content:flex-start;min-height:0;padding:20px 0 0 14px}.stack{width:118px;margin:0 0 0 8px}.stack .face{top:calc(100% + 5px);left:-10px;right:-10px;font-size:15px}.stack .face b{font-size:19px}.stack .face small{font-size:14px;line-height:1}.stack .count{transform:scale(.8);right:-20px;top:-20px}.cover-foot{width:52%}.sorted{padding-left:20px}}

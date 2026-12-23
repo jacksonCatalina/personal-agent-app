@@ -1,0 +1,46 @@
+/* The big layered scenes (js/vista.js). They run edge to edge across the top of the page, behind its torn upper edge.
+   Loaded last. */
+.vista{--vw:100vw;position:relative;margin:0;width:100%;height:min(calc(var(--vw)*1.0185),54vh);height:round(down,min(calc(var(--vw)*1.0185),54vh),1px);overflow:hidden;overflow:clip;background:#fbeed3;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.leaf>.vista,.home>.vista,.cab>.vista{width:auto;margin:calc(-40px - env(safe-area-inset-top,0px)) -22px 2px}
+body[data-page="theo"] .leaf>.vista,body[data-page="money"] .leaf>.vista{margin-right:-60px}
+.cal .sheet>.vista{width:auto;margin:calc(-40px - env(safe-area-inset-top,0px)) -12px 0}
+.deep{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 60%}
+.lay{position:absolute;left:0;right:0;bottom:0;height:calc(var(--vw)*1.0185 + 2px);pointer-events:none;will-change:transform}
+.up{position:absolute;inset:0;transform-origin:50% 100%;backface-visibility:hidden}
+.lay img,.lay canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%}
+.wait .up{opacity:0}
+/* the plants in front: a little wider than the page, rooted below its edge, swaying from their roots */
+.lay.fr{left:-5.5%;right:-5.5%;height:46%;bottom:calc(var(--drop)*-1px)}
+.lay.fr img{top:auto;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 -2px 5px rgba(50,20,60,.28));animation:sway 6s steps(100) infinite alternate}
+.vista::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:5px;background:#fbeed3;z-index:3}
+.tear{position:absolute;left:0;bottom:-1px;width:100%;height:20px;z-index:3;pointer-events:none;display:block;overflow:visible}
+/* layers tied to the scroll by the browser itself: exactly in step with the page */
+@supports (animation-timeline:scroll()){.lay{animation:lag linear both;animation-timeline:scroll(nearest);animation-range:0px 620px}@keyframes lag{to{transform:translate3d(0,calc(var(--lag)*620px),0)}}}
+/* the sea rolls: two bands of waves, each at its own pace */
+.v-sea .lay:nth-child(3) .up img{animation:swell 5s steps(80) infinite alternate}.v-sea .lay:nth-child(4) .up img{animation:swell 6.4s -2s steps(100) infinite alternate-reverse}
+.v-sea .lay:nth-child(3) .up,.v-sea .lay:nth-child(4) .up{left:-3%;right:-3%}
+@keyframes swell{from{transform:translate(-.9%,-.35%)}to{transform:translate(.9%,.5%)}}
+@media (prefers-reduced-motion:reduce){.lay.fr img,.v-sea .lay img{animation:none!important}}
+/* the day, written in the sky */
+.home .vista{cursor:pointer;will-change:auto;container-type:inline-size}
+.vista .sky-date{position:absolute;z-index:4;margin:0;top:calc(env(safe-area-inset-top,0px) + 14px);left:auto;right:16px;font-size:8.2cqw;color:#fffdf4;text-shadow:0 1px 5px rgba(20,34,90,.75),0 0 14px rgba(20,34,90,.45)}
+.vista.night .sky-date{color:#fff6dc}
+.home .ink>.sec:first-child{margin-top:6px}
+/* the cabin's room is one picture: edge to edge, its floor running down behind the page */
+.cab>.vista,.cab .lay{height:calc(var(--vw)*1.25)}.cab .room{position:absolute;inset:0;overflow:visible}.cab .room>img{height:100%}
+/* the page edges and cloth tabs belong to the page, so they start where the scene ends and stay put once you scroll past */
+.leaf>.edges{top:calc(min(100vw*1.0185,54vh) - 6px);bottom:0}
+.leaf>.tabs{position:sticky;display:block;height:0;top:calc(env(safe-area-inset-top,0px) + 14px);margin-right:-60px;z-index:5}
+.leaf>.tabs .tab{height:94px;margin-top:4px}
+/* what grows at the foot of the page is what grew in the scene above it, in two rows */
+body{--grow:url(../assets/front-violets.webp);--gh:36%}
+.leaf::before{content:"";position:absolute;left:-6%;right:-6%;bottom:calc(2px + var(--over,0px));height:0;padding-top:calc(var(--gh)*1.02);background:var(--grow) 50% 100%/100% 100% no-repeat;transform-origin:50% 100%;transform:translateY(calc(var(--rise,0px)*.45)) scaleX(-1);opacity:.5;pointer-events:none;animation:sway 7s steps(70) infinite alternate-reverse}
+.leaf::after{left:-5%!important;right:-5%!important;padding-top:var(--gh)!important;background-image:var(--grow)!important}
+.leaf{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 158px + var(--over,0px))!important}
+.leaf:has(.cal)::before{display:none}
+.cal .sheet:has(.vista)::after{content:"";display:block;height:0;padding-top:36%;margin:6px -12px 0;background:var(--grow) 50% 100%/108% 100% no-repeat;pointer-events:none}
+body[data-page="todos"] .leaf::before{display:none}
+.leaf>.tabs .tab span{font-size:13.5px}
+
+/* the Calendar's flowers always stand on the bottom edge, however short the month is */
+.cal .sheet:has(.vista){display:flex;flex-direction:column}.cal .sheet:has(.vista)>*{flex:none}.cal .sheet:has(.vista)::after{flex:none;margin-top:auto!important;margin-bottom:var(--over,0px)!important}
