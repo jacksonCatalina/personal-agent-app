@@ -63,3 +63,9 @@ body[data-page="fit"] .leaf{padding-right:60px}body[data-page="fit"] .leaf>.vist
 .gro .chg{all:unset;cursor:pointer;padding:8px 4px 8px 10px;font:italic 600 15.5px var(--list);color:#6b4a86;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
 /* Finances: no payoff dates in this journal, so the three facts sit in one row */
 .fin .pay .facts{grid-template-columns:auto auto auto;justify-content:space-between}
+/* what she already has, off the list */
+.gro .chg{flex:0 0 auto;min-height:28px;display:flex;align-items:center}.gro.had{padding:2px 0 2px 2px}.gro.had span{flex:1;opacity:.6}.rb .kind small{font:italic 500 15px var(--list);color:var(--rust)}
+/* favorites */
+.rrow{position:relative}.rrow>.it .tx{display:block;padding-right:34px}.rrow>.fav{position:absolute;right:-6px;top:-5px}#nf .from{padding-right:46px}
+.fav{all:unset;flex:0 0 auto;cursor:pointer;display:flex;align-items:center;gap:7px;padding:9px 6px 9px 10px;-webkit-tap-highlight-color:transparent}.fav svg{width:23px;height:21px;overflow:visible}.fav path{fill:rgba(255,250,240,.7);stroke:#a8556e;stroke-width:1.8;stroke-linejoin:round;transition:fill 150ms steps(3)}.fav[aria-pressed=true] path{fill:#d9597c;stroke:#8e3a55}.fav:active svg{transform:scale(.86)}
+.fav.lg{padding:2px 0 8px;font:italic 600 17px var(--list);color:#a03f5e}
